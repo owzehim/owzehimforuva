@@ -36,7 +36,7 @@ test('admins (only) see members with unusual Check-IN patterns', () => {
   // Its own admin tab, no longer inside 멤버 관리.
   const adminPage = read('src/pages/AdminPage.jsx')
   assert.match(adminPage, /\{ key: 'checkins', label: 'Check-IN 점검' \}/)
-  assert.match(adminPage, /activeTab === 'checkins' && <CheckinReviewTab \/>/)
+  assert.match(adminPage, /activeTab === 'checkins' && <><CheckinQrPanel \/><CheckinReviewTab \/><\/>/)
   assert.ok(!adminPage.includes('<CheckinReviewPanel'))
   const check = read('supabase/checks/permission-check.sql')
   assert.match(check, /'admin_checkin_review'/)

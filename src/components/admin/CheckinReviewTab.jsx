@@ -16,7 +16,7 @@ function formatDate(value) {
 
 /**
  * Admin 'Check-IN 점검' tab: members whose Check-INs in the last 30 days look
- * unusual (store QR codes are not secret, so remote Check-INs are possible).
+ * unusual (a photo of a store QR can be reused away from the store).
  * An admin marks a member 검토 완료; a newer flag moves them back by itself.
  */
 export default function CheckinReviewTab() {

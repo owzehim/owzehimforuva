@@ -6,6 +6,7 @@ import { apiKeyOnlyFetch } from '../_shared/apiKeyOnlyFetch.js'
 import { hasVerifiedAppLogin, hasActiveDeviceSession, requireVerifiedLoginResponse } from '../_shared/requireVerifiedLogin.ts'
 import { queueCheckinSheetRows } from '../_shared/checkinSheetSync.ts'
 import { isMembershipActive } from '../_shared/membershipStatus.js'
+import { legacyStoreIdAllowed, readCheckinRequest } from '../_shared/checkinToken.js'
 
 const DAILY_STORE_LIMIT_MESSAGE = '오늘은 이미 매장 3곳에서 Check-IN했어요. 내일 다시 이용해 주세요.'
 
@@ -75,9 +76,9 @@ Deno.serve(async (req) => {
   try {
     const authHeader = req.headers.get('Authorization') || ''
     const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null
-    const { storeId } = await req.json().catch(() => ({}))
+    const checkinRequest = readCheckinRequest(await req.json().catch(() => null))
 
-    if (!token || !storeId) {
+    if (!token || !checkinRequest) {
       return new Response(
         JSON.stringify({ success: false, message: '잘못된 요청입니다.' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
@@ -136,6 +137,45 @@ Deno.serve(async (req) => {
         JSON.stringify({ success: false, message: '현재 로그인 기기가 더 이상 활성 상태가 아닙니다.', ...(testMode ? { testMode: true } : {}) }),
         { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
       )
+    }
+
+    // ── Resolve the store from the QR ──────────────────────────────────────
+    // New QRs carry a random token; the store is looked up on the server, so
+    // knowing a store's (public) ID is not enough to check in. Old ID-only QRs
+    // still work during the switch-over, until the store's new QR is used.
+    const qrResponse = (status: number, message: string) => new Response(
+      JSON.stringify({ success: false, message, ...(testMode ? { testMode: true } : {}) }),
+      { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+    )
+    let storeId: string
+    let checkinTokenRow: { partnership_id: string; first_used_at: string | null } | null = null
+    if (checkinRequest.checkinToken) {
+      const { data, error } = await admin
+        .from('partnership_checkin_tokens')
+        .select('partnership_id, first_used_at')
+        .eq('token', checkinRequest.checkinToken)
+        .maybeSingle()
+      if (error) {
+        console.error('Check-in token lookup failed')
+        return qrResponse(500, '매장 QR을 확인하지 못했습니다. 다시 시도해 주세요.')
+      }
+      if (!data) return qrResponse(404, '더 이상 사용할 수 없는 QR 코드예요. 매장에 있는 최신 QR을 스캔해 주세요.')
+      checkinTokenRow = data
+      storeId = data.partnership_id
+    } else {
+      storeId = String(checkinRequest.storeId)
+      const { data, error } = await admin
+        .from('partnership_checkin_tokens')
+        .select('first_used_at')
+        .eq('partnership_id', storeId)
+        .maybeSingle()
+      if (error) {
+        console.error('Check-in token status lookup failed')
+        return qrResponse(500, '매장 QR을 확인하지 못했습니다. 다시 시도해 주세요.')
+      }
+      if (!legacyStoreIdAllowed(Deno.env.get('CHECKIN_ALLOW_STORE_ID_QR'), data)) {
+        return qrResponse(403, '이 매장의 QR이 새로 바뀌었어요. 매장에 있는 새 QR을 스캔해 주세요.')
+      }
     }
 
     // ── Fetch member profile ───────────────────────────────────────────────
@@ -232,6 +272,7 @@ Deno.serve(async (req) => {
             is_member: member.is_member,
           },
           storeName: partnership.name,
+          storeId,
           redemptionId: '',
           testMode,
           stampResult: { enabled: false, testMode: true },
@@ -350,6 +391,18 @@ Deno.serve(async (req) => {
     if (edgeRuntime?.waitUntil) edgeRuntime.waitUntil(sheetSync)
     else await sheetSync
 
+    // A real check-in with the new QR shows it is in place at the store; from
+    // then on the store's old ID-only QR is refused (see legacyStoreIdAllowed).
+    if (checkinTokenRow) {
+      const usedAt = new Date().toISOString()
+      const { error: tokenUseError } = await admin
+        .from('partnership_checkin_tokens')
+        .update({ last_used_at: usedAt, ...(checkinTokenRow.first_used_at ? {} : { first_used_at: usedAt }) })
+        .eq('partnership_id', storeId)
+        .eq('token', checkinRequest.checkinToken)
+      if (tokenUseError) console.error('Check-in token use was not recorded')
+    }
+
     return new Response(
       JSON.stringify({
         success: true,
@@ -363,6 +416,7 @@ Deno.serve(async (req) => {
           is_member: member.is_member,
         },
         storeName: partnership.name,
+        storeId,
         redemptionId,
         checkedInAt: redemptionTimestamp.toISOString(),
         checkinAlreadyRecorded,
