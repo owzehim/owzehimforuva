@@ -17,6 +17,27 @@
 
 ---
 
+## 2026-11-30 — DB 정리 운영 반영 완료 기록, 권한 점검 주석 수정
+
+- **브랜치 / PR**: `docs/db-cleanup-rollout` → `main` (PR), 같은 커밋을 `dev`에 cherry-pick
+- **바꾼 파일**: `docs/review-log.md`(이 기록), `supabase/checks/permission-check.sql`(주석 한 줄)
+- **무엇을**:
+  - 바로 아래 "DB 정리" 항목(PR #94)의 운영 반영이 끝난 것을 기록합니다.
+  - `permission-check.sql`에서 이제 사실이 아닌 주석("partnerships에 옛 Apps Script 주소 열이 있다")을 고쳤습니다. 점검 내용(회원은 `partnerships`의 `id`, `name`만 읽음)은 그대로입니다.
+- **운영 반영 내역 (2026-11-30, 모두 UTC)**:
+  1. 운영 DB 백업 수동 실행, 성공(01:51).
+  2. PR #94 병합(앱).
+  3. 마이그레이션 1부 `20261130140000` 적용. 매장 3곳의 시트 주소, 파트너 비밀값(켜진 2곳 포함), QR 토큰이 옛 테이블과 값까지 일치하는 것을 확인.
+  4. GitHub Actions "Deploy Edge Functions"(`main`/`production`)로 함수 8개 배포. 비밀번호 재설정·이메일 인증 복귀 함수는 실제 호출로 새 테이블 사용을 확인.
+  5. 마이그레이션 2부 `20261130150000` 적용(옛 테이블 8개 삭제).
+  6. 확인: 테이블 29개 + 뷰 1개. 삭제된 테이블을 가리키는 DB 함수 없음. 병합 테이블 3개는 RLS가 켜져 있고 anon/authenticated 읽기 권한 없음. 저장소 권한 점검(`permission-check.sql`) 모든 항목 통과.
+  - DEV도 같은 순서로 먼저 반영했고, 운영자가 DEV 미리보기에서 체크인·리뷰·리워드·이메일 인증·비밀번호 재설정·내 정보 다운로드·신고 화면을 시험했습니다.
+- **확인 방법**: 운영 DB에서 `supabase/checks/permission-check.sql` 실행(주간 워크플로 `database-permission-check.yml`도 같은 파일을 씁니다).
+- **배포·설정 필요 사항**: 없음(문서와 주석만).
+- **영향 범위 / 위험**: 없음.
+
+---
+
 ## 2026-11-30 — DB 정리: 안 쓰는 테이블·뷰 삭제, 관련 테이블 병합 (36+7 → 29+1)
 
 - **브랜치 / PR**: `db-table-cleanup` → `main` (PR), 같은 커밋을 `dev`에 cherry-pick

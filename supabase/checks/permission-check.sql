@@ -42,7 +42,7 @@ DECLARE
   expected_column_privileges text[] := ARRAY[
     'authenticated|members|INSERT|',
     'authenticated|members|UPDATE|profile_image_url,tutorial_completed_at,username',
-    -- partnerships also holds legacy Apps Script address columns: id and name only.
+    -- partnerships also has sheet_name (server use only): members read id and name only.
     'authenticated|partnerships|SELECT|id,name',
     'authenticated|restaurant_note_reports|INSERT|explanation,good_faith,note_id,reason,reporter_id,reporter_name',
     'authenticated|restaurant_note_reports|UPDATE|decision,reviewed_at,reviewed_by,status',
