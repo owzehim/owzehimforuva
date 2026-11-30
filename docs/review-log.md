@@ -17,6 +17,28 @@
 
 ---
 
+## 2026-11-30 — 새 배포 직후 "앱을 표시하지 못했습니다" 화면 방지
+
+- **브랜치 / PR**: `fix/stale-chunk-reload` → `main` (PR), 같은 커밋을 `dev`에 cherry-pick
+- **바꾼 파일**:
+  - 앱: `src/lib/staleVersionRecovery.js`(새 파일), `src/lib/lazyPage.js`, `src/components/AppErrorBoundary.jsx`
+  - 배포 설정: `vercel.json`
+  - 테스트: `tests/staleVersionRecovery.test.js`(새 파일)
+- **무엇을**:
+  - 페이지 파일(`/assets/…js`)을 불러오지 못하면, 새로고침하기 전에 서비스 워커에 새 버전이 있는지 확인하고 기다리는 새 버전이 있으면 활성화한 뒤 새로고침합니다. 업데이트 카드의 "업데이트" 버튼과 같은 방법(`SKIP_WAITING` 메시지)입니다.
+  - 새로고침은 탭 세션당 한 번만 합니다(기존 `uvain:lazy-page-reload` 표시 유지). 그래도 실패하면 오류 화면이 나옵니다.
+  - 오류 화면의 "다시 불러오기" 버튼도, 원인이 페이지 파일 로드 실패일 때만 같은 방법으로 새 버전을 불러옵니다. 다른 오류는 예전처럼 그냥 새로고침합니다.
+  - Vercel에서 `/assets/` 아래 없는 파일은 `index.html` 대신 404를 돌려줍니다.
+- **왜**: Sentry 이슈 OWZEHIMFORUVA-4(preview, `/admin`, "'text/html' is not a valid JavaScript MIME type."). 새 빌드가 올라온 뒤 옛 버전 탭이 이미 없어진 페이지 파일을 요청했고, Vercel이 없는 경로를 모두 `index.html`로 돌려줘서 HTML이 JS 자리에 왔습니다. 기존 복구는 그냥 새로고침만 했는데, OPS-17 설정(`registerType: 'prompt'`, `skipWaiting: false`) 때문에 옛 서비스 워커가 계속 화면을 맡아 옛 `index.html`을 다시 내주고, 같은 없는 파일을 다시 요청해서 오류 화면이 나왔습니다(4초 동안 4건, 모두 옛 release).
+- **확인 방법**:
+  - `node --test tests/staleVersionRecovery.test.js` (대기 중인 새 버전 활성화, 새 버전 확인, 응답 없는 업데이트 확인에 막히지 않음, 한 번만 새로고침, 오류 종류 구분, `/assets/` 404 규칙)
+  - 직접: dev에서 페이지를 연 채로 dev에 새 커밋을 배포 → 관리자 화면처럼 아직 안 연 페이지로 이동 → 오류 화면 없이 새 버전으로 열리는지 확인. 개발자 도구 Network에서 옛 `/assets/…js` 요청이 404인지 확인.
+  - 평소 이동에서는 새 버전이 자동으로 켜지지 않고 업데이트 카드가 그대로 나오는지 확인(OPS-17 유지, `src/main.jsx`는 바뀌지 않음).
+- **배포·설정 필요 사항**: 없음. `vercel.json`은 배포 시 자동 적용됩니다.
+- **영향 범위 / 위험**: 페이지 파일을 불러오지 못했을 때만 업데이트 카드 없이 새 버전으로 바뀝니다(옛 버전은 그 페이지를 어차피 열 수 없음). 다른 열린 탭도 새 버전으로 넘어갈 수 있습니다. 되돌리기: 이 커밋을 revert하면 이전의 "한 번 새로고침" 동작과 `index.html` 재작성으로 돌아갑니다.
+
+---
+
 ## 2026-11-30 — Check-IN QR 토큰을 앱 관리자 화면 대신 Supabase 대시보드에서 관리
 
 - **브랜치 / PR**: `checkin-qr-dashboard-only` → `main` (PR), 같은 커밋을 `dev`에 cherry-pick. 바로 아래 항목(PR #91)의 후속입니다.

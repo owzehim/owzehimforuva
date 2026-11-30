@@ -1,11 +1,12 @@
 import { Component } from 'react'
 import { reportError } from '../lib/errorMonitoring.js'
+import { isStalePageFileError, reloadToNewestVersion } from '../lib/staleVersionRecovery.js'
 
 export default class AppErrorBoundary extends Component {
-  state = { hasError: false }
+  state = { hasError: false, stalePageFile: false }
 
-  static getDerivedStateFromError() {
-    return { hasError: true }
+  static getDerivedStateFromError(error) {
+    return { hasError: true, stalePageFile: isStalePageFileError(error) }
   }
 
   componentDidCatch(error, info) {
@@ -23,7 +24,11 @@ export default class AppErrorBoundary extends Component {
             </p>
             <button
               type="button"
-              onClick={() => window.location.reload()}
+              onClick={() => {
+                // A missing page file of an old version: load the newest one.
+                if (this.state.stalePageFile) reloadToNewestVersion()
+                else window.location.reload()
+              }}
               className="mt-6 rounded-full bg-orange-500 px-6 py-3 text-sm font-semibold text-white"
             >
               다시 불러오기
