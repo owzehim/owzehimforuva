@@ -1,14 +1,15 @@
 // PERF-04: Google Sheets rows for a used stamp-card reward, written in the
-// background with a durable retry queue (public.reward_claim_sheet_queue).
+// background with a durable retry queue (public.sheet_queue, kind 'reward_claim').
 import { sheetText } from './sheetText.js'
 import { getPartnerAppsScriptSecret } from './partnerAppsScriptSecret.js'
 import { buildRewardClaimPayloads, REWARD_CLAIM_ALERT_ATTEMPTS } from './rewardClaimPayload.js'
 import { postToAppsScript, type SheetSendResult, type SheetTarget } from './appsScriptPost.ts'
-import { retryDueSheetQueueRows, sendSheetQueueRows } from './sheetQueue.ts'
+import { retryDueSheetQueueRows, sendSheetQueueRows, SHEET_QUEUE_TABLE } from './sheetQueue.ts'
 
 export { REWARD_CLAIM_ALERT_ATTEMPTS }
 
-const QUEUE_TABLE = 'reward_claim_sheet_queue'
+const QUEUE_TABLE = SHEET_QUEUE_TABLE
+const QUEUE_KIND = 'reward_claim'
 const QUEUE_COLUMNS = 'id, reward_id, target, store_id, redemption_id, claimed_at, attempts'
 const SHEET_TARGETS: SheetTarget[] = ['master', 'partner']
 
@@ -26,7 +27,7 @@ async function sendQueueRow(admin: any, row: QueueRow): Promise<SheetSendResult>
   const [{ data: partnership, error: partnershipError }, { data: integrations, error: integrationsError }] =
     await Promise.all([
       admin.from('partnerships').select('name, sheet_name').eq('id', row.store_id).maybeSingle(),
-      admin.from('partnership_integrations')
+      admin.from('partnership_private')
         .select('master_apps_script_url, partner_apps_script_url')
         .eq('partnership_id', row.store_id)
         .maybeSingle(),
@@ -60,6 +61,7 @@ export async function queueRewardClaimSheetRows(
   claim: { rewardId: string, storeId: string, redemptionId: string | number, claimedAt: Date },
 ) {
   const rows = SHEET_TARGETS.map((target) => ({
+    kind: QUEUE_KIND,
     reward_id: claim.rewardId,
     target,
     store_id: claim.storeId,
@@ -68,7 +70,7 @@ export async function queueRewardClaimSheetRows(
   }))
   const { data, error } = await admin
     .from(QUEUE_TABLE)
-    .upsert(rows, { onConflict: 'reward_id,target', ignoreDuplicates: true })
+    .upsert(rows, { onConflict: 'queue_key', ignoreDuplicates: true })
     .select(QUEUE_COLUMNS)
   if (error) {
     console.error('Reward claim could not be queued for Google Sheets')
@@ -80,5 +82,5 @@ export async function queueRewardClaimSheetRows(
 
 /** Re-send queued reward-claim Sheet rows that are due. */
 export function retryRewardClaimSheetRows(admin: any, options: { limit?: number, deadline?: number } = {}) {
-  return retryDueSheetQueueRows<QueueRow>(admin, QUEUE_TABLE, QUEUE_COLUMNS, (row) => sendQueueRow(admin, row), options)
+  return retryDueSheetQueueRows<QueueRow>(admin, QUEUE_TABLE, QUEUE_KIND, QUEUE_COLUMNS, (row) => sendQueueRow(admin, row), options)
 }

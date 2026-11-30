@@ -43,19 +43,19 @@ Deno.serve(async req => {
     if (limits.some(result => result.error)) return json({ error: 'Service unavailable' }, 503)
     if (limits.some(result => result.data !== true)) return json({ error: 'Too many requests' }, 429)
     const now = new Date().toISOString()
-    await admin.from('email_confirmation_return_signals').delete().lt('expires_at', now)
+    await admin.from('auth_return_signals').delete().lt('expires_at', now)
     // Possession of the unpredictable per-email token authorizes only this
     // screen notification. No account IDs, email addresses, passwords or Auth
     // sessions are accepted, returned, or changed by this endpoint.
     if (action === 'complete') {
-      const { error } = await admin.from('email_confirmation_return_signals').upsert({
-        token_hash: tokenHash, status, expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
-      }, { onConflict: 'token_hash' })
+      const { error } = await admin.from('auth_return_signals').upsert({
+        kind: 'email_confirmation', token_hash: tokenHash, status, expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+      }, { onConflict: 'kind,token_hash' })
       if (error) throw error
       return json({ success: true })
     }
-    const { data, error } = await admin.from('email_confirmation_return_signals')
-      .select('status').eq('token_hash', tokenHash).gt('expires_at', now).maybeSingle()
+    const { data, error } = await admin.from('auth_return_signals')
+      .select('status').eq('kind', 'email_confirmation').eq('token_hash', tokenHash).gt('expires_at', now).maybeSingle()
     if (error) throw error
     return json({ status: data?.status || 'pending' })
   } catch {

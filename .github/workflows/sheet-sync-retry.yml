@@ -1,7 +1,7 @@
 name: Sheet sync retry
 
 # PERF-04: re-send reward-claim Google Sheets rows that did not go through
-# when the reward was used (queue: public.reward_claim_sheet_queue).
+# when the reward was used (queue: public.sheet_queue).
 on:
   schedule:
     - cron: '*/15 * * * *'

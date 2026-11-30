@@ -148,12 +148,12 @@ Deno.serve(async (req) => {
       { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
     )
     let storeId: string
-    let checkinTokenRow: { partnership_id: string; first_used_at: string | null } | null = null
+    let checkinTokenRow: { partnership_id: string; checkin_first_used_at: string | null } | null = null
     if (checkinRequest.checkinToken) {
       const { data, error } = await admin
-        .from('partnership_checkin_tokens')
-        .select('partnership_id, first_used_at')
-        .eq('token', checkinRequest.checkinToken)
+        .from('partnership_private')
+        .select('partnership_id, checkin_first_used_at')
+        .eq('checkin_token', checkinRequest.checkinToken)
         .maybeSingle()
       if (error) {
         console.error('Check-in token lookup failed')
@@ -165,15 +165,15 @@ Deno.serve(async (req) => {
     } else {
       storeId = String(checkinRequest.storeId)
       const { data, error } = await admin
-        .from('partnership_checkin_tokens')
-        .select('first_used_at')
+        .from('partnership_private')
+        .select('checkin_first_used_at')
         .eq('partnership_id', storeId)
         .maybeSingle()
       if (error) {
         console.error('Check-in token status lookup failed')
         return qrResponse(500, '매장 QR을 확인하지 못했습니다. 다시 시도해 주세요.')
       }
-      if (!legacyStoreIdAllowed(Deno.env.get('CHECKIN_ALLOW_STORE_ID_QR'), data)) {
+      if (!legacyStoreIdAllowed(Deno.env.get('CHECKIN_ALLOW_STORE_ID_QR'), data?.checkin_first_used_at)) {
         return qrResponse(403, '이 매장의 QR이 새로 바뀌었어요. 매장에 있는 새 QR을 스캔해 주세요.')
       }
     }
@@ -193,7 +193,7 @@ Deno.serve(async (req) => {
         .eq('id', storeId)
         .single(),
       admin
-        .from('partnership_integrations')
+        .from('partnership_private')
         .select('master_apps_script_url, partner_apps_script_url')
         .eq('partnership_id', storeId)
         .maybeSingle(),
@@ -396,10 +396,13 @@ Deno.serve(async (req) => {
     if (checkinTokenRow) {
       const usedAt = new Date().toISOString()
       const { error: tokenUseError } = await admin
-        .from('partnership_checkin_tokens')
-        .update({ last_used_at: usedAt, ...(checkinTokenRow.first_used_at ? {} : { first_used_at: usedAt }) })
+        .from('partnership_private')
+        .update({
+          checkin_last_used_at: usedAt,
+          ...(checkinTokenRow.checkin_first_used_at ? {} : { checkin_first_used_at: usedAt }),
+        })
         .eq('partnership_id', storeId)
-        .eq('token', checkinRequest.checkinToken)
+        .eq('checkin_token', checkinRequest.checkinToken)
       if (tokenUseError) console.error('Check-in token use was not recorded')
     }
 
