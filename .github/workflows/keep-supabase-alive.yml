@@ -8,25 +8,45 @@ permissions: {}
 
 jobs:
   ping:
+    name: Ping ${{ matrix.target }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
+    strategy:
+      # One paused project must not stop the other from being pinged.
+      fail-fast: false
+      matrix:
+        include:
+          - target: production
+            url_secret: SUPABASE_URL
+            key_secret: SUPABASE_PUBLISHABLE_KEY
+          # Scheduled workflows only run on the default branch, so the DEV
+          # project has to be pinged from here as well.
+          - target: dev
+            url_secret: SUPABASE_DEV_URL
+            key_secret: SUPABASE_DEV_PUBLISHABLE_KEY
     steps:
       - name: Ping public restaurants endpoint
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          TARGET: ${{ matrix.target }}
+          URL_SECRET_NAME: ${{ matrix.url_secret }}
+          KEY_SECRET_NAME: ${{ matrix.key_secret }}
+          SUPABASE_URL: ${{ secrets[matrix.url_secret] }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets[matrix.key_secret] }}
         run: |
           set -euo pipefail
 
           if [[ -z "$SUPABASE_URL" || -z "$SUPABASE_PUBLISHABLE_KEY" ]]; then
-            echo "::error::SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY must be configured."
+            echo "::error::$URL_SECRET_NAME and $KEY_SECRET_NAME must be configured for $TARGET."
             exit 1
           fi
 
-          response="$(curl --fail-with-body --silent --show-error --max-time 20 \
+          if ! response="$(curl --fail-with-body --silent --show-error --max-time 20 \
             "${SUPABASE_URL%/}/rest/v1/restaurants?select=id&limit=1" \
             --header "apikey: $SUPABASE_PUBLISHABLE_KEY" \
-            --header 'accept: application/json')"
+            --header 'accept: application/json')"; then
+            echo "::error::$TARGET Supabase did not answer. If the project is paused, restore it in the Supabase dashboard."
+            exit 1
+          fi
 
           printf '%s' "$response" | jq -e 'type == "array"' >/dev/null
-          echo "Supabase public read check succeeded."
+          echo "$TARGET Supabase public read check succeeded."
