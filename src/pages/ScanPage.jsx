@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeft, ClockCounterClockwise, X } from '@phosphor-icons/react'
 import { logRedemption } from '../lib/redemption'
+import { parseCheckinQr } from '../domain/checkinQr'
 import ScanPageStampBox from '../features/stampCard/components/ScanPageStampBox'
 
 const QRScanner = lazy(() => import('../components/QRScanner'))
@@ -41,15 +42,9 @@ export default function ScanPage() {
     if (handlingRef.current) return
     handlingRef.current = true
 
-    let storeId = null
-    try {
-      const url = new URL(rawValue)
-      storeId = url.searchParams.get('store_id')
-    } catch {
-      if (rawValue.startsWith('store:')) storeId = rawValue.replace('store:', '')
-    }
+    const checkinQr = parseCheckinQr(rawValue)
 
-    if (!storeId) {
+    if (!checkinQr) {
       setState(STATE.ERROR)
       setErrorMsg('유효하지 않은 QR 코드입니다. 매장 QR을 스캔해주세요.')
       handlingRef.current = false
@@ -59,7 +54,7 @@ export default function ScanPage() {
     setState(STATE.LOADING)
 
     try {
-      const result = await logRedemption({ storeId })
+      const result = await logRedemption(checkinQr)
 
       if (result.success) {
         setTestMode(result.testMode === true)
@@ -75,7 +70,8 @@ export default function ScanPage() {
           setStampResult({
             ...result.stampResult,
             redemptionId: result.redemptionId,
-            storeId,
+            // New QRs carry no store ID; the server returns the store it found.
+            storeId: result.storeId || checkinQr.storeId || null,
           })
         }
 
@@ -99,12 +95,18 @@ export default function ScanPage() {
   }, [])
 
   useEffect(() => {
+    // A QR opened with the phone camera arrives as /scan?t=…; one scanned in
+    // the app arrives in the navigation state.
+    const linkedToken = new URLSearchParams(location.search).get('t')
     const rawValue = location.state?.rawValue
+      || (linkedToken ? `${window.location.origin}/scan?t=${encodeURIComponent(linkedToken)}` : null)
     if (!rawValue || processedInitialScanRef.current === rawValue) return
 
     processedInitialScanRef.current = rawValue
+    // Drop the token from the address bar so a refresh does not check in again.
+    if (linkedToken) navigate('/scan', { replace: true, state: location.state })
     handleScan(rawValue)
-  }, [handleScan, location.state])
+  }, [handleScan, location.search, location.state, navigate])
 
   useEffect(() => {
     if (typeof MutationObserver === 'undefined') return undefined

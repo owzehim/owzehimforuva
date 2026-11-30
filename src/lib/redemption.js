@@ -1,6 +1,10 @@
 import { supabase } from './supabase'
 
-export async function logRedemption({ storeId }) {
+/**
+ * Records a check-in. New store QRs send `checkinToken`; old ones `storeId`.
+ * @param {{ checkinToken?: string, storeId?: string }} checkin
+ */
+export async function logRedemption({ checkinToken, storeId }) {
   try {
     const { data: { session }, error: authError } = await supabase.auth.getSession()
 
@@ -9,7 +13,7 @@ export async function logRedemption({ storeId }) {
     }
 
     const { data, error } = await supabase.functions.invoke('log-redemption', {
-      body: { storeId },
+      body: checkinToken ? { checkinToken } : { storeId },
       headers: {
         Authorization: `Bearer ${session.access_token}`,
       },
