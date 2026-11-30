@@ -77,7 +77,7 @@ Deno.serve(async (req) => {
 
     // Opportunistically remove expired records. The table only contains
     // hashed, short-lived tokens and never stores an email or account ID.
-    await admin.from('password_reset_return_signals').delete().lt('expires_at', new Date().toISOString())
+    await admin.from('auth_return_signals').delete().lt('expires_at', new Date().toISOString())
 
     if (action === 'complete') {
       const bearerToken = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '')
@@ -95,17 +95,18 @@ Deno.serve(async (req) => {
       }
 
       const expiresAt = new Date(Date.now() + SIGNAL_TTL_MS).toISOString()
-      const { error } = await admin.from('password_reset_return_signals').upsert(
-        { token_hash: tokenHash, expires_at: expiresAt },
-        { onConflict: 'token_hash' },
+      const { error } = await admin.from('auth_return_signals').upsert(
+        { kind: 'password_reset', token_hash: tokenHash, expires_at: expiresAt },
+        { onConflict: 'kind,token_hash' },
       )
       if (error) throw error
       return jsonResponse({ completed: true }, 200, corsHeaders)
     }
 
     const { data, error } = await admin
-      .from('password_reset_return_signals')
+      .from('auth_return_signals')
       .select('token_hash')
+      .eq('kind', 'password_reset')
       .eq('token_hash', tokenHash)
       .gt('expires_at', new Date().toISOString())
       .maybeSingle()

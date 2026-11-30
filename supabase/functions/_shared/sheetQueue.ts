@@ -1,9 +1,12 @@
-// PERF-04: shared retry-queue handling for Google Sheets rows
-// (reward_claim_sheet_queue, checkin_sheet_queue).
+// PERF-04: shared retry-queue handling for Google Sheets rows. All rows live in
+// public.sheet_queue; `kind` says what they are ('checkin', 'review',
+// 'reward_claim'), and queue_key keeps one row per check-in (or reward) and Sheet.
 import type { SheetSendResult } from './appsScriptPost.ts'
 import { nextAttemptDelayMs, REWARD_CLAIM_ALERT_ATTEMPTS } from './rewardClaimPayload.js'
 
 export const SHEET_RETRY_ALERT_ATTEMPTS = REWARD_CLAIM_ALERT_ATTEMPTS
+export const SHEET_QUEUE_TABLE = 'sheet_queue'
+export type SheetQueueKind = 'checkin' | 'review' | 'reward_claim'
 
 type QueueRow = { id: number, attempts: number }
 
@@ -39,10 +42,11 @@ export function sendSheetQueueRows<T extends QueueRow>(
   })).then(() => undefined)
 }
 
-/** Re-send due rows of one queue. Used by the sheet retry job. */
+/** Re-send due rows of one kind. Used by the sheet retry job. */
 export async function retryDueSheetQueueRows<T extends QueueRow>(
   admin: any,
   table: string,
+  kind: SheetQueueKind,
   columns: string,
   send: (row: T) => Promise<SheetSendResult>,
   { limit = 50, deadline = Number.POSITIVE_INFINITY }: { limit?: number, deadline?: number } = {},
@@ -50,10 +54,11 @@ export async function retryDueSheetQueueRows<T extends QueueRow>(
   const { data, error } = await admin
     .from(table)
     .select(columns)
+    .eq('kind', kind)
     .lte('next_attempt_at', new Date().toISOString())
     .order('next_attempt_at', { ascending: true })
     .limit(limit)
-  if (error) throw new Error(`${table} lookup failed`)
+  if (error) throw new Error(`${table} (${kind}) lookup failed`)
 
   let synced = 0
   let failed = 0
@@ -69,8 +74,9 @@ export async function retryDueSheetQueueRows<T extends QueueRow>(
   const { count: stuck, error: stuckError } = await admin
     .from(table)
     .select('id', { count: 'exact', head: true })
+    .eq('kind', kind)
     .gte('attempts', SHEET_RETRY_ALERT_ATTEMPTS)
-  if (stuckError) throw new Error(`${table} count failed`)
+  if (stuckError) throw new Error(`${table} (${kind}) count failed`)
 
   return { attempted: synced + failed, synced, failed, stuck: stuck || 0 }
 }

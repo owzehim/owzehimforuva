@@ -32,10 +32,10 @@ export function readCheckinRequest(body) {
 
 /**
  * Whether an ID-only (old) QR may still check in at this store.
- * `tokenRow` is the store's partnership_checkin_tokens row, or null.
+ * `firstUsedAt` is the store's partnership_private.checkin_first_used_at.
  */
-export function legacyStoreIdAllowed(envValue, tokenRow) {
+export function legacyStoreIdAllowed(envValue, firstUsedAt) {
   if (String(envValue ?? '').trim().toLowerCase() === 'false') return false
-  if (tokenRow?.first_used_at) return false
+  if (firstUsedAt) return false
   return true
 }

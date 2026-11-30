@@ -3,7 +3,7 @@ import { getAllowedAppsScriptUrl } from './appsScriptAuth.js'
 /** Resolve the one configured Master Apps Script endpoint used for privacy work. */
 export async function getMasterPrivacyEndpoint(admin: any): Promise<string> {
   const { data, error } = await admin
-    .from('partnership_integrations')
+    .from('partnership_private')
     .select('master_apps_script_url')
     .not('master_apps_script_url', 'is', null)
     .limit(10)

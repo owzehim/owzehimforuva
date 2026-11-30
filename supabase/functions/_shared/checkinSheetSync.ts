@@ -1,5 +1,5 @@
 // PERF-04: Google Sheets rows for a check-in, written in the background with a
-// durable retry queue (public.checkin_sheet_queue).
+// durable retry queue (public.sheet_queue, kind 'checkin').
 //
 // The queue keeps only the check-in number, the store and the stamp columns
 // from the moment of the scan. The Master row (names, student number, ...) is
@@ -9,9 +9,10 @@
 import { getPartnerAppsScriptSecret } from './partnerAppsScriptSecret.js'
 import { buildCheckinMasterPayload, buildCheckinPartnerPayload, stampColumns } from './checkinSheetPayload.js'
 import { postToAppsScript, type SheetSendResult, type SheetTarget } from './appsScriptPost.ts'
-import { retryDueSheetQueueRows, sendSheetQueueRows } from './sheetQueue.ts'
+import { retryDueSheetQueueRows, sendSheetQueueRows, SHEET_QUEUE_TABLE } from './sheetQueue.ts'
 
-const QUEUE_TABLE = 'checkin_sheet_queue'
+const QUEUE_TABLE = SHEET_QUEUE_TABLE
+const QUEUE_KIND = 'checkin'
 const QUEUE_COLUMNS = 'id, redemption_id, target, store_id, stamp_status, stamp_progress, stamp_card_claimed_after_scan, attempts'
 const SHEET_TARGETS: SheetTarget[] = ['master', 'partner']
 const MEMBER_COLUMNS =
@@ -32,7 +33,7 @@ async function sendQueueRow(admin: any, row: QueueRow): Promise<SheetSendResult>
   const [redemptionResult, partnershipResult, integrationsResult] = await Promise.all([
     admin.from('redemptions').select('user_id, store_id, redeemed_at').eq('id', String(row.redemption_id)).maybeSingle(),
     admin.from('partnerships').select('name, sheet_name').eq('id', row.store_id).maybeSingle(),
-    admin.from('partnership_integrations')
+    admin.from('partnership_private')
       .select('master_apps_script_url, partner_apps_script_url')
       .eq('partnership_id', row.store_id)
       .maybeSingle(),
@@ -89,6 +90,7 @@ export async function queueCheckinSheetRows(
 ) {
   const stamp = stampColumns(checkin.stampResult)
   const rows = SHEET_TARGETS.map((target) => ({
+    kind: QUEUE_KIND,
     redemption_id: Number(checkin.redemptionId),
     target,
     store_id: checkin.storeId,
@@ -96,7 +98,7 @@ export async function queueCheckinSheetRows(
   }))
   const { error: queueError } = await admin
     .from(QUEUE_TABLE)
-    .upsert(rows, { onConflict: 'redemption_id,target', ignoreDuplicates: true })
+    .upsert(rows, { onConflict: 'queue_key', ignoreDuplicates: true })
   if (queueError) {
     console.error('Check-in could not be queued for Google Sheets')
     return { queued: false, sending: Promise.resolve() }
@@ -104,6 +106,7 @@ export async function queueCheckinSheetRows(
   const { data, error } = await admin
     .from(QUEUE_TABLE)
     .select(QUEUE_COLUMNS)
+    .eq('kind', QUEUE_KIND)
     .eq('redemption_id', Number(checkin.redemptionId))
   if (error) {
     console.error('Queued check-in rows could not be read; the retry job will send them')
@@ -115,5 +118,5 @@ export async function queueCheckinSheetRows(
 
 /** Re-send queued check-in Sheet rows that are due. */
 export function retryCheckinSheetRows(admin: any, options: { limit?: number, deadline?: number } = {}) {
-  return retryDueSheetQueueRows<QueueRow>(admin, QUEUE_TABLE, QUEUE_COLUMNS, (row) => sendQueueRow(admin, row), options)
+  return retryDueSheetQueueRows<QueueRow>(admin, QUEUE_TABLE, QUEUE_KIND, QUEUE_COLUMNS, (row) => sendQueueRow(admin, row), options)
 }

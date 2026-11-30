@@ -48,8 +48,8 @@ test('the server reads a token or a store ID, nothing else', () => {
 
 test('an ID-only QR stops working once the store\'s new QR was used, or when switched off', () => {
   assert.equal(legacyStoreIdAllowed(undefined, null), true)
-  assert.equal(legacyStoreIdAllowed(undefined, { first_used_at: null }), true)
-  assert.equal(legacyStoreIdAllowed(undefined, { first_used_at: '2026-12-01T10:00:00Z' }), false)
+  assert.equal(legacyStoreIdAllowed(undefined, undefined), true)
+  assert.equal(legacyStoreIdAllowed(undefined, '2026-12-01T10:00:00Z'), false)
   assert.equal(legacyStoreIdAllowed('false', null), false)
   assert.equal(legacyStoreIdAllowed(' FALSE ', null), false)
   assert.equal(legacyStoreIdAllowed('true', null), true)
@@ -58,10 +58,10 @@ test('an ID-only QR stops working once the store\'s new QR was used, or when swi
 test('log-redemption resolves the store from the token on the server', () => {
   const fn = readFileSync('supabase/functions/log-redemption/index.ts', 'utf8')
   assert.match(fn, /readCheckinRequest\(/)
-  assert.match(fn, /from\('partnership_checkin_tokens'\)[\s\S]*?\.eq\('token', checkinRequest\.checkinToken\)/)
+  assert.match(fn, /from\('partnership_private'\)[\s\S]*?\.eq\('checkin_token', checkinRequest\.checkinToken\)/)
   assert.match(fn, /legacyStoreIdAllowed\(Deno\.env\.get\('CHECKIN_ALLOW_STORE_ID_QR'\)/)
   // Token use is recorded only after a real check-in, after the test-account return.
-  assert.ok(fn.indexOf('first_used_at: usedAt') > fn.indexOf("sheetSync: 'not logged (test mode)'"))
+  assert.ok(fn.indexOf('checkin_first_used_at: usedAt') > fn.indexOf("sheetSync: 'not logged (test mode)'"))
 })
 
 test('the token table is server-only', () => {

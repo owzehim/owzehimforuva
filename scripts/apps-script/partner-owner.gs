@@ -8,7 +8,7 @@
 // - Change PARTNERSHIP_ID only.
 // - Deploy as Web App.
 // - Run installPartnerRetentionTrigger once from the Apps Script editor.
-// - Store this Web App URL in partnership_integrations.partner_apps_script_url.
+// - Store this Web App URL in partnership_private.partner_apps_script_url.
 //
 // This sheet receives only safe operational data.
 // It does NOT receive student name, user_id, student number, university,

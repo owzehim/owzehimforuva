@@ -26,9 +26,6 @@ DECLARE
     'authenticated|members|SUD',
     'authenticated|partnerships|S',
     'authenticated|redemptions|S',
-    'authenticated|restaurant_comment_reports|SIU',
-    'authenticated|restaurant_comments|S',
-    'authenticated|restaurant_comments_safe|S',
     'authenticated|restaurant_note_reports|SIU',
     'authenticated|restaurant_notes|SIUD',
     'authenticated|restaurant_notes_safe|S',
@@ -47,10 +44,6 @@ DECLARE
     'authenticated|members|UPDATE|profile_image_url,tutorial_completed_at,username',
     -- partnerships also holds legacy Apps Script address columns: id and name only.
     'authenticated|partnerships|SELECT|id,name',
-    'authenticated|restaurant_comment_reports|INSERT|comment_id,reporter_id',
-    'authenticated|restaurant_comment_reports|UPDATE|reviewed_at,reviewed_by',
-    'authenticated|restaurant_comments|INSERT|',
-    'authenticated|restaurant_comments|UPDATE|',
     'authenticated|restaurant_note_reports|INSERT|explanation,good_faith,note_id,reason,reporter_id,reporter_name',
     'authenticated|restaurant_note_reports|UPDATE|decision,reviewed_at,reviewed_by,status',
     'authenticated|restaurant_notes|INSERT|body,is_anonymous,restaurant_id,source_rating,source_redemption_id,source_review_id,source_store_id,source_tags,user_id,username',
@@ -75,13 +68,12 @@ DECLARE
   ];
   -- Views members may read. Views not listed here must not be readable.
   expected_view_readers text[] := ARRAY[
-    'authenticated|restaurant_comments_safe',
     'authenticated|restaurant_notes_safe'
   ];
   -- Views that run with the owner's rights on purpose (they show other
   -- members' notes with safe columns only). Every other view must be
   -- security_invoker.
-  expected_definer_views text[] := ARRAY['restaurant_comments_safe', 'restaurant_notes_safe'];
+  expected_definer_views text[] := ARRAY['restaurant_notes_safe'];
   -- Storage: the exact policy set on storage.objects, and which buckets are public.
   expected_storage_policies text[] := ARRAY[
     'Require app login for profile images',

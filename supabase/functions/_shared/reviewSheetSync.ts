@@ -1,5 +1,5 @@
 // FUNC-14: Google Sheets rows for a review, written with a durable retry queue
-// (public.review_sheet_queue), like check-ins (checkinSheetSync.ts).
+// (public.sheet_queue, kind 'review'), like check-ins (checkinSheetSync.ts).
 //
 // The queue keeps only the check-in number and the store. The review is read
 // from the database when it is sent; if it is gone by then, the row is dropped.
@@ -8,9 +8,10 @@
 import { getPartnerAppsScriptSecret } from './partnerAppsScriptSecret.js'
 import { buildReviewSheetPayloads } from './reviewSheetPayload.js'
 import { postToAppsScript, type SheetSendResult, type SheetTarget } from './appsScriptPost.ts'
-import { retryDueSheetQueueRows, sendSheetQueueRows } from './sheetQueue.ts'
+import { retryDueSheetQueueRows, sendSheetQueueRows, SHEET_QUEUE_TABLE } from './sheetQueue.ts'
 
-const QUEUE_TABLE = 'review_sheet_queue'
+const QUEUE_TABLE = SHEET_QUEUE_TABLE
+const QUEUE_KIND = 'review'
 const QUEUE_COLUMNS = 'id, redemption_id, target, store_id, attempts'
 const SHEET_TARGETS: SheetTarget[] = ['master', 'partner']
 
@@ -26,7 +27,7 @@ async function sendQueueRow(admin: any, row: QueueRow): Promise<SheetSendResult>
   const [reviewResult, partnershipResult, integrationsResult, placeResult] = await Promise.all([
     admin.from('reviews').select('rating, tags, created_at, store_id').eq('redemption_id', String(row.redemption_id)).maybeSingle(),
     admin.from('partnerships').select('name, sheet_name').eq('id', row.store_id).maybeSingle(),
-    admin.from('partnership_integrations')
+    admin.from('partnership_private')
       .select('master_apps_script_url, partner_apps_script_url')
       .eq('partnership_id', row.store_id)
       .maybeSingle(),
@@ -71,15 +72,15 @@ async function sendQueueRow(admin: any, row: QueueRow): Promise<SheetSendResult>
  */
 export async function queueAndSendReviewSheetRows(admin: any, review: { redemptionId: string | number, storeId: string }) {
   const redemptionId = Number(review.redemptionId)
-  const rows = SHEET_TARGETS.map((target) => ({ redemption_id: redemptionId, target, store_id: review.storeId }))
+  const rows = SHEET_TARGETS.map((target) => ({ kind: QUEUE_KIND, redemption_id: redemptionId, target, store_id: review.storeId }))
   const { error: queueError } = await admin
     .from(QUEUE_TABLE)
-    .upsert(rows, { onConflict: 'redemption_id,target', ignoreDuplicates: true })
+    .upsert(rows, { onConflict: 'queue_key', ignoreDuplicates: true })
   if (queueError) {
     console.error('Review could not be queued for Google Sheets')
     return { queued: false, pending: SHEET_TARGETS.length }
   }
-  const { data, error } = await admin.from(QUEUE_TABLE).select(QUEUE_COLUMNS).eq('redemption_id', redemptionId)
+  const { data, error } = await admin.from(QUEUE_TABLE).select(QUEUE_COLUMNS).eq('kind', QUEUE_KIND).eq('redemption_id', redemptionId)
   if (error) {
     console.error('Queued review rows could not be read; the retry job will send them')
     return { queued: true, pending: SHEET_TARGETS.length }
@@ -88,11 +89,12 @@ export async function queueAndSendReviewSheetRows(admin: any, review: { redempti
   const { count } = await admin
     .from(QUEUE_TABLE)
     .select('id', { count: 'exact', head: true })
+    .eq('kind', QUEUE_KIND)
     .eq('redemption_id', redemptionId)
   return { queued: true, pending: count ?? 0 }
 }
 
 /** Re-send queued review Sheet rows that are due. */
 export function retryReviewSheetRows(admin: any, options: { limit?: number, deadline?: number } = {}) {
-  return retryDueSheetQueueRows<QueueRow>(admin, QUEUE_TABLE, QUEUE_COLUMNS, (row) => sendQueueRow(admin, row), options)
+  return retryDueSheetQueueRows<QueueRow>(admin, QUEUE_TABLE, QUEUE_KIND, QUEUE_COLUMNS, (row) => sendQueueRow(admin, row), options)
 }
