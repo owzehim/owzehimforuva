@@ -14,7 +14,7 @@ const USER = '11111111-1111-4111-8111-111111111111'
 
 test('the export covers the member data tables', () => {
   const tables = new Set(MEMBER_EXPORT_SECTIONS.map((section) => section.table))
-  for (const table of ['members', 'legal_consent_receipts', 'redemptions', 'stamp_card_visits', 'stamp_card_rewards', 'reviews', 'restaurant_notes', 'restaurant_comments', 'member_analytics_profiles']) {
+  for (const table of ['members', 'legal_consent_receipts', 'redemptions', 'stamp_card_visits', 'stamp_card_rewards', 'reviews', 'restaurant_notes', 'member_analytics_profiles']) {
     assert.ok(tables.has(table), table)
   }
 })

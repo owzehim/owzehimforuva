@@ -123,12 +123,12 @@ async function signalHandler({ rateLimited = false } = {}) {
       return { data: !rateLimited, error: null }
     },
     from: table => {
-      assert.equal(table, 'email_confirmation_return_signals')
+      assert.equal(table, 'auth_return_signals')
       let key, after
       const q = {
         delete: () => q,
         lt: async (_, before) => { for (const [key, row] of rows) if (row.expires_at < before) rows.delete(key); return { error: null } },
-        upsert: async row => { rows.set(row.token_hash, row); return { error: null } },
+        upsert: async row => { assert.equal(row.kind, 'email_confirmation'); rows.set(row.token_hash, row); return { error: null } },
         select: () => q, eq: (_, value) => { key = value; return q },
         gt: (_, value) => { after = value; return q },
         maybeSingle: async () => ({ data: rows.get(key)?.expires_at > after ? { status: rows.get(key).status } : null, error: null }),

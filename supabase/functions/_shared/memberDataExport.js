@@ -21,9 +21,7 @@ export const MEMBER_EXPORT_SECTIONS = [
   { key: 'reviews', table: 'reviews', filter: 'user_id', columns: 'store_id, rating, tags, comment, created_at', order: 'created_at' },
   { key: 'review_prompts', table: 'review_prompts', filter: 'user_id', columns: 'store_id, prompt_at, status, created_at', order: 'created_at' },
   { key: 'notes', table: 'restaurant_notes', filter: 'user_id', columns: 'restaurant_id, username, is_anonymous, body, source_rating, source_tags, hidden_at, created_at, updated_at', order: 'created_at' },
-  { key: 'comments', table: 'restaurant_comments', filter: 'user_id', columns: 'restaurant_id, username, is_anonymous, body, created_at, updated_at', order: 'created_at' },
   { key: 'reports_you_made', table: 'restaurant_note_reports', filter: 'reporter_id', columns: 'created_at, reason, explanation, good_faith, note_snapshot, restaurant_name_snapshot, status, decision, reviewed_at', order: 'created_at' },
-  { key: 'comment_reports_you_made', table: 'restaurant_comment_reports', filter: 'reporter_id', columns: 'created_at, reviewed_at', order: 'created_at' },
   { key: 'reports_about_your_notes', table: 'restaurant_note_reports', filter: 'content_author_id', columns: 'created_at, reason, note_snapshot, restaurant_name_snapshot, status, decision, reviewed_at', order: 'created_at' },
   { key: 'pending_email_change', table: 'pending_email_changes', filter: 'old_user_id', columns: 'new_email, state, created_at', order: 'created_at' },
 ]
@@ -76,7 +74,7 @@ export function exportableAuthMetadata(metadata) {
 /** Names for the places referenced in the export, so the file is readable. */
 export function referencedPlaceIds(data) {
   const ids = new Set()
-  for (const key of ['stamps', 'rewards', 'archived_stamps', 'archived_rewards', 'notes', 'comments']) {
+  for (const key of ['stamps', 'rewards', 'archived_stamps', 'archived_rewards', 'notes']) {
     for (const row of data[key] || []) if (row.restaurant_id) ids.add(row.restaurant_id)
   }
   return [...ids]

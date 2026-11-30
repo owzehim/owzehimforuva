@@ -347,58 +347,37 @@ function ReportsTab() {
   const loadReports = useCallback(async () => {
     setLoading(true)
     setError('')
-    const [commentResult, noteResult] = await Promise.all([
-      supabase
-        .from('restaurant_comment_reports')
-        .select('id, comment_id, created_at, reviewed_at')
-        .order('reviewed_at', { ascending: true, nullsFirst: true })
-        .order('created_at', { ascending: false }),
-      supabase
-        .from('restaurant_note_reports')
-        .select('id, note_id, created_at, reviewed_at, reporter_name, reporter_email, reason, explanation, good_faith, note_snapshot, restaurant_name_snapshot, content_author_email, content_author_name_snapshot, status, decision')
-        .order('reviewed_at', { ascending: true, nullsFirst: true })
-        .order('created_at', { ascending: false })
-    ])
+    // The old comment feature and its reports were removed (SEC-66); only
+    // 한마디 (restaurant_notes) reports remain.
+    const noteResult = await supabase
+      .from('restaurant_note_reports')
+      .select('id, note_id, created_at, reviewed_at, reporter_name, reporter_email, reason, explanation, good_faith, note_snapshot, restaurant_name_snapshot, content_author_email, content_author_name_snapshot, status, decision')
+      .order('reviewed_at', { ascending: true, nullsFirst: true })
+      .order('created_at', { ascending: false })
 
-    if (commentResult.error || noteResult.error) {
+    if (noteResult.error) {
       setError('신고 목록을 불러오지 못했습니다.')
       setLoading(false)
       return
     }
 
-    const commentReports = commentResult.data || []
     const noteReports = noteResult.data || []
-    const commentIds = commentReports.map((report) => report.comment_id)
     const noteIds = noteReports.map((report) => report.note_id).filter(Boolean)
-    const [commentsResult, notesResult] = await Promise.all([
-      commentIds.length
-        ? supabase
-            .from('restaurant_comments')
-            .select('id, username, is_anonymous, body, created_at')
-            .in('id', commentIds)
-        : Promise.resolve({ data: [], error: null }),
-      noteIds.length
-        ? supabase
-            .from('restaurant_notes')
-            .select('id, username, is_anonymous, body, created_at')
-            .in('id', noteIds)
-        : Promise.resolve({ data: [], error: null }),
-    ])
+    const notesResult = noteIds.length
+      ? await supabase
+          .from('restaurant_notes')
+          .select('id, username, is_anonymous, body, created_at')
+          .in('id', noteIds)
+      : { data: [], error: null }
 
-    if (commentsResult.error || notesResult.error) {
+    if (notesResult.error) {
       setError('신고된 내용을 불러오지 못했습니다.')
       setLoading(false)
       return
     }
 
-    const commentsById = new Map((commentsResult.data || []).map((row) => [row.id, row]))
     const notesById = new Map((notesResult.data || []).map((row) => [row.id, row]))
     setItems([
-      ...commentReports.map((report) => ({
-        ...report,
-        kind: '리뷰',
-        target: commentsById.get(report.comment_id),
-      })),
       ...noteReports.map((report) => ({
         ...report,
         kind: '한마디',
@@ -419,27 +398,6 @@ function ReportsTab() {
   useEffect(() => {
     loadReports()
   }, [loadReports])
-
-  const markReviewed = async (item) => {
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) {
-      setError('로그인이 필요합니다.')
-      return
-    }
-    const table = item.kind === '리뷰' ? 'restaurant_comment_reports' : 'restaurant_note_reports'
-    const { data: updatedReport, error: updateError } = await supabase
-      .from(table)
-      .update({ reviewed_at: new Date().toISOString(), reviewed_by: user.id })
-      .eq('id', item.id)
-      .is('reviewed_at', null)
-      .select('id')
-      .maybeSingle()
-    if (updateError || !updatedReport) {
-      setError('신고 상태를 저장하지 못했습니다.')
-      return
-    }
-    await loadReports()
-  }
 
   const setNoteHidden = async (noteId, hidden) => {
     if (!noteId) return false
@@ -637,7 +595,7 @@ function ReportsTab() {
 
   if (loading) return <div className="flex min-h-[40vh] items-center justify-center"><LoadingIndicator /></div>
 
-  // 한마디 reports are done once resolved; 리뷰 reports once marked reviewed.
+  // 한마디 reports are done once resolved.
   const isReportDone = (item) => (item.kind === '한마디' ? item.status === 'resolved' : Boolean(item.reviewed_at))
   const openItems = items.filter((item) => !isReportDone(item))
   const doneItems = items.filter(isReportDone)
@@ -649,7 +607,7 @@ function ReportsTab() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-gray-900">리뷰·한마디 신고</h2>
+        <h2 className="font-semibold text-gray-900">한마디 신고</h2>
         <button onClick={loadReports} className="text-sm text-blue-600">새로고침</button>
       </div>
       <div className="flex gap-2" role="tablist" aria-label="신고 상태">
@@ -735,15 +693,7 @@ function ReportsTab() {
                   </button>
                 )}
               </div>
-            ) : !item.reviewed_at && (
-              <div className="flex shrink-0 gap-2">
-                {(
-                  <button onClick={() => markReviewed(item)} className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white">
-                    검토 완료
-                  </button>
-                )}
-              </div>
-            )}
+            ) : null}
           </div>
           {item.kind === '한마디' && (
             <div className="space-y-1 rounded-lg bg-gray-50 p-3 text-xs text-gray-600">

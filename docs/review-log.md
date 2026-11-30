@@ -17,6 +17,46 @@
 
 ---
 
+## 2026-11-30 — DB 정리: 안 쓰는 테이블·뷰 삭제, 관련 테이블 병합 (36+7 → 29+1)
+
+- **브랜치 / PR**: `db-table-cleanup` → `main` (PR), 같은 커밋을 `dev`에 cherry-pick
+- **바꾼 파일**:
+  - DB: `supabase/migrations/20261130140000_table_cleanup_and_merge.sql`(1부), `supabase/migrations/20261130150000_drop_merged_tables.sql`(2부), `supabase/checks/permission-check.sql`
+  - 서버: `supabase/functions/_shared/{partnerAppsScriptSecret.js, checkinSheetSync.ts, reviewSheetSync.ts, rewardClaimSheetSync.ts, sheetQueue.ts, masterPrivacyEndpoint.ts, memberDataExport.js, checkinToken.js}`, `log-redemption`, `email-confirmation-return-signal`, `password-reset-return-signal`
+  - 앱: `src/pages/AdminPage.jsx` (신고 화면에서 옛 댓글 신고 조회 제거)
+  - 문서·주석: `scripts/apps-script/README.md`, `scripts/apps-script/partner-owner.gs`(주석만), `.github/workflows/sheet-sync-retry.yml`(주석만)
+  - 테스트: `tests/tableCleanup.test.js`(새 파일), 테이블 이름이 바뀐 기존 테스트 5개
+- **무엇을**:
+  - **삭제(데이터 없음 확인 후):** 옛 매장 댓글 기능의 `restaurant_comments`, `restaurant_comment_reports`, 뷰 `restaurant_comments_safe`(SEC-66에서 이미 중단한 기능). 아무 데서도 쓰지 않는 뷰 `partner_monthly_insights(_owner)_view`, `partner_operations(_owner)_view`, `private.admin_member_scan_audit`. `partnerships`의 빈 옛 주소 열 3개. 댓글 전용 함수 `prepare_restaurant_comment`, `set_report_reviewed_metadata`.
+  - **병합:**
+    - `partnership_integrations` + `partnership_apps_script_secrets` + `partnership_checkin_tokens` → `partnership_private` (매장당 1행, 서버 전용). 열 이름: `apps_script_secret`, `apps_script_secret_enabled`, `checkin_token`, `checkin_qr_url`, `checkin_first_used_at` 등.
+    - `checkin_sheet_queue` + `review_sheet_queue` + `reward_claim_sheet_queue` → `sheet_queue` (`kind` 열로 구분, `queue_key`로 예전과 같은 중복 방지).
+    - `email_confirmation_return_signals` + `password_reset_return_signals` → `auth_return_signals` (`kind` 열로 구분).
+  - 개인정보 처리 함수 2개(`complete_privacy_sheet_sync`, `finish_privacy_retention_database`)에서 삭제된 댓글 테이블을 지우던 한 줄만 제거했습니다. 검토한 버전과 지문(md5)이 다르면 마이그레이션이 멈춥니다.
+  - "가본 사람 한마디"(`restaurant_notes`)와 그 신고는 그대로입니다.
+- **왜**:
+  - 운영자 요청입니다. 테이블이 너무 많아 관리가 어렵다는 이유입니다. 매장당 1행짜리 서버 전용 설정 3개, 같은 구조의 시트 대기열 3개, 같은 구조의 인증 복귀 신호 2개를 하나씩으로 합쳤습니다.
+  - `partnerships`(회원이 `id`, `name`만 읽음)와 비공개 설정은 일부러 합치지 않았습니다. 비밀값과 QR 토큰이 회원이 읽는 테이블에 섞이지 않게 하기 위해서입니다.
+- **확인 방법**:
+  - `npm test`: 255개 중 252개 통과. 실패 3개는 이전과 같은 Windows 전용 문제입니다.
+  - `tests/tableCleanup.test.js`: 앱과 Edge Function 코드에 옛 테이블 이름이 남아 있지 않은지, 병합 테이블이 서버 전용인지, 2부가 늦게 들어온 행을 먼저 옮긴 뒤 삭제하는지 확인합니다.
+  - DEV 1부 적용 후 확인(2026-11-30): 시트 주소, 비밀값, QR 토큰 모두 옛 테이블과 값이 일치. 인증 신호 2행 복사됨. 남은 뷰는 `restaurant_notes_safe` 1개. 개인정보 함수에 댓글 참조 없음.
+- **배포·설정 필요 사항** (순서 중요):
+  1. 운영 반영 전 **새 백업**을 실행합니다(테이블 삭제 포함).
+  2. PR 병합(앱). 새 앱은 옛 DB와 새 DB 모두에서 작동합니다.
+  3. 마이그레이션 1부 적용. 옛 테이블은 남아 있어서 기존 함수가 계속 작동합니다.
+  4. Edge Function 8개 배포: `log-redemption`, `privacy-retention-sync`, `redeem-stamp-card-reward`, `sync-to-sheets`, `delete-my-account`, `export-my-data`, `email-confirmation-return-signal`, `password-reset-return-signal`.
+  5. 마이그레이션 2부 적용. 사이에 옛 테이블에 들어온 행을 옮기고 옛 테이블 8개를 삭제합니다.
+  6. Supabase 대시보드에서 매장 QR 주소는 이제 `partnership_private.checkin_qr_url`에 있습니다. 파트너 비밀값은 `apps_script_secret`, 켜기는 `apps_script_secret_enabled`입니다.
+- **영향 범위 / 위험**:
+  - 체크인, 시트 기록(체크인·리뷰·리워드), 파트너 비밀값, 이메일 인증·비밀번호 재설정 복귀, 개인정보 다운로드, 계정 삭제·보관 작업이 새 테이블을 씁니다. DEV 미리보기에서 이 흐름을 한 번씩 시험한 뒤 운영에 반영합니다.
+  - 파트너 Apps Script와 Google Sheet 구조는 바뀌지 않습니다(보내는 데이터 동일).
+  - "내 정보 다운로드"에서 항상 비어 있던 `comments`, `comment_reports_you_made` 항목이 빠집니다.
+  - 되돌리기: 2부 적용 전에는 앱과 함수만 이전 버전으로 되돌리면 됩니다. 2부 적용 후에는 백업에서 옛 테이블을 복원해야 합니다.
+- **참고:** 바로 아래 Check-IN QR 항목 두 개의 운영 반영은 2026-11-30에 완료됐습니다(운영 마이그레이션 `20261130100000`, `20261130120000` 적용, `log-redemption` v93 배포).
+
+---
+
 ## 2026-11-30 — 새 배포 직후 "앱을 표시하지 못했습니다" 화면 방지
 
 - **브랜치 / PR**: `fix/stale-chunk-reload` → `main` (PR), 같은 커밋을 `dev`에 cherry-pick

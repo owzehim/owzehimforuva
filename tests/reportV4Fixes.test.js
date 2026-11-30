@@ -15,7 +15,8 @@ test('SEC-66 / SEC-67 / FUNC-11: migration closes comment writes, limits review 
   assert.match(sql, /AND queue\.next_attempt_at <= now\(\)/)
   assert.match(sql, /database_done = true/)
   const check = read('supabase/checks/permission-check.sql')
-  assert.match(check, /'authenticated\|restaurant_comments\|S',/)
+  // The comment tables were removed entirely later (20261130140000).
+  assert.doesNotMatch(check, /restaurant_comments/)
   assert.match(check, /'authenticated\|review_prompts\|UPDATE\|status'/)
   assert.match(check, /has_column_privilege\(x\.role_name/)
   // Inside the DO block, a column named "found" clashes with PL/pgSQL's FOUND.

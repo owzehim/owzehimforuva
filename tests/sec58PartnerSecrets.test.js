@@ -9,7 +9,7 @@ const OWN = 'a'.repeat(64)
 function fakeAdmin(rows, { fail = false } = {}) {
   return {
     from(table) {
-      assert.equal(table, 'partnership_apps_script_secrets')
+      assert.equal(table, 'partnership_private')
       const filters = {}
       const query = {
         select: () => query,
@@ -17,7 +17,7 @@ function fakeAdmin(rows, { fail = false } = {}) {
         maybeSingle: async () => fail
           ? { data: null, error: { message: 'down' } }
           : {
-              data: rows.find((row) => row.partnership_id === filters.partnership_id && row.enabled === filters.enabled) ?? null,
+              data: rows.find((row) => row.partnership_id === filters.partnership_id && row.apps_script_secret_enabled === filters.apps_script_secret_enabled) ?? null,
               error: null,
             },
       }
@@ -27,24 +27,24 @@ function fakeAdmin(rows, { fail = false } = {}) {
 }
 
 test('an enabled partner uses its own secret', async () => {
-  const admin = fakeAdmin([{ partnership_id: 'A', secret: OWN, enabled: true }])
+  const admin = fakeAdmin([{ partnership_id: 'A', apps_script_secret: OWN, apps_script_secret_enabled: true }])
   assert.equal(await getPartnerAppsScriptSecret(admin, 'A'), OWN)
 })
 
 test('a partner that is not enabled gets no secret at all (no shared fallback)', async () => {
-  const admin = fakeAdmin([{ partnership_id: 'A', secret: OWN, enabled: false }])
+  const admin = fakeAdmin([{ partnership_id: 'A', apps_script_secret: OWN, apps_script_secret_enabled: false }])
   assert.equal(await getPartnerAppsScriptSecret(admin, 'A'), null)
   assert.equal(await getPartnerAppsScriptSecret(admin, 'B'), null)
 })
 
 test("one partner's secret is never used for another partner", async () => {
-  const admin = fakeAdmin([{ partnership_id: 'A', secret: OWN, enabled: true }])
+  const admin = fakeAdmin([{ partnership_id: 'A', apps_script_secret: OWN, apps_script_secret_enabled: true }])
   assert.equal(await getPartnerAppsScriptSecret(admin, 'B'), null)
 })
 
 test('lookup failures or bad rows send nothing', async () => {
   assert.equal(await getPartnerAppsScriptSecret(fakeAdmin([], { fail: true }), 'A'), null)
-  const short = fakeAdmin([{ partnership_id: 'A', secret: 'short', enabled: true }])
+  const short = fakeAdmin([{ partnership_id: 'A', apps_script_secret: 'short', apps_script_secret_enabled: true }])
   assert.equal(await getPartnerAppsScriptSecret(short, 'A'), null)
   assert.equal(await getPartnerAppsScriptSecret(fakeAdmin([]), ''), null)
 })
