@@ -39,6 +39,35 @@
 
 ---
 
+## 2026-11-30 — Check-IN QR 토큰을 앱 관리자 화면 대신 Supabase 대시보드에서 관리
+
+- **브랜치 / PR**: `checkin-qr-dashboard-only` → `main` (PR), 같은 커밋을 `dev`에 cherry-pick. 바로 아래 항목(PR #91)의 후속입니다.
+- **바꾼 파일**:
+  - DB: `supabase/migrations/20261130120000_checkin_qr_dashboard_only.sql`(새 파일), `supabase/checks/permission-check.sql`
+  - 앱: `src/components/admin/CheckinQrPanel.jsx`(삭제), `src/pages/AdminPage.jsx`, `src/domain/checkinQr.js`
+  - 테스트: `tests/checkinQrTokens.test.js`, `tests/checkinDailyLimit.test.js`
+- **무엇을**:
+  - 앱 관리자 화면의 "매장 Check-IN QR" 목록과 관리자 RPC 2개(`admin_list_checkin_qr`, `admin_issue_checkin_qr`)를 없앴습니다. 앱에서는 토큰에 접근하는 경로가 아예 없습니다.
+  - 모든 파트너십에 토큰을 자동으로 만듭니다. 기존 파트너십은 마이그레이션에서 채우고, 새 파트너십은 트리거로 만듭니다.
+  - `partnership_checkin_tokens`에 생성 열 `qr_url`(`https://app.uva-in.nl/scan?t=<토큰>`)을 추가해서, Table Editor에서 바로 복사할 수 있게 했습니다.
+  - 재발급: SQL Editor에서 `select public.reissue_checkin_qr('<partnership id>');`를 실행합니다. 행을 지우고 `partnership_id`만 넣어 새로 추가해도 됩니다(토큰은 기본값으로 생성).
+  - `reissue_checkin_qr`는 anon/authenticated 실행 권한이 없습니다(대시보드 전용). 테이블도 계속 서버 전용입니다.
+- **왜**:
+  - 운영자 요청입니다. 토큰을 앱 화면에 띄우지 않고 Supabase 대시보드에서만 다루기 위해서입니다. 덕분에 토큰을 볼 수 있는 경로가 줄었습니다.
+- **확인 방법**:
+  - `npm test`: Windows에서 기존 테스트 3개가 실패하는 것은 그대로이고, 이번 변경과는 무관합니다.
+  - DEV에서 확인(시험은 모두 롤백): 파트너십 2곳 모두 토큰과 `qr_url` 생성, 토큰 중복 없음. 재발급하면 토큰이 바뀌고 `first_used_at`이 초기화됨. 없는 파트너십 재발급은 거부. 새 파트너십을 추가하면 토큰이 자동 생성. 비로그인 API로는 테이블과 `reissue_checkin_qr` 모두 권한 없음. 예전 관리자 RPC는 삭제됨.
+- **배포·설정 필요 사항**:
+  1. DEV: 마이그레이션 적용 완료(2026-11-30). 함수 코드는 그대로라 재배포가 필요 없습니다.
+  2. 운영: 백업 → `20261130100000` 다음 `20261130120000` 순서로 적용 → `log-redemption` 배포.
+  3. `qr_url`은 운영 앱 주소를 씁니다. DEV에서는 앱 안의 스캐너로 시험해야 합니다(앱은 주소가 아니라 토큰만 읽음).
+- **영향 범위 / 위험**:
+  - 토큰을 미리 만들어 두는 것만으로는 아무것도 바뀌지 않습니다. 예전 QR은 그 매장의 새 QR로 첫 실제 Check-IN이 기록될 때까지 계속 작동합니다.
+  - 대시보드에서 토큰 값을 직접 고치면 인쇄된 QR이 무효가 됩니다. 형식 검사(CHECK 제약)가 있어 잘못된 형식은 저장되지 않습니다.
+  - 되돌리기: 앱은 이 커밋을 revert하면 됩니다. DB는 함수와 트리거를 지우면 되고, `qr_url` 열은 남아도 영향이 없습니다.
+
+---
+
 ## 2026-11-30 — 매장 Check-IN QR을 무작위 토큰 방식으로 변경
 
 - **브랜치 / PR**: `checkin-qr-tokens` → `main` (PR), 같은 커밋을 `dev`에 cherry-pick

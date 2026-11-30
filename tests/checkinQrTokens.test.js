@@ -3,7 +3,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { buildCheckinQrUrl, parseCheckinQr, CHECKIN_TOKEN_PATTERN as APP_PATTERN } from '../src/domain/checkinQr.js'
+import { parseCheckinQr, CHECKIN_TOKEN_PATTERN as APP_PATTERN } from '../src/domain/checkinQr.js'
 import {
   CHECKIN_TOKEN_PATTERN as SERVER_PATTERN,
   legacyStoreIdAllowed,
@@ -36,11 +36,6 @@ test('old QRs keep working during the switch-over', () => {
   assert.equal(parseCheckinQr(null), null)
 })
 
-test('the admin copy address uses the current site and the token only', () => {
-  assert.equal(buildCheckinQrUrl('https://app.uva-in.nl/', TOKEN), `https://app.uva-in.nl/scan?t=${TOKEN}`)
-  assert.equal(buildCheckinQrUrl('https://app.uva-in.nl', 'bad'), '')
-})
-
 test('the server reads a token or a store ID, nothing else', () => {
   assert.deepEqual(readCheckinRequest({ checkinToken: TOKEN }), { checkinToken: TOKEN })
   assert.equal(readCheckinRequest({ checkinToken: 'bad', storeId: 'X' }), null)
@@ -69,13 +64,24 @@ test('log-redemption resolves the store from the token on the server', () => {
   assert.ok(fn.indexOf('first_used_at: usedAt') > fn.indexOf("sheetSync: 'not logged (test mode)'"))
 })
 
-test('the token table is server-only and the admin functions check admin access', () => {
+test('the token table is server-only', () => {
   const sql = readFileSync('supabase/migrations/20261130100000_checkin_qr_tokens.sql', 'utf8')
   assert.match(sql, /ENABLE ROW LEVEL SECURITY/)
   assert.match(sql, /REVOKE ALL ON TABLE public\.partnership_checkin_tokens FROM PUBLIC, anon, authenticated/)
-  assert.equal((sql.match(/IF NOT public\.is_admin\(\) OR NOT public\.is_current_device_session\(\) THEN/g) || []).length, 2)
-  assert.match(sql, /gen_random_bytes\(16\)/)
+})
+
+test('tokens are managed in the dashboard only: no app RPCs, every store gets one', () => {
+  const sql = readFileSync('supabase/migrations/20261130120000_checkin_qr_dashboard_only.sql', 'utf8')
+  assert.match(sql, /DROP FUNCTION IF EXISTS public\.admin_list_checkin_qr\(\)/)
+  assert.match(sql, /DROP FUNCTION IF EXISTS public\.admin_issue_checkin_qr\(text\)/)
+  assert.match(sql, /SET DEFAULT\s+translate\(rtrim\(encode\(extensions\.gen_random_bytes\(16\)/)
+  assert.match(sql, /GENERATED ALWAYS AS \('https:\/\/app\.uva-in\.nl\/scan\?t=' \|\| token\) STORED/)
+  assert.match(sql, /REVOKE ALL ON FUNCTION public\.reissue_checkin_qr\(text\) FROM PUBLIC, anon, authenticated/)
+  assert.match(sql, /AFTER INSERT ON public\.partnerships/)
+  assert.match(sql, /REVOKE ALL ON TABLE public\.partnership_checkin_tokens FROM PUBLIC, anon, authenticated/)
+
   const check = readFileSync('supabase/checks/permission-check.sql', 'utf8')
-  assert.match(check, /'admin_issue_checkin_qr'/)
-  assert.match(check, /'admin_list_checkin_qr'/)
+  assert.doesNotMatch(check, /checkin_qr/)
+  const adminPage = readFileSync('src/pages/AdminPage.jsx', 'utf8')
+  assert.doesNotMatch(adminPage, /CheckinQrPanel/)
 })
