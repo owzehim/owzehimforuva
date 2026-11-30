@@ -17,6 +17,44 @@
 
 ---
 
+## 2026-11-30 — 매장 Check-IN QR을 무작위 토큰 방식으로 변경
+
+- **브랜치 / PR**: `checkin-qr-tokens` → `main` (PR), 같은 커밋을 `dev`에 cherry-pick
+- **바꾼 파일**:
+  - DB: `supabase/migrations/20261130100000_checkin_qr_tokens.sql`, `supabase/checks/permission-check.sql`
+  - 서버: `supabase/functions/log-redemption/index.ts`, `supabase/functions/_shared/checkinToken.js`(새 파일)
+  - 앱: `src/domain/checkinQr.js`(새 파일), `src/pages/ScanPage.jsx`, `src/lib/redemption.js`, `src/components/admin/CheckinQrPanel.jsx`(새 파일), `src/pages/AdminPage.jsx`, `src/components/admin/CheckinReviewTab.jsx`(주석만)
+  - 테스트: `tests/checkinQrTokens.test.js`(새 파일), `tests/checkinDailyLimit.test.js`
+- **무엇을**:
+  - 매장 QR에 매장 ID 대신 매장별 무작위 토큰(128비트, 22자)을 넣습니다. QR 주소 형식은 `https://<앱 주소>/scan?t=<토큰>`입니다.
+  - 서버(`log-redemption`)가 토큰으로 매장을 찾습니다. 클라이언트가 보낸 매장 ID는 전환 기간에만 받습니다.
+  - 새 테이블 `partnership_checkin_tokens`: RLS 켜짐, anon/authenticated 권한 없음(서버 전용). 관리자 변경은 기존 감사 트리거로 기록되며, 감사 기록에는 필드 이름만 남고 토큰 값은 남지 않습니다.
+  - 관리자 RPC 2개 `admin_list_checkin_qr`, `admin_issue_checkin_qr`: 관리자 + 현재 기기 세션일 때만 실행됩니다. 재발급하면 이전 토큰은 즉시 무효가 됩니다.
+  - 관리자 화면 'Check-IN 점검' 탭 위에 "매장 Check-IN QR" 목록을 추가했습니다. 매장별 발급/재발급, 주소 복사, 사용 상태를 보여 줍니다. QR 이미지는 외부 도구(QR Monkey, 정적 QR)로 만듭니다.
+  - 전환 규칙: 매장 ID만 든 예전 QR은 **그 매장의 새 QR로 첫 실제 Check-IN이 기록되면** 그 매장에서 거부됩니다. 테스트 계정의 스캔은 기록하지 않습니다. 서버 비밀값 `CHECKIN_ALLOW_STORE_ID_QR=false`로 모든 매장에서 한 번에 끌 수도 있습니다.
+  - 휴대폰 카메라로 QR을 열면(`/scan?t=…`) 앱이 바로 Check-IN을 진행하고, 주소창에서 토큰을 지웁니다.
+  - 부수 수정: 예전 `store:<ID>` 형식 QR은 원래 인식되지 않던 문제가 있었습니다(`new URL('store:x')`가 URL로 해석됨). 이번에 함께 인식되게 했습니다.
+- **왜**:
+  - QR 내용을 앱의 공개 데이터와 분리해서, Check-IN에 매장에 붙은 실제 QR이 필요하도록 하기 위해서입니다. 세부 위험 평가는 비공개 보안 기록에 있습니다.
+  - 토큰을 해시가 아닌 원문으로 저장하는 이유: 관리자가 나중에 QR 주소를 다시 복사할 수 있어야 합니다. 토큰은 매장에 인쇄돼 방문자가 볼 수 있는 값이라 QR 자체보다 더 비밀은 아닙니다. 테이블은 서버와 관리자 RPC만 읽을 수 있습니다.
+- **확인 방법**:
+  - `npm test`: 새 테스트 9개. Windows에서는 줄바꿈과 경로 문제로 기존 테스트 3개가 실패하지만, 이번 변경과 무관하고 CI(Linux)에서는 통과합니다.
+  - DEV DB에서 확인(모두 롤백): 일반 회원은 RPC 2개 모두 `admin only`로 거부, 테이블 직접 조회도 권한 없음으로 거부. 관리자는 발급·재발급·목록 조회가 정상이고 재발급 시 토큰이 바뀜. 감사 기록에 토큰 값 없음. 권한 점검(RLS, 테이블 권한, SECURITY DEFINER 함수) 통과.
+  - DEV 함수 배포(v35) 후 확인: 잘못된 입력은 400, 로그인 없는 요청은 401.
+  - 직접 시험할 것: 관리자 화면에서 QR 주소 발급 → 그 주소로 QR 생성 → 앱으로 스캔해 Check-IN → 상태가 "새 QR 사용 중"으로 바뀜 → 같은 매장의 예전 QR은 "새 QR을 스캔해 주세요" 안내와 함께 거부.
+- **배포·설정 필요 사항**:
+  1. DEV: 마이그레이션과 `log-redemption` 배포 완료(2026-11-30).
+  2. 운영: 백업 → 마이그레이션 적용(원장 행 포함) → `log-redemption` 배포 → 앱 배포(PR 병합). 함수가 새 테이블을 읽으므로 **마이그레이션을 먼저** 적용해야 합니다.
+  3. 관리자가 매장별로 QR 주소를 발급하고, 새 QR을 인쇄해 교체합니다.
+  4. 모든 매장 교체가 끝나면 운영 함수 비밀값 `CHECKIN_ALLOW_STORE_ID_QR=false`를 설정합니다(선택, 매장별 자동 전환이 이미 적용됨).
+- **영향 범위 / 위험**:
+  - QR을 바꾸기 전까지 기존 매장 QR은 그대로 작동해서, 배포만으로는 Check-IN이 끊기지 않습니다.
+  - 매장에서 예전 QR을 떼지 않은 상태로 새 QR이 한 번 쓰이면, 그 뒤로 예전 QR을 스캔한 회원은 안내 메시지를 봅니다.
+  - 재발급은 인쇄된 QR을 즉시 무효로 만듭니다. 관리자 화면에서 확인창을 거칩니다.
+  - 되돌리기: 앱과 함수를 이전 버전으로 되돌리면 매장 ID 방식으로 돌아갑니다. 새 테이블은 남아도 영향이 없습니다.
+
+---
+
 ## 2026-11-30 — DEV Supabase 프로젝트도 keep-alive 대상에 추가
 
 - **브랜치 / PR**: `keep-alive-dev-project` → `main` (PR), 같은 커밋을 `dev`에 cherry-pick
