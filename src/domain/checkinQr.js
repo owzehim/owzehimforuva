@@ -35,10 +35,3 @@ export function parseCheckinQr(rawValue) {
   const storeId = url.searchParams.get('store_id')?.trim()
   return storeId ? { storeId } : null
 }
-
-/** The address to put in a store's printed QR (for example with QR Monkey). */
-export function buildCheckinQrUrl(origin, token) {
-  if (typeof token !== 'string' || !CHECKIN_TOKEN_PATTERN.test(token)) return ''
-  const base = String(origin || '').replace(/\/+$/, '')
-  return `${base}/scan?t=${token}`
-}
