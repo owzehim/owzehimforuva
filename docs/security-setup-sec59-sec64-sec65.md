@@ -150,8 +150,8 @@ Check these first:
   are not enforced. Either upgrade to **GitHub Pro** (about $4/month; keeps the `main`
   protection) or move the repository to a GitHub organisation for the association.
 - **Actions minutes:** private repositories get 2,000 free minutes a month (Pro: 3,000). The
-  sheet retry job runs every 15 minutes (≈ 2,900 minutes a month). Before going private, ask
-  Claude to change `.github/workflows/sheet-sync-retry.yml` to run every hour (≈ 720 minutes).
+  sheet retry job runs every 2 hours since 2026-12-01 (at most ≈ 360 minutes a month); all jobs
+  together used about 650 minutes a month in the last week of November.
 - **Reviewers:** add CITS as a collaborator with *Read* access if they still need the code.
 
 ### If the repository must stay public

@@ -10,7 +10,8 @@
   `git fetch origin` → `git diff --stat origin/main origin/dev`.
   차이가 이번 작업 말고도 있으면, 그 차이가 무엇이고 왜 생겼는지 사용자에게 먼저 알리고 어떻게 맞출지 묻는다.
   `dev`에는 운영에 나가도 되는 것만 둔다. 아직 운영에 안 낼 작업은 별도 브랜치에 보관한다(예: `dev-landscape-preview`).
-- Edge Function 배포는 관리자 터미널에서만: `./scripts/deploy-functions.ps1 -Project dev|production <함수>` (SEC-68).
+- Edge Function 배포는 관리자 터미널에서만: `./scripts/deploy-functions.ps1 -Project dev|production` (바뀐 함수 자동 선택, SEC-68).
+  `supabase/functions/`가 바뀐 작업을 끝낼 때는 merge 후 이 배포가 필요하다고 사용자에게 알린다. 화면만 바뀌었으면 배포가 필요 없다고 알린다.
   GitHub Actions에 Supabase 토큰을 두는 배포 방식을 다시 만들지 않는다.
 
 ## 2. 사용자 요청을 그대로 따르기 전에, 이해가 맞는지 먼저 확인한다

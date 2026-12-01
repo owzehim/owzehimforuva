@@ -17,6 +17,18 @@
 
 ---
 
+## 2026-12-01 — 시트 재시도 작업 주기: 15분 → 2시간
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `.github/workflows/sheet-sync-retry.yml`, `tests/perf04RewardClaimQueue.test.js`, `docs/security-setup-sec59-sec64-sec65.md`, `CLAUDE.md`, `docs/review-log.md`(이 기록)
+- **무엇을**: 구글 시트 전송에 실패한 행을 다시 보내는 예약 작업을 2시간마다 실행합니다.
+- **왜**: 저장소를 비공개로 바꾸면(SEC-65 해결 방법) GitHub Actions 무료 한도가 월 2,000분입니다. 15분 주기가 설정대로 다 돌면 그것만 월 약 2,900분입니다. 실제로는 GitHub가 하루 3–4회만 실행하고 있었으므로 지연은 늘지 않습니다.
+- **확인 방법**: 워크플로의 `cron: '0 */2 * * *'`, Actions의 *Sheet sync retry* 실행 간격.
+- **배포·설정 필요 사항**: 없음. 저장소 비공개 전환은 외부 검수가 끝난 뒤 진행합니다.
+- **영향 범위 / 위험**: 앱·DB 동작 변화 없음. 실패한 시트 행이 다시 들어가기까지 최대 약 2시간.
+
+---
+
 ## 2026-12-01 — Edge Function 배포 스크립트: 바뀐 함수 자동 선택
 
 - **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
