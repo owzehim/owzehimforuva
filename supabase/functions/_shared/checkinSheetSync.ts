@@ -9,7 +9,7 @@
 import { getPartnerAppsScriptSecret } from './partnerAppsScriptSecret.js'
 import { buildCheckinMasterPayload, buildCheckinPartnerPayload, stampColumns } from './checkinSheetPayload.js'
 import { postToAppsScript, type SheetSendResult, type SheetTarget } from './appsScriptPost.ts'
-import { retryDueSheetQueueRows, sendSheetQueueRows, SHEET_QUEUE_TABLE } from './sheetQueue.ts'
+import { firstRetryAt, retryDueSheetQueueRows, sendSheetQueueRows, SHEET_QUEUE_TABLE } from './sheetQueue.ts'
 
 const QUEUE_TABLE = SHEET_QUEUE_TABLE
 const QUEUE_KIND = 'checkin'
@@ -95,6 +95,7 @@ export async function queueCheckinSheetRows(
     target,
     store_id: checkin.storeId,
     ...stamp,
+    next_attempt_at: firstRetryAt(),
   }))
   const { error: queueError } = await admin
     .from(QUEUE_TABLE)

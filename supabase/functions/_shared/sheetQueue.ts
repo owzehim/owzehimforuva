@@ -10,6 +10,16 @@ export type SheetQueueKind = 'checkin' | 'review' | 'reward_claim'
 
 type QueueRow = { id: number, attempts: number }
 
+// FUNC-16: a new row is sent right away by the request that queued it. The
+// retry job may pick it up only after this delay, so the direct send and a
+// retry never write the same Sheet row at the same moment.
+export const FIRST_RETRY_DELAY_MS = 2 * 60 * 1000
+
+/** next_attempt_at for a newly queued row. */
+export function firstRetryAt(now = Date.now()) {
+  return new Date(now + FIRST_RETRY_DELAY_MS).toISOString()
+}
+
 /** Remove a row once the Sheet confirmed it (or it must not be sent); otherwise back off. */
 export async function settleSheetQueueRow(admin: any, table: string, row: QueueRow, result: SheetSendResult) {
   if (result.ok || result.skipped || result.drop) {

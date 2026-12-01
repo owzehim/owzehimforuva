@@ -8,7 +8,7 @@
 import { getPartnerAppsScriptSecret } from './partnerAppsScriptSecret.js'
 import { buildReviewSheetPayloads } from './reviewSheetPayload.js'
 import { postToAppsScript, type SheetSendResult, type SheetTarget } from './appsScriptPost.ts'
-import { retryDueSheetQueueRows, sendSheetQueueRows, SHEET_QUEUE_TABLE } from './sheetQueue.ts'
+import { firstRetryAt, retryDueSheetQueueRows, sendSheetQueueRows, SHEET_QUEUE_TABLE } from './sheetQueue.ts'
 
 const QUEUE_TABLE = SHEET_QUEUE_TABLE
 const QUEUE_KIND = 'review'
@@ -72,7 +72,7 @@ async function sendQueueRow(admin: any, row: QueueRow): Promise<SheetSendResult>
  */
 export async function queueAndSendReviewSheetRows(admin: any, review: { redemptionId: string | number, storeId: string }) {
   const redemptionId = Number(review.redemptionId)
-  const rows = SHEET_TARGETS.map((target) => ({ kind: QUEUE_KIND, redemption_id: redemptionId, target, store_id: review.storeId }))
+  const rows = SHEET_TARGETS.map((target) => ({ kind: QUEUE_KIND, redemption_id: redemptionId, target, store_id: review.storeId, next_attempt_at: firstRetryAt() }))
   const { error: queueError } = await admin
     .from(QUEUE_TABLE)
     .upsert(rows, { onConflict: 'queue_key', ignoreDuplicates: true })
