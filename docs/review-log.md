@@ -17,6 +17,18 @@
 
 ---
 
+## 2026-12-01 — Master 시트를 새 파일로 옮기는 절차와 복사본 보호 (GDPR-26)
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `scripts/apps-script/master-sheet.gs`(v12.1), `scripts/apps-script/README.md`(옮기는 절차), `tests/func16MasterSheetLock.test.js`, `docs/review-log.md`(이 기록)
+- **무엇을**: 새 스크립트 프로젝트(시트 복사본에 딸린 스크립트)에는 레이아웃 기록(`MASTER_LAYOUT`)이 없어서, 첫 요청 때 이미 v11인 시트를 예전 47열 시트로 보고 다시 옮기며 열을 뒤섞을 수 있었습니다. 이제 34열 뒤 헤더가 비어 있고 데이터가 있으면 v11로 보고 기록만 남깁니다. README에 시트를 새 파일로 옮기는 10단계 절차를 적었습니다.
+- **왜**: CITS 5차 보고서 GDPR-26. 원본 시트의 버전 기록에 예전 신원 정보가 남아 있으므로 복사본으로 옮기고 원본을 지웁니다.
+- **확인 방법**: `node --test tests/func16MasterSheetLock.test.js` — "copied v11 sheet" 테스트는 v12에서는 실패, v12.1에서 통과.
+- **배포·설정 필요 사항**: 절차는 `scripts/apps-script/README.md` "Moving the Master sheet to a new file". 운영 `partnership_private.master_apps_script_url` 갱신 필요. Edge Function 배포 불필요.
+- **영향 범위 / 위험**: 기존 시트에서는 동작 변화 없음(이미 `MASTER_LAYOUT`이 있음).
+
+---
+
 ## 2026-12-01 — Master 시트 동시 기록 잠금 (FUNC-16)
 
 - **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge

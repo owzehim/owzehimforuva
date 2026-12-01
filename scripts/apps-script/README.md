@@ -51,3 +51,41 @@ replaced the other. The sheet layout is unchanged (v11). To deploy: paste the fi
 Apps Script project (put your `MASTER_SPREADSHEET_ID` back in), save, then **Deploy → Manage
 deployments → edit the existing Web App deployment → Version: New version → Deploy**. Editing the
 existing deployment keeps the same Web App URL, so nothing changes in Supabase.
+
+**v12.1** (`uvain-master-v12.1-copy-safe`): a sheet that already has the v11 layout is recognised
+even when the script project has no `MASTER_LAYOUT` property yet (for example the copy made in
+the next section), so the one-time layout move never runs on it again.
+
+## Moving the Master sheet to a new file (GDPR-26)
+
+The v11 change removed names, student numbers, demographics and comments from the Master sheet,
+but Google keeps the old values in the file's **version history**. A copy of a spreadsheet has no
+version history, so the fix is: copy the file, switch the app to the copy, delete the original.
+
+The Master script is attached to the spreadsheet (Extensions → Apps Script). Deleting the original
+file deletes that script and its Web App too, so the copy needs its own deployment and the app
+needs the new Web App URL. Do it at a quiet time (no check-ins expected), production first only
+after a dry run on the DEV sheet if you want to practise.
+
+1. **Copy.** Open the Master sheet → File → Make a copy → name it (e.g. `UvA-IN APP Master Log`)
+   → Make a copy. Leave "Share it with the same people" **off**; share later only as needed.
+2. **Script in the copy.** In the copy: Extensions → Apps Script. Paste the current
+   `master-sheet.gs` (v12.1 or later) over the code and set `MASTER_SPREADSHEET_ID` to the **copy's**
+   ID (the long part of its URL between `/d/` and `/edit`). Save.
+3. **Script properties.** Project Settings (gear) → Script Properties. Make sure
+   `MASTER_APPS_SCRIPT_SECRET` exists with the same value as in the original project (copy it
+   between your own browser tabs; never paste it into chat or the repository).
+4. **Daily cleanup trigger.** In the editor choose `createDailyRetentionTrigger` → Run → allow the
+   permissions. Triggers are not copied with the file.
+5. **Deploy.** Deploy → New deployment → Web app → Execute as **Me**, Who has access **Anyone**
+   (same as the original) → Deploy → copy the Web App URL (`https://script.google.com/macros/s/…/exec`).
+6. **Point the app at the copy.** Supabase (production project) → Table Editor →
+   `partnership_private` → set `master_apps_script_url` to the new URL in **every** row that has
+   one (all rows must hold the same URL, or the privacy jobs stop). No Edge Function deploy needed.
+7. **Test.** Do one check-in in the app; the row must appear in the copy, not the original.
+8. **Gap check.** Compare the last rows of the original and the copy. A check-in that reached the
+   original after step 1 is missing from the copy: copy that row over by hand.
+9. **Delete the original.** Drive → original file → Move to trash → Trash → Delete forever.
+   This also removes the old script and its Web App.
+10. Re-share the copy with the people who need it, and update any bookmarks or reports that
+    pointed at the old file.

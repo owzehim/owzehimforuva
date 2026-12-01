@@ -118,3 +118,22 @@ test('FUNC-16: new Sheet queue rows wait before the retry job may send them', as
     assert.match(source, /next_attempt_at: firstRetryAt\(\)/, file)
   }
 })
+
+test('GDPR-26: a copied v11 sheet in a new script project is not moved again', async () => {
+  const lock = { held: false, taken: 0, released: 0 }
+  const header = Array.from({ length: 34 }, (_, i) => `H${i + 1}`)
+  const row = Array(34).fill('')
+  row[2] = 'R1'          // redemption id (v11 column C)
+  row[6] = 'user-uuid-1' // user id (v11 column G)
+  row[8] = '3/10'        // stamp progress (v11 column I)
+  // Google keeps 26+ columns; a copy may have a few empty extra columns.
+  const sheet = lockedSheet([header, row], 40, lock)
+  const ctx = await loadMaster(sheet, lock) // no MASTER_LAYOUT property: new project
+
+  assert.equal(post(ctx, { type: 'review', redemption_id: 'R1', rating: 4, tags: [] }).success, true)
+  assert.equal(sheet.data[0][0], 'H1', 'header labels kept')
+  assert.equal(sheet.data[1][2], 'R1')
+  assert.equal(sheet.data[1][6], 'user-uuid-1')
+  assert.equal(sheet.data[1][8], '3/10')
+  assert.equal(sheet.data[1][13], 4)
+})

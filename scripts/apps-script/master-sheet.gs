@@ -62,7 +62,7 @@
 // CHANGE THIS VALUE: the ID from the master spreadsheet's URL.
 const MASTER_SPREADSHEET_ID = 'REPLACE_WITH_MASTER_SPREADSHEET_ID';
 const SHEET_NAME = 'All Scans';
-const SCRIPT_VERSION = 'uvain-master-v12-write-lock';
+const SCRIPT_VERSION = 'uvain-master-v12.1-copy-safe';
 const COLUMN_COUNT = 34;
 const ANONYMIZED_VALUE = '---';
 const LAYOUT_PROPERTY = 'MASTER_LAYOUT';
@@ -306,6 +306,16 @@ function ensureLayoutV11(sheet) {
   const props = PropertiesService.getScriptProperties();
   if (props.getProperty(LAYOUT_PROPERTY) === LAYOUT_VERSION) return;
 
+  // GDPR-26: a copy of the sheet comes with a new script project that does
+  // not have the MASTER_LAYOUT property yet. A sheet that already has the v11
+  // layout (data rows, nothing in the header after column 34) must not be
+  // moved again, or its columns would be scrambled. Only record the layout.
+  if (sheet.getLastRow() > 1 && !hasHeaderBeyondV11(sheet)) {
+    props.setProperty(LAYOUT_PROPERTY, LAYOUT_VERSION);
+    console.log(JSON.stringify({ action: 'master_layout_v11_detected' }));
+    return;
+  }
+
   const lastRow = sheet.getLastRow();
   const width = Math.min(sheet.getMaxColumns(), LEGACY_COLUMN_COUNT);
   const oldRows = lastRow > 1 ? sheet.getRange(2, 1, lastRow - 1, width).getValues() : [];
@@ -328,6 +338,14 @@ function ensureLayoutV11(sheet) {
 
   props.setProperty(LAYOUT_PROPERTY, LAYOUT_VERSION);
   console.log(JSON.stringify({ action: 'master_layout_v11', rows_moved: newRows.length }));
+}
+
+// The old 47-column layout has header labels after column 34; v11 has none.
+function hasHeaderBeyondV11(sheet) {
+  const width = sheet.getMaxColumns();
+  if (width <= COLUMN_COUNT) return false;
+  return sheet.getRange(1, COLUMN_COUNT + 1, 1, width - COLUMN_COUNT).getValues()[0]
+    .some(cell => String(cell).trim() !== '');
 }
 
 // Run once from the Apps Script editor right after deploying v11 (or let the
