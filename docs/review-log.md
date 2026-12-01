@@ -17,6 +17,18 @@
 
 ---
 
+## 2026-12-01 — 비밀번호 재설정 페이지 주석의 문서 경로 수정 (SEC-59)
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `src/pages/ResetPasswordPage.jsx`(주석만), `docs/review-log.md`(이 기록)
+- **무엇을**: 없는 문서(`docs/sec59-password-reset-setup.md`)를 가리키던 주석을 실제 설정 문서 `docs/security-setup-sec59-sec64-sec65.md`로 고쳤습니다.
+- **왜**: CITS 5차 보고서 SEC-59 지적.
+- **확인 방법**: `src/pages/ResetPasswordPage.jsx` 19–22행.
+- **배포·설정 필요 사항**: SEC-59 대시보드 설정 4단계는 설정 문서대로 별도 진행.
+- **영향 범위 / 위험**: 주석만 바뀜. 동작 변화 없음.
+
+---
+
 ## 2026-12-01 — 시트 재시도 작업 주기: 15분 → 2시간
 
 - **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge

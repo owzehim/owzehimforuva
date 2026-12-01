@@ -17,7 +17,7 @@ let recoveryExchangeCode = null
 let recoveryExchangePromise = null
 
 // SEC-59: once the reset email uses a one-time token hash (see
-// docs/sec59-password-reset-setup.md), set VITE_RECOVERY_TOKEN_HASH_ONLY=true
+// docs/security-setup-sec59-sec64-sec65.md), set VITE_RECOVERY_TOKEN_HASH_ONLY=true
 // in Vercel. Then this page only accepts a session it created itself from
 // that one-time code, and ignores tokens pasted into the address bar.
 const TOKEN_HASH_ONLY = import.meta.env.VITE_RECOVERY_TOKEN_HASH_ONLY === 'true'
