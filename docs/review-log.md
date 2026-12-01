@@ -17,6 +17,18 @@
 
 ---
 
+## 2026-12-01 — 의존성 보안 업데이트 (npm audit)
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `package-lock.json`, `docs/review-log.md`(이 기록)
+- **무엇을**: `npm audit fix`(호환 범위 안 업데이트만). `react-router` 7.18.4 → 7.18.7, `cross-spawn` 7.0.6 → 7.1.2, `eslint` 10.14 → 10.16 등. `package.json`은 그대로입니다.
+- **왜**: 새로 공개된 high·critical 권고 때문에 CI의 `npm audit --audit-level=high` 단계가 실패해 `dev → main` PR이 막혔습니다.
+- **확인 방법**: `npm ci && npm audit --audit-level=high` → 통과. 남은 6건은 moderate(`glob`·`minimatch`, 빌드 도구 경로)이며 고치려면 `vite-plugin-pwa`를 낮춰야 해서 보류합니다.
+- **배포·설정 필요 사항**: 없음.
+- **영향 범위 / 위험**: 앱 동작 변화 없음(패치 버전). lint 경고 35개(허용치 이내), 빌드 통과.
+
+---
+
 ## 2026-12-01 — Edge Function 배포를 GitHub Actions에서 로컬 터미널로 되돌림 (SEC-68)
 
 - **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
