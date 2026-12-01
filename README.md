@@ -80,10 +80,14 @@ on DEV, then bring it to production by merging `dev` into `main`
   it. Exception: when a migration removes something the current frontend still sends, deploy the
   frontend first (the migration header says so).
 - **Edge Functions are deployed from a maintainer's terminal only** (SEC-68), never from GitHub
-  Actions, so no Supabase access token is stored in GitHub. After `supabase login`, run from the
+  Actions, so no Supabase access token is stored in GitHub. Pushing or merging does not deploy
+  them (the frontend is deployed by Vercel automatically). After `supabase login`, run from the
   repository root, on a clean `dev` / `main` that matches GitHub:
-  `./scripts/deploy-functions.ps1 -Project dev <function> [...]`, then
-  `./scripts/deploy-functions.ps1 -Project production <function> [...]`.
+  `./scripts/deploy-functions.ps1 -Project dev`, then (on `main`)
+  `./scripts/deploy-functions.ps1 -Project production`. Without names the script deploys the
+  functions changed since this computer's last deploy to that project (all of them when
+  `_shared/`, `deno.lock` or `config.toml` changed, or on the first run). `-DryRun` shows the
+  list only; `-All` or function names override the selection.
 - After each production change, re-run the read-only checks (CITS report v2.0 appendix B) and add
   the result to `supabase/baselines/`.
 - Edge Function secrets set by us: `CORS_ALLOWED_ORIGINS`, `RETENTION_JOB_SECRET`,

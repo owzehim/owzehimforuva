@@ -121,5 +121,9 @@ test('SEC-68: no Edge Function deploy workflow and no Supabase access token in G
   const script = read('scripts/deploy-functions.ps1')
   assert.match(script, /\$branchFor = @\{ dev = 'dev'; production = 'main' \}/)
   assert.match(script, /git status --porcelain/)
-  assert.match(script, /Type production to deploy/)
+  assert.match(script, /\$expected = if \(\$Project -eq 'production'\) \{ 'production' \}/)
+  // Automatic selection: shared code, deno.lock or config.toml changes redeploy every function.
+  assert.match(script, /supabase\/functions\/_shared\/\*/)
+  assert.match(script, /supabase\/functions\/deno\.lock/)
+  assert.match(script, /supabase\/config\.toml/)
 })
