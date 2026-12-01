@@ -17,6 +17,18 @@
 
 ---
 
+## 2026-12-01 — Edge Function 배포 스크립트: 바뀐 함수 자동 선택
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `scripts/deploy-functions.ps1`, `tests/reportV4Fixes.test.js`, `README.md`, `docs/review-log.md`(이 기록)
+- **무엇을**: 함수 이름 없이 `./scripts/deploy-functions.ps1 -Project dev|production`으로 실행하면, 이 컴퓨터가 그 프로젝트에 마지막으로 배포한 커밋 이후 바뀐 함수만 골라 목록을 보여주고 확인 후 배포합니다. `_shared/`·`deno.lock`·`config.toml`이 바뀌었거나 기록이 없으면 전체 배포. 기록은 `.git/deploy-state-<project>.txt`(커밋되지 않음). `-DryRun`(목록만), `-All`, 함수 이름 지정도 가능합니다. DEV도 배포 전 `y` 확인을 받습니다.
+- **왜**: 배포할 때마다 바뀐 함수 이름을 직접 찾아 적어야 해서 빠뜨릴 위험이 있었습니다.
+- **확인 방법**: `dev`에서 `./scripts/deploy-functions.ps1 -Project dev -DryRun` → 선택된 함수 목록과 이유만 출력하고 배포하지 않음. `main`이 아닌 브랜치에서 `-Project production` → 브랜치 오류로 멈춤.
+- **배포·설정 필요 사항**: 없음.
+- **영향 범위 / 위험**: 앱 동작 변화 없음. 다른 컴퓨터나 대시보드에서 배포한 것은 기록에 남지 않으므로 그런 경우 `-All`을 씁니다.
+
+---
+
 ## 2026-12-01 — 의존성 보안 업데이트 (npm audit)
 
 - **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
