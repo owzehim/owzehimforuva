@@ -2,9 +2,11 @@ name: Sheet sync retry
 
 # PERF-04: re-send reward-claim Google Sheets rows that did not go through
 # when the reward was used (queue: public.sheet_queue).
+# Every 2 hours: keeps Actions use low if the repository becomes private
+# (2,000 free minutes a month); rows already in the app and DB, only the Sheet waits.
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '0 */2 * * *'
   workflow_dispatch:
 
 permissions:
@@ -64,7 +66,7 @@ jobs:
           set -euo pipefail
           existing="$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title --jq ".[] | select(.title == env.TITLE) | .number" | head -n 1)"
           body="A queued Google Sheets row has failed for about a day ($(date -u +%Y-%m-%dT%H:%MZ)). Run: $RUN_URL"
-          # Runs every 15 minutes: open the issue once, do not comment each run.
+          # Runs every 2 hours: open the issue once, do not comment each run.
           if [[ -z "$existing" ]]; then
             gh issue create --title "$TITLE" --body "$body"
           fi

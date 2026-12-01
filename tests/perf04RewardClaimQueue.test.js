@@ -36,13 +36,13 @@ test('PERF-04: using a reward does not wait for Google Sheets', async () => {
   assert.ok(!scanBox.includes('동기화에 실패'))
 })
 
-test('PERF-04: queue table is server-only and retried every 15 minutes', async () => {
+test('PERF-04: queue table is server-only and retried every 2 hours', async () => {
   const sql = await readFile('supabase/migrations/20261110110000_perf04_reward_claim_sheet_queue.sql', 'utf8')
   assert.match(sql, /ENABLE ROW LEVEL SECURITY/)
   assert.match(sql, /REVOKE ALL ON TABLE public\.reward_claim_sheet_queue FROM PUBLIC, anon, authenticated/)
   assert.match(sql, /ON DELETE CASCADE/)
   const workflow = await readFile('.github/workflows/sheet-sync-retry.yml', 'utf8')
-  assert.match(workflow, /cron: '\*\/15 \* \* \* \*'/)
+  assert.match(workflow, /cron: '0 \*\/2 \* \* \*'/)
   assert.match(workflow, /"task":"sheet_retry"/)
   const job = await readFile('supabase/functions/privacy-retention-sync/index.ts', 'utf8')
   assert.match(job, /requestBody\?\.task === 'sheet_retry'/)
