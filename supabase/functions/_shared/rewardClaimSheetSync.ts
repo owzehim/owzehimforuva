@@ -4,7 +4,7 @@ import { sheetText } from './sheetText.js'
 import { getPartnerAppsScriptSecret } from './partnerAppsScriptSecret.js'
 import { buildRewardClaimPayloads, REWARD_CLAIM_ALERT_ATTEMPTS } from './rewardClaimPayload.js'
 import { postToAppsScript, type SheetSendResult, type SheetTarget } from './appsScriptPost.ts'
-import { retryDueSheetQueueRows, sendSheetQueueRows, SHEET_QUEUE_TABLE } from './sheetQueue.ts'
+import { firstRetryAt, retryDueSheetQueueRows, sendSheetQueueRows, SHEET_QUEUE_TABLE } from './sheetQueue.ts'
 
 export { REWARD_CLAIM_ALERT_ATTEMPTS }
 
@@ -67,6 +67,7 @@ export async function queueRewardClaimSheetRows(
     store_id: claim.storeId,
     redemption_id: Number(claim.redemptionId),
     claimed_at: claim.claimedAt.toISOString(),
+    next_attempt_at: firstRetryAt(),
   }))
   const { data, error } = await admin
     .from(QUEUE_TABLE)

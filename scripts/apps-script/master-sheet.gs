@@ -62,7 +62,7 @@
 // CHANGE THIS VALUE: the ID from the master spreadsheet's URL.
 const MASTER_SPREADSHEET_ID = 'REPLACE_WITH_MASTER_SPREADSHEET_ID';
 const SHEET_NAME = 'All Scans';
-const SCRIPT_VERSION = 'uvain-master-v11-compact-no-identity';
+const SCRIPT_VERSION = 'uvain-master-v12-write-lock';
 const COLUMN_COUNT = 34;
 const ANONYMIZED_VALUE = '---';
 const LAYOUT_PROPERTY = 'MASTER_LAYOUT';
@@ -214,37 +214,28 @@ function authorizeWebhook(data) {
   return true;
 }
 
+// FUNC-16: every write to the sheet runs under one script lock, like the
+// partner script. Two check-ins at once (or a direct send and the retry job)
+// otherwise both picked "last row + 1" and one row overwrote the other while
+// both reported success. If the lock is not free within 30 s, waitLock throws,
+// the request answers success:false and the app's retry queue sends it again.
+function withScriptLock(work) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    return work();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function doPost(e) {
   try {
     const data = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (!authorizeWebhook(data)) {
       return jsonResponse({ success: false, error: 'Unauthorized' });
     }
-    const sheet = getMasterSheet();
-    ensureLayoutV11(sheet);
-    ensureMinimumHeader(sheet);
-
-    if (data.type === 'master') {
-      upsertMasterScan(sheet, buildMasterValues(data, new Date()));
-      return jsonResponse({ success: true, version: SCRIPT_VERSION, action: 'master_written' });
-    }
-
-    if (data.type === 'review') {
-      updateReview(sheet, data);
-      return jsonResponse({ success: true, version: SCRIPT_VERSION, action: 'review_updated' });
-    }
-
-    if (data.type === 'stamp_claim') {
-      updateStampClaim(sheet, data);
-      return jsonResponse({ success: true, version: SCRIPT_VERSION, action: 'stamp_claim_updated' });
-    }
-
-    if (data.type === 'privacy_anonymize') {
-      anonymizeRowsForUser(sheet, data.user_id, new Date());
-      return jsonResponse({ success: true, version: SCRIPT_VERSION, action: 'privacy_anonymized' });
-    }
-
-    throw new Error('Unknown request type: ' + data.type);
+    return withScriptLock(() => handleAuthorizedPost(data));
   } catch (err) {
     return jsonResponse({
       success: false,
@@ -252,6 +243,35 @@ function doPost(e) {
       error: err && err.message ? err.message : String(err),
     });
   }
+}
+
+// Runs only while doPost holds the script lock.
+function handleAuthorizedPost(data) {
+  const sheet = getMasterSheet();
+  ensureLayoutV11(sheet);
+  ensureMinimumHeader(sheet);
+
+  if (data.type === 'master') {
+    upsertMasterScan(sheet, buildMasterValues(data, new Date()));
+    return jsonResponse({ success: true, version: SCRIPT_VERSION, action: 'master_written' });
+  }
+
+  if (data.type === 'review') {
+    updateReview(sheet, data);
+    return jsonResponse({ success: true, version: SCRIPT_VERSION, action: 'review_updated' });
+  }
+
+  if (data.type === 'stamp_claim') {
+    updateStampClaim(sheet, data);
+    return jsonResponse({ success: true, version: SCRIPT_VERSION, action: 'stamp_claim_updated' });
+  }
+
+  if (data.type === 'privacy_anonymize') {
+    anonymizeRowsForUser(sheet, data.user_id, new Date());
+    return jsonResponse({ success: true, version: SCRIPT_VERSION, action: 'privacy_anonymized' });
+  }
+
+  throw new Error('Unknown request type: ' + data.type);
 }
 
 function setupMasterSheetHeaders() {
@@ -279,45 +299,41 @@ function ensureColumnCount(sheet) {
 // and membership data; name, student number, study, demographics and comment
 // are dropped. Header labels are reset to the v11 defaults. An empty sheet
 // just gets the v11 headers.
+//
+// Callers hold the script lock (doPost, runRetentionCleanup,
+// migrateMasterSheetToV11), so this must not take or release it itself.
 function ensureLayoutV11(sheet) {
   const props = PropertiesService.getScriptProperties();
   if (props.getProperty(LAYOUT_PROPERTY) === LAYOUT_VERSION) return;
 
-  const lock = LockService.getScriptLock();
-  lock.waitLock(30000);
-  try {
-    if (props.getProperty(LAYOUT_PROPERTY) === LAYOUT_VERSION) return;
-    const lastRow = sheet.getLastRow();
-    const width = Math.min(sheet.getMaxColumns(), LEGACY_COLUMN_COUNT);
-    const oldRows = lastRow > 1 ? sheet.getRange(2, 1, lastRow - 1, width).getValues() : [];
-    const newRows = oldRows.map(old => {
-      const row = blankRow();
-      Object.keys(LEGACY_COL).forEach(key => {
-        const oldValue = old[LEGACY_COL[key] - 1];
-        row[COL[key] - 1] = oldValue === undefined ? '' : oldValue;
-      });
-      return row;
+  const lastRow = sheet.getLastRow();
+  const width = Math.min(sheet.getMaxColumns(), LEGACY_COLUMN_COUNT);
+  const oldRows = lastRow > 1 ? sheet.getRange(2, 1, lastRow - 1, width).getValues() : [];
+  const newRows = oldRows.map(old => {
+    const row = blankRow();
+    Object.keys(LEGACY_COL).forEach(key => {
+      const oldValue = old[LEGACY_COL[key] - 1];
+      row[COL[key] - 1] = oldValue === undefined ? '' : oldValue;
     });
+    return row;
+  });
 
-    if (lastRow > 0) sheet.getRange(1, 1, lastRow, width).clearContent();
-    ensureColumnCount(sheet);
-    sheet.getRange(1, 1, 1, COLUMN_COUNT).setValues([DEFAULT_HEADERS]);
-    sheet.setFrozenRows(1);
-    if (newRows.length) sheet.getRange(2, 1, newRows.length, COLUMN_COUNT).setValues(newRows);
-    const extra = sheet.getMaxColumns() - COLUMN_COUNT;
-    if (extra > 0) sheet.deleteColumns(COLUMN_COUNT + 1, extra);
+  if (lastRow > 0) sheet.getRange(1, 1, lastRow, width).clearContent();
+  ensureColumnCount(sheet);
+  sheet.getRange(1, 1, 1, COLUMN_COUNT).setValues([DEFAULT_HEADERS]);
+  sheet.setFrozenRows(1);
+  if (newRows.length) sheet.getRange(2, 1, newRows.length, COLUMN_COUNT).setValues(newRows);
+  const extra = sheet.getMaxColumns() - COLUMN_COUNT;
+  if (extra > 0) sheet.deleteColumns(COLUMN_COUNT + 1, extra);
 
-    props.setProperty(LAYOUT_PROPERTY, LAYOUT_VERSION);
-    console.log(JSON.stringify({ action: 'master_layout_v11', rows_moved: newRows.length }));
-  } finally {
-    lock.releaseLock();
-  }
+  props.setProperty(LAYOUT_PROPERTY, LAYOUT_VERSION);
+  console.log(JSON.stringify({ action: 'master_layout_v11', rows_moved: newRows.length }));
 }
 
 // Run once from the Apps Script editor right after deploying v11 (or let the
 // first request do it). Safe to run again: it does nothing once migrated.
 function migrateMasterSheetToV11() {
-  ensureLayoutV11(getMasterSheet());
+  withScriptLock(() => ensureLayoutV11(getMasterSheet()));
   return 'Master sheet layout: ' + LAYOUT_VERSION;
 }
 
@@ -416,6 +432,10 @@ function updateStampClaim(sheet, data) {
 }
 
 function runRetentionCleanup() {
+  withScriptLock(() => runRetentionCleanupLocked());
+}
+
+function runRetentionCleanupLocked() {
   const sheet = getMasterSheet();
   ensureLayoutV11(sheet);
   const lastRow = sheet.getLastRow();

@@ -41,3 +41,13 @@ Places can rename their 4 멤버 평가 items in the admin page. The app keeps s
 - **Master sheet** (`master-sheet.gs`, v9+): adds two columns at the end, AT `Review Items` (e.g. "커피 맛, 와이파이") and AU `Review Item Names (1–4)`. Columns are added automatically on the first request; existing header labels you renamed are kept. Set `MASTER_SPREADSHEET_ID` to your master spreadsheet's ID when pasting (the repo keeps a placeholder).
 
 Older script versions keep working; they ignore the new fields.
+
+## Master v12: write lock (FUNC-16)
+
+`master-sheet.gs` v12 (`uvain-master-v12-write-lock`) runs every request, the daily retention
+cleanup and the layout move under one `LockService` script lock, like the partner script. Before
+v12, two check-ins arriving together could both write to "last row + 1", so one row silently
+replaced the other. The sheet layout is unchanged (v11). To deploy: paste the file into the Master
+Apps Script project (put your `MASTER_SPREADSHEET_ID` back in), save, then **Deploy → Manage
+deployments → edit the existing Web App deployment → Version: New version → Deploy**. Editing the
+existing deployment keeps the same Web App URL, so nothing changes in Supabase.

@@ -17,6 +17,20 @@
 
 ---
 
+## 2026-12-01 — Master 시트 동시 기록 잠금 (FUNC-16)
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `scripts/apps-script/master-sheet.gs`(v12), `scripts/apps-script/README.md`, `supabase/functions/_shared/sheetQueue.ts`, `supabase/functions/_shared/checkinSheetSync.ts`, `supabase/functions/_shared/reviewSheetSync.ts`, `supabase/functions/_shared/rewardClaimSheetSync.ts`, `tests/func16MasterSheetLock.test.js`(새 파일), `docs/review-log.md`(이 기록)
+- **무엇을**:
+  - Master 스크립트의 모든 요청(`doPost`), 매일 보존 정리, 레이아웃 이동을 하나의 스크립트 잠금(`LockService`) 안에서 실행합니다. 레이아웃 이동 함수가 잠금을 따로 잡고 풀던 부분은 없앴습니다(요청 도중 잠금이 풀리지 않도록). 30초 안에 잠금을 못 얻으면 `success:false`로 답해 앱의 재시도 대기열이 다시 보냅니다.
+  - 시트 대기열에 새로 넣는 행(체크인·리뷰·리워드)은 2분 뒤부터 재시도 작업이 가져갑니다. 바로 보내는 요청과 재시도가 같은 순간에 같은 행을 쓰지 않게 합니다.
+- **왜**: CITS 5차 보고서 FUNC-16. 체크인 두 건이 동시에 오면 두 요청이 같은 "마지막 행 + 1"을 계산해 한 행이 다른 행을 덮어쓰고, 둘 다 성공으로 답해 대기열에서도 지워져 기록이 영구히 사라질 수 있었습니다.
+- **확인 방법**: `node --test tests/func16MasterSheetLock.test.js` — 모든 시트 쓰기가 잠금 안에서 일어나는지, 잠금을 한 번 잡고 한 번 푸는지(레이아웃 이동 포함), 잠금 대기 초과 시 실패로 답하는지, 새 대기열 행의 지연. 이 테스트는 이전 스크립트에서는 실패합니다.
+- **배포·설정 필요 사항**: Master Apps Script 프로젝트에 v12 붙여넣기 후 기존 Web App 배포를 새 버전으로 갱신(URL 그대로). Edge Function 배포: 공통 코드(`_shared`)가 바뀌었으므로 `./scripts/deploy-functions.ps1`로 DEV → 운영 배포.
+- **영향 범위 / 위험**: 시트 배치·내용 변화 없음. 동시에 온 요청은 차례로 처리되어 조금 늦어질 수 있습니다. 되돌리려면 이전 스크립트 버전으로 배포를 되돌리고 이 커밋을 revert.
+
+---
+
 ## 2026-12-01 — 세로 화면에서 키보드가 올라오면 가로 화면 배치로 바뀌던 문제, 재설정 페이지 문구
 
 - **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
