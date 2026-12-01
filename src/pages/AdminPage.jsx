@@ -25,6 +25,7 @@ import CheckinReviewTab from '../components/admin/CheckinReviewTab.jsx'
 import { criteriaEqual, normalizeReviewCriteria } from '../domain/reviewCriteria'
 import ScrapBoardEditor from '../components/scrap/ScrapBoardEditor.jsx'
 import ScrapBoardViewer from '../components/scrap/ScrapBoardViewer.jsx'
+import { buildReportNotice, noticeNeedsFacts } from '../domain/reportNotice'
 import {
   REVIEW_BOX_TYPES,
   REVIEW_BOX_TYPE_OPTIONS,
@@ -531,25 +532,12 @@ function ReportsTab() {
   }
 
   const openReportNotice = (item, recipientKind) => {
-    const deleted = item.decision === 'content_deleted'
-    const previouslyHidden = item.decision === 'content_hidden'
-    const subject = recipientKind === 'reporter'
-      ? '[UvA-IN] 신고 처리 결과'
-      : '[UvA-IN] 게시물 처리 안내'
-    const intro = recipientKind === 'reporter'
-      ? "안녕하세요, UvA-IN App 관리자입니다.\n'가본 사람 한마디' 장소 댓글 신고 건에 대해 안내드립니다.\n건강하고 유익한 커뮤니티 환경을 위해 제보해 주셔서 감사합니다."
-      : "안녕하세요, UvA-IN App 관리자입니다.\n회원님이 작성하신 '가본 사람 한마디' 댓글에 대한 신고 검토 결과를 안내드립니다."
-    const outcome = recipientKind === 'reporter'
-      ? deleted
-        ? '커뮤니티 운영 정책 위반으로 확인되어 삭제 조치되었습니다.'
-        : previouslyHidden
-          ? '해당 댓글을 다른 회원에게 보이지 않도록 숨김 처리했습니다.'
-          : '검토 결과 운영 정책 위반 사항이 확인되지 않아 조치 없이 유지되었습니다.'
-      : deleted
-        ? '커뮤니티 운영 정책 위반으로 확인되어 삭제 조치되었습니다.'
-        : previouslyHidden
-          ? '회원님의 댓글을 다른 회원에게 보이지 않도록 숨김 처리했습니다.'
-          : '회원님의 댓글은 숨김 처리되지 않았으며, 현재 앱에서 계속 확인할 수 있습니다.'
+    // LEG-14: DSA statement of reasons, Korean + English (src/domain/reportNotice.js).
+    const { subject, intro, outcome } = buildReportNotice({
+      recipientKind,
+      decision: item.decision,
+      reason: item.reason,
+    })
 
     setNoticeSendError('')
     setNoticeDraft({
@@ -569,6 +557,10 @@ function ReportsTab() {
   const sendReportNotice = async () => {
     if (!noticeDraft) return
     const { reportId, recipientKind, subject, intro, outcome, contact } = noticeDraft
+    if (noticeNeedsFacts(outcome)) {
+      setNoticeSendError('처리 결과의 [[ ]] 부분에 판단한 사실을 적어 주세요.')
+      return
+    }
     const key = `${reportId}:${recipientKind}`
     if (sendingNotice[key]) return
     setSendingNotice((current) => ({ ...current, [key]: true }))
@@ -782,7 +774,7 @@ function ReportsTab() {
                 </label>
                 <label className="block text-sm font-medium text-gray-700">
                   처리 결과
-                  <textarea value={noticeDraft.outcome} maxLength={3000} rows={4} onChange={(event) => setNoticeDraft((draft) => ({ ...draft, outcome: event.target.value }))} className="mt-1 w-full resize-y rounded-lg border border-gray-300 px-3 py-2 text-sm font-normal leading-6 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" />
+                  <textarea value={noticeDraft.outcome} maxLength={3000} rows={12} onChange={(event) => setNoticeDraft((draft) => ({ ...draft, outcome: event.target.value }))} className="mt-1 w-full resize-y rounded-lg border border-gray-300 px-3 py-2 text-sm font-normal leading-6 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" />
                 </label>
                 <label className="block text-sm font-medium text-gray-700">
                   문의 이메일

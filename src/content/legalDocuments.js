@@ -1,14 +1,14 @@
 import { legalDocumentsKo } from './legalDocumentsKo.js'
 
-export const LEGAL_DOCUMENT_VERSION = '2026-11-13-02';
+export const LEGAL_DOCUMENT_VERSION = '2026-12-01-01';
 
 export const legalDocuments = {
   terms: {
     title: 'Terms and Conditions',
-    effectiveDate: '13 November 2026',
+    effectiveDate: '1 December 2026',
     body: `UvA-IN Terms and Conditions
 
-Effective Date: 13 November 2026
+Effective Date: 1 December 2026
 
 This document is available in English and Korean. The English version is the original and prevails if the versions differ.
 
@@ -51,6 +51,8 @@ When a partnership ends, any unredeemed reward connected to that partner expires
 7. QR Check-ins and Digital Stamp Cards
 
 The App allows members to collect digital stamps by scanning QR codes at participating partner locations. Each successful scan may generate stamp or reward progress.
+
+You can check in at up to 3 different partner locations per day (Amsterdam time). Scanning a location you already visited that day is still accepted. UvA-IN may review unusual check-in patterns as described in the Privacy Policy.
 
 UvA-IN may reject duplicate, fraudulent, or technically invalid scans. Digital rewards have no cash value and may not be exchanged or transferred unless explicitly stated.
 
@@ -113,10 +115,10 @@ By creating an account, you confirm that you have read and understood these Term
   },
   privacy: {
     title: 'Privacy Policy',
-    effectiveDate: '13 November 2026',
+    effectiveDate: '1 December 2026',
     body: `UvA-IN Privacy Policy
 
-Effective Date: 13 November 2026
+Effective Date: 1 December 2026
 
 This document is available in English and Korean. The English version is the original and prevails if the versions differ.
 
@@ -144,7 +146,9 @@ When you use the App, we may record QR code check-ins, visit date and time, part
 
 When you report a note, we collect the reported text as it appeared when reported, the location, your selected reason and explanation, your name and account email, and the report and decision dates. The report and minimal decision record may remain after the note is hidden or deleted.
 
-The App stores authentication session information and limited app state in your browser's local or session storage (for example, your sign-in session, temporary sign-up state, and display preference). This supports sign-in and basic App operation. The current App code does not use advertising cookies or collect push-notification device tokens.
+The App stores authentication session information and limited app state in your browser's local or session storage (for example, your sign-in session, temporary sign-up state, progress markers for email confirmation and password reset, and display settings such as the theme and the last tab you opened). This supports sign-in and basic App operation. A service worker also keeps the App's own files on your device so that it opens quickly; this cache contains no personal information. The current App code does not use advertising cookies or collect push-notification device tokens.
+
+If you tap "my location" on the map, your device's location is used only on your device to show where you are on the map. UvA-IN does not store it and does not send it to UvA-IN or to partners.
 
 To maintain platform security and reliability, we and our service providers may process internal account identifiers, IP address, browser/device request information, access and security logs, and error reports.
 
@@ -161,17 +165,18 @@ Purpose and legal basis by type of information:
 • Optional year of birth, country of origin and gender: if you give your year of birth, it is also used to confirm the minimum age of 16. Otherwise these fields are used only to produce combined statistics about the membership (for example age groups or regions); they are not shown to other members or to partners for individual members, and they are not copied to our internal administrative sheets. Legal basis: our legitimate interest in confirming the minimum age and in understanding our membership as a whole (Article 6(1)(f) GDPR). These fields are optional and you can ask us to remove them at any time.
 • Membership records (validity period, status, verification and history): to run your membership and apply its end and retention dates. Legal basis: Article 6(1)(b) GDPR.
 • Check-ins, visits, stamps and rewards: to provide check-ins, stamp cards and rewards (Article 6(1)(b) GDPR) and to verify reward claims and prevent misuse (Article 6(1)(f) GDPR).
+• Check-in limits and misuse checks: you can check in at up to 3 different locations per day (a location you already visited that day still works). To protect partners against misuse, authorised UvA-IN administrators review check-in patterns of the last 30 days that the App marks automatically — two different locations within 10 minutes, or 3 locations on one day — together with the member's name and student number. Nothing is decided automatically: an administrator looks at the pattern, and any action follows the Terms. A record that an administrator reviewed your check-ins is kept for 90 days. Legal basis: Article 6(1)(f) GDPR (preventing misuse of partner rewards). You can object at any time (see Section 10).
 • Reviews, ratings, tags, notes and comments: to provide the review and community features you choose to use. Legal basis: Article 6(1)(b) GDPR.
 • Reports about content: to review and act on reports and keep a minimal record of each decision. Legal basis: Article 6(1)(f) GDPR, and Article 6(1)(c) GDPR where a legal obligation applies to handling such reports.
 • Records of accepted documents and age confirmation: to show which document versions you accepted and when. Legal basis: Article 6(1)(c) and 6(1)(f) GDPR.
 • Security, technical and error information (including error reports sent to Sentry): to keep the App secure and working. Legal basis: Article 6(1)(f) GDPR.
-• Information stored on your device (sign-in session, temporary sign-up state and display preference): strictly necessary for the App to work, so no separate consent is requested.
+• Information stored on your device (sign-in session, temporary sign-up state, email-confirmation and password-reset progress, display settings and the App's own files): strictly necessary for the App to work, so no separate consent is requested.
 
 We do not sell your personal information.
 
 4. Information Shared with Partner Businesses
 
-For in-person check-in, the success screen shows the member's name, student number, university, scan time, and membership end date, and asks the member to show that screen and their student card to restaurant staff so they can verify eligibility. A partner's Operations sheet may contain the redemption identifier, scan date, stamp-card progress and status, reward-claim date, and the star rating, selected review tags, and review date for that visit. The rating and tags are linked to the visit by its redemption identifier. The partner does not receive the member's name, student number, university, Supabase account identifier, or free-text review comment through this sheet. The internal Master sheet identifies members only by a random account code, not by name or student number, and does not contain review comments.
+For in-person check-in, the success screen shows the member's name, student number, university, scan time, and membership end date, and asks the member to show that screen and their student card to restaurant staff so they can verify eligibility. A partner's Operations sheet may contain the redemption identifier, scan date, stamp-card progress and status, reward-claim date, and the star rating, selected review tags, and review date for that visit. The rating and tags are linked to the visit by its redemption identifier. The partner does not receive the member's name, student number, university, Supabase account identifier, or free-text review comment through this sheet. The internal Master sheet identifies members only by their account ID (a random code), not by name or student number, and does not contain review comments.
 
 Partner copies are limited to that partner's records and follow the 12-month transaction retention limit in Section 7. No five-member threshold is applied to the per-visit ratings and tags sent to a partner. Free-text review comments and direct member identifiers are not included in those partner rows. A partner may act as a separate controller for records it uses for its own reward administration; if so, it is responsible for providing its own privacy information and handling requests about that processing. You can also contact us using the details below and we will pass your request to the relevant partner. We do not currently provide partners with separate aggregate analytics reports.
 
@@ -181,9 +186,9 @@ The App calculates location-level star-rating and selected-tag summaries from su
 
 6. Information Sharing
 
-We share information with participating partner businesses for reward administration, transaction verification, and the visit-level review feedback described in Section 4; with service providers that support the App; and with competent public authorities where required by law. Current service providers include Supabase for account authentication, database and file storage; Vercel for hosting and delivery of the App; Resend for account and email-verification messages and for emails about the outcome of content reports (sent to the reporter, who may not be a member, and where content is hidden or removed, to its author); GitHub for storing encrypted daily backups of the App database (see Section 7); Cloudflare for Turnstile security checks; Google services for internal administrative records and partner-specific transaction and review records; and MapTiler for map display. We also use Sentry (EU region) to find and fix app errors. When an error occurs, the error message and its technical details (the stack trace), the address of the screen where it happened (without search parameters or tokens), the browser and device type, the app version, and a short record of the steps just before the error (screens visited, the names of buttons pressed, and the address, method and result of network requests, also without search parameters or tokens) are sent to Sentry. Text you type is not included. Names, email addresses, student numbers and account identifiers are not sent, Sentry is set not to store IP addresses, and error reports are deleted automatically within 90 days. The internal administrative records sent through Google services identify members only by a random account code and contain visit, reward, rating and membership-status records; they do not include names, student numbers, the profile fields listed in Section 2, or review comments. Access to internal records is limited to authorised UvA-IN administrators. Partner-specific files are shared with the relevant business as view-only access; each business must only have access to its own file, not another partner's or the internal Master records. Partner files do not include member names, student numbers, account identifiers, or the full profile fields listed in Section 2. MapTiler receives map requests when you use a map feature. Place cards have a Google Maps button. If you tap it, the place's name and address open on Google Maps in a new tab; UvA-IN does not send any information about you, and Google processes your visit under its own privacy policy. Fonts are served with the App and are not loaded from Google Fonts. We do not currently use the retired translation or comment-moderation features to send member content to Google Cloud Translation or OpenAI.
+We share information with participating partner businesses for reward administration, transaction verification, and the visit-level review feedback described in Section 4; with service providers that support the App; and with competent public authorities where required by law. Current service providers include Supabase for account authentication, database and file storage; Vercel for hosting and delivery of the App; Resend for account and email-verification messages and for emails about the outcome of content reports (sent to the reporter, who may not be a member, and where content is hidden or removed, to its author); GitHub for storing encrypted daily backups of the App database (see Section 7); Cloudflare for Turnstile security checks; Google services for internal administrative records and partner-specific transaction and review records; and MapTiler for map display. We also use Sentry (EU region) to find and fix app errors. When an error occurs, the error message and its technical details (the stack trace), the address of the screen where it happened (without search parameters or tokens), the browser and device type, the app version, and a short record of the steps just before the error (screens visited, the names of buttons pressed, and the address, method and result of network requests, also without search parameters or tokens) are sent to Sentry. Text you type is not included. Names, email addresses, student numbers and account identifiers are not sent, Sentry is set not to store IP addresses, and error reports are deleted automatically within 90 days. The internal administrative records sent through Google services identify members only by their account ID (a random code that contains no name, email address or student number) and contain visit, reward, rating and membership-status records; they do not include names, student numbers, the profile fields listed in Section 2, or review comments. Access to internal records is limited to authorised UvA-IN administrators. Partner-specific files are shared with the relevant business as view-only access; each business must only have access to its own file, not another partner's or the internal Master records. Partner files do not include member names, student numbers, account identifiers, or the full profile fields listed in Section 2. MapTiler receives map requests when you use a map feature. Place cards have a Google Maps button. If you tap it, the place's name and address open on Google Maps in a new tab; UvA-IN does not send any information about you, and Google processes your visit under its own privacy policy. Fonts are served with the App and are not loaded from Google Fonts. We do not currently use the retired translation or comment-moderation features to send member content to Google Cloud Translation or OpenAI.
 
-The role of each provider depends on the service: a provider may process data on our instructions, or may independently process technical request information under its own privacy notice. The production Supabase project is hosted in the EU. Resend stores service data in the United States. Other providers or their subprocessors may process information outside the European Economic Area. Where the GDPR requires a transfer mechanism, we rely on the mechanism applicable to that provider and processing, such as an adequacy decision or appropriate contractual safeguards. You can contact us for information about the safeguards relevant to a specific provider.
+The role of each provider depends on the service: a provider may process data on our instructions, or may independently process technical request information under its own privacy notice. Transfers outside the European Economic Area: the production Supabase database and our Sentry error reports are stored in the EU. Where a provider transfers personal data to the United States, the transfer relies on the EU-U.S. Data Privacy Framework for providers certified under it (Vercel, Resend, GitHub, Cloudflare, Google and Sentry) and on the European Commission's standard contractual clauses in the provider's data processing terms (Supabase, and as a fallback for the others). MapTiler processes map requests mainly in Switzerland and the EEA; Switzerland is recognised by the European Commission as providing adequate protection. You can ask us for a copy of the relevant safeguards.
 
 7. Data Retention
 
@@ -214,6 +219,8 @@ We implement appropriate technical and organisational safeguards designed to pro
 10. Your Rights
 
 Under the GDPR, you may have the right to access your personal information, correct inaccurate information, request deletion of your account, request restriction of processing, object to processing, request a copy of your personal information where applicable, and lodge a complaint with the Dutch Data Protection Authority (Autoriteit Persoonsgegevens): https://autoriteitpersoonsgegevens.nl/.
+
+Your right to object: where we process your information on the basis of our legitimate interests (Article 6(1)(f) GDPR) — age checks and membership statistics, misuse checks on check-ins, security and error reports, and handling content reports — you can object at any time on grounds relating to your particular situation by writing to uvaksa16@gmail.com. We will then stop that processing unless we have compelling legitimate grounds that override your interests, or need it to establish, exercise or defend legal claims.
 
 You can download a copy of the information held about you in the App database at any time in Settings (Download my data / 내 정보 다운로드).
 
