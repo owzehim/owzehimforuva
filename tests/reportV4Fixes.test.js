@@ -1,7 +1,7 @@
 // CITS report v4: fixes that need no team decision.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { getConsentReceiptRows } from '../supabase/functions/_shared/legalConsent.js'
 
 const read = (path) => readFileSync(path, 'utf8')
@@ -86,7 +86,7 @@ test('SEC-36 / SEC-62: WebP-only wallpapers; each report notice is sent at most 
 test('SEC-65 / SEC-64 / OPS-18: no people counts in the backup log, pinned actions, retention after backup', () => {
   const backup = read('.github/workflows/backup-production-db.yml')
   assert.doesNotMatch(backup, /auth users:|members: \$\(/)
-  for (const file of ['ci.yml', 'backup-production-db.yml', 'database-permission-check.yml', 'deploy-edge-functions.yml', 'schema-snapshot.yml']) {
+  for (const file of readdirSync('.github/workflows').filter((f) => f.endsWith('.yml'))) {
     const workflow = read(`.github/workflows/${file}`)
     for (const line of workflow.split('\n').filter((l) => l.trim().startsWith('uses:'))) {
       assert.match(line, /@[0-9a-f]{40}\b/, `${file}: ${line.trim()}`)
@@ -111,4 +111,15 @@ test('SEC-59 / SEC-61 / SEC-64: one-time reset code, recent reset request, produ
   for (const file of ['backup-production-db.yml', 'database-permission-check.yml', 'privacy-retention-sync.yml', 'sheet-sync-retry.yml']) {
     assert.match(read(`.github/workflows/${file}`), /environment: production-db$/m, file)
   }
+})
+
+test('SEC-68: no Edge Function deploy workflow and no Supabase access token in GitHub Actions', () => {
+  assert.equal(existsSync('.github/workflows/deploy-edge-functions.yml'), false)
+  for (const file of readdirSync('.github/workflows')) {
+    assert.doesNotMatch(read(`.github/workflows/${file}`), /SUPABASE_ACCESS_TOKEN/, file)
+  }
+  const script = read('scripts/deploy-functions.ps1')
+  assert.match(script, /\$branchFor = @\{ dev = 'dev'; production = 'main' \}/)
+  assert.match(script, /git status --porcelain/)
+  assert.match(script, /Type production to deploy/)
 })

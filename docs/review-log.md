@@ -20,8 +20,9 @@
 ## 2026-12-01 — Edge Function 배포를 GitHub Actions에서 로컬 터미널로 되돌림 (SEC-68)
 
 - **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
-- **바꾼 파일**: `.github/workflows/deploy-edge-functions.yml`(삭제), `scripts/deploy-functions.ps1`(새 파일), `README.md`, `docs/review-log.md`(이 기록)
+- **바꾼 파일**: `.github/workflows/deploy-edge-functions.yml`(삭제), `scripts/deploy-functions.ps1`(새 파일), `tests/reportV4Fixes.test.js`(SEC-68 검사 추가, 모든 워크플로의 action SHA 고정 검사), `README.md`, `CLAUDE.md`(새 파일: `main`·`dev` 맞추기 규칙), `docs/review-log.md`(이 기록)
 - **무엇을**: 수동 배포 워크플로를 지우고, 관리자 컴퓨터에서 Supabase CLI 로그인으로 배포하는 스크립트를 추가했습니다. 스크립트는 운영은 `main`, DEV는 `dev`에서만, 작업 폴더가 깨끗하고 GitHub의 같은 브랜치와 커밋이 같을 때만 배포하며, 운영은 한 번 더 확인을 받습니다.
+- **dev 정리**: `dev`에만 있던 10월 27일 화면 작업(가로모드 다듬기, DEV 전용 미리보기)은 `dev-landscape-preview` 브랜치로 보관하고, `dev`를 `main` + 이 변경으로 맞췄습니다. 앞으로는 `dev` → `main` PR로만 운영에 반영합니다.
 - **왜**: CITS 5차 보고서 SEC-68. 배포에 쓰던 Supabase 토큰은 계정 전체 권한이라 GitHub에 두지 않는 것이 가장 안전합니다.
 - **확인 방법**: `main`이 아닌 브랜치에서 `./scripts/deploy-functions.ps1 -Project production log-redemption` → 브랜치 오류로 멈춤. 잘못된 함수 이름 → 멈춤.
 - **배포·설정 필요 사항**: GitHub 저장소 비밀값 `SUPABASE_ACCESS_TOKEN` 삭제, Supabase Access Tokens에서 그 토큰 폐기.
