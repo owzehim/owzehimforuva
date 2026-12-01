@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { getStableViewport, viewportMatches } from '../lib/stableViewport'
 import { createPortal } from 'react-dom'
 import { ArrowsOutSimple, Image as ImageIcon, MapPin, Ticket, Star, StarFour } from '@phosphor-icons/react'
 import { useStoreReviewSummary } from '../hooks/useStoreReviewSummary'
@@ -707,7 +708,7 @@ function rememberButtonAnchor(y) {
 }
 
 function viewportKey() {
-  return typeof window === 'undefined' ? '' : `v2:${window.innerWidth}x${window.innerHeight}`
+  return typeof window === 'undefined' ? '' : `v2:${getStableViewport().width}x${getStableViewport().height}`
 }
 
 // Switching markers while a card is open: the old content (and label) fades
@@ -787,13 +788,13 @@ function SpotCardSheet({
     reviewAudience,
   )
 
-  const WIN_H = typeof window !== 'undefined' ? window.innerHeight : 700
+  const WIN_H = getStableViewport().height
 
   const isTallSpotCard = selected?.spot_card_height === 'tall'
   const isLandscapeFullSpotCard =
     selected?.spot_card_height === 'full' &&
     typeof window !== 'undefined' &&
-    window.matchMedia('(orientation: landscape) and (max-height: 600px)').matches
+    viewportMatches({ orientation: 'landscape', maxHeight: 600 })
   const spotCardHeightMode =
     selected?.spot_card_height === 'full' || selected?.spot_card_height === 'tall'
       ? 'full'
@@ -922,11 +923,11 @@ function SpotCardSheet({
       const parentHeight = cardRef.current?.parentElement?.clientHeight
       if (parentHeight) setSheetMaxHeight(parentHeight)
 
-      const viewportHeight = window.innerHeight || 700
+      const viewportHeight = getStableViewport().height || 700
       const nextMaxHeight = parentHeight || viewportHeight
       const landscapeFullMode =
         spotCardHeightMode === 'full' &&
-        window.matchMedia('(orientation: landscape) and (max-height: 600px)').matches
+        viewportMatches({ orientation: 'landscape', maxHeight: 600 })
       const nextMinHeight = spotCardHeightMode === 'full'
         ? landscapeFullMode
           ? Math.min(
@@ -1044,7 +1045,7 @@ function SpotCardSheet({
       scrollableContent &&
       spotCardHeightMode === 'full' &&
       !isCollapsed &&
-      window.matchMedia('(orientation: portrait) and (max-width: 380px) and (max-height: 660px)').matches,
+      viewportMatches({ orientation: 'portrait', maxWidth: 380, maxHeight: 660 }),
     ) || canScrollLandscapeGuide
     contentScrollTouchRef.current = canScrollCardContent
       ? { element: canScrollLandscapeGuide ? landscapeReviewGuide : scrollableContent, mode: 'content' }
@@ -1131,11 +1132,11 @@ function SpotCardSheet({
     spotCardHeightMode === 'full' &&
     !isCollapsed &&
     typeof window !== 'undefined' &&
-    window.matchMedia('(orientation: landscape) and (max-height: 600px)').matches
+    viewportMatches({ orientation: 'landscape', maxHeight: 600 })
   const isLandscapeFullMode =
     spotCardHeightMode === 'full' &&
     typeof window !== 'undefined' &&
-    window.matchMedia('(orientation: landscape) and (max-height: 600px)').matches
+    viewportMatches({ orientation: 'landscape', maxHeight: 600 })
 
   // Keep the review panel's landscape geometry stable throughout the sheet
   // transition. Reflowing it as the place info collapsed animated its top half.
@@ -1164,9 +1165,9 @@ function SpotCardSheet({
     spotCardHeightMode === 'full' &&
     isCollapsed &&
     typeof window !== 'undefined' &&
-    window.matchMedia('(orientation: portrait)').matches
+    viewportMatches({ orientation: 'portrait' })
   const isPortraitViewport =
-    typeof window !== 'undefined' && window.matchMedia('(orientation: portrait)').matches
+    typeof window !== 'undefined' && viewportMatches({ orientation: 'portrait' })
   const rememberedAnchorY = rememberedButtonAnchor?.key === viewportKey() ? rememberedButtonAnchor.y : null
   // Tall cards centre the button; compact cards (portrait) keep it where the
   // last tall card put it.
@@ -1203,7 +1204,7 @@ function SpotCardSheet({
         '.spot-card-short-photo-strip, .spot-card-short-photo-placeholder',
       )
       const bottomTabs = document.querySelector('.app-landscape-bottom-tabs')
-      if (!sheet || !imageBox || !bottomTabs || !window.matchMedia('(orientation: portrait)').matches) {
+      if (!sheet || !imageBox || !bottomTabs || !viewportMatches({ orientation: 'portrait' })) {
         setGoogleMapsButtonCenterY(null)
         return
       }
@@ -1480,7 +1481,7 @@ function SpotCardSheet({
             scrollableContent &&
             spotCardHeightMode === 'full' &&
             !isCollapsed &&
-            window.matchMedia('(orientation: portrait) and (max-width: 380px) and (max-height: 660px)').matches &&
+            viewportMatches({ orientation: 'portrait', maxWidth: 380, maxHeight: 660 }) &&
             ((e.deltaY > 0 && scrollableContent.scrollTop + scrollableContent.clientHeight < scrollableContent.scrollHeight - 1) ||
               (e.deltaY < 0 && scrollableContent.scrollTop > 0)),
           )

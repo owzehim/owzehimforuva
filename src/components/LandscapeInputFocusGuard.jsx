@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
+import { stableViewportQuery } from '../lib/stableViewport'
 
-const LANDSCAPE_QUERY = '(orientation: landscape) and (pointer: coarse)'
 const TEXT_CONTROL_SELECTOR = [
   'input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"])',
   'textarea',
@@ -168,7 +168,8 @@ function centerFocusedField(focus, visualViewport) {
 
 export default function LandscapeInputFocusGuard() {
   useEffect(() => {
-    const media = window.matchMedia(LANDSCAPE_QUERY)
+    // Real landscape only: a portrait phone with the keyboard open is not landscape.
+    const media = stableViewportQuery({ orientation: 'landscape', pointer: 'coarse' })
     const visualViewport = window.visualViewport
     let pointerFocus = null
     let activeFocus = null

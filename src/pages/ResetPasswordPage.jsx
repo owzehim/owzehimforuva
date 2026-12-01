@@ -288,7 +288,7 @@ export default function ResetPasswordPage() {
                   <span className="min-w-0 [overflow-wrap:anywhere]">{formatEmailForWrapping(recoveryEmail)}</span>
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-gray-500">
-                  내 이메일이 아니라면 비밀번호를 바꾸지 말고 이 화면을 닫아 주세요.
+                  본인의 이메일이 아닌가요? 비밀번호를 바꾸지 말고 화면을 닫아주세요.
                 </p>
               </div>
             )}

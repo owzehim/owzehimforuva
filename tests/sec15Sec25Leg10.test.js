@@ -73,7 +73,7 @@ test('SEC-59: the reset page shows which account the link resets', async () => {
   const source = await readFile('src/pages/ResetPasswordPage.jsx', 'utf8')
   assert.match(source, /passwordRecoverySupabase\.auth\.getUser\(\)/)
   assert.match(source, /reset-password-account/)
-  assert.match(source, /내 이메일이 아니라면 비밀번호를 바꾸지 말고 이 화면을 닫아 주세요\./)
+  assert.match(source, /본인의 이메일이 아닌가요\? 비밀번호를 바꾸지 말고 화면을 닫아주세요\./)
 })
 
 test('SEC-15: sign-up answers an already registered address like a new one', async () => {

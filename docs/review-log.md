@@ -17,6 +17,20 @@
 
 ---
 
+## 2026-12-01 — 세로 화면에서 키보드가 올라오면 가로 화면 배치로 바뀌던 문제, 재설정 페이지 문구
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `src/lib/stableViewport.js`(새 파일), `src/main.jsx`, `src/index.css`, `src/components/SpotCard.jsx`, `src/components/LandscapeInputFocusGuard.jsx`, `src/pages/MemberPage.jsx`, `src/pages/RegistrationPage.jsx`, `src/pages/ResetPasswordPage.jsx`, `tests/stableViewport.test.js`(새 파일), `tests/sec15Sec25Leg10.test.js`, `docs/review-log.md`(이 기록)
+- **무엇을**:
+  - 일부 휴대폰 브라우저·설치형 앱은 키보드가 열리면 화면 높이를 줄여, 세로 휴대폰이 `(orientation: landscape)`·`(max-height: …)` 조건에 걸려 가로 배치로 바뀌었습니다. 이제 글 입력 중 높이만 줄어든 변화는 무시한 "키보드 없는 화면 크기"를 `<html>`의 `vp-landscape`/`vp-portrait`, `vp-h600` 등 클래스로 표시하고, CSS의 방향·높이 미디어 쿼리 13곳과 컴포넌트의 `matchMedia` 방향 검사를 모두 이 값으로 바꿨습니다. CSS는 `:where(…)`로 감싸 우선순위(specificity)는 그대로입니다. 실제로 화면을 돌리면(너비가 바뀌면) 바로 반영됩니다.
+  - 비밀번호 재설정 화면 안내 문구: "본인의 이메일이 아닌가요? 비밀번호를 바꾸지 말고 화면을 닫아주세요."
+- **왜**: 세로 화면에서 입력칸을 누르면 화면이 가로 배치처럼 바뀐다는 사용자 제보.
+- **확인 방법**: 브라우저를 390×844로 두고 입력칸에 커서를 둔 채 높이를 360으로 줄이면 세로 배치 유지(`html`에 `vp-portrait`). 입력칸 없이 같은 크기로 줄이면 가로 배치. `node --test tests/stableViewport.test.js`.
+- **배포·설정 필요 사항**: 없음(화면 코드만, Vercel 자동 배포). Edge Function 배포 불필요.
+- **영향 범위 / 위험**: 화면 배치 판단 방식이 바뀌므로 실제 휴대폰에서 세로·가로 전환, 입력, 지도 카드 확인 필요. 되돌리려면 이 커밋을 revert.
+
+---
+
 ## 2026-12-01 — 비밀번호 재설정 페이지 주석의 문서 경로 수정 (SEC-59)
 
 - **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
