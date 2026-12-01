@@ -46,13 +46,16 @@ v12.1 (copy-safe) is in the repository for the GDPR-26 move and is not needed be
   publishable keys are public by design). No production database URL, production job secret or
   Supabase access token at repository level (SEC-64 step D and SEC-68 done).
 
+## Confirmed by the maintainer outside the repository (2026-12-01)
+
+- Both partner sheets have the daily `runRetentionCleanup` trigger.
+- Sentry project `owzehimforuva`: "Prevent Storing of IP Addresses" is on.
+
 ## Not verifiable from here (maintainer to confirm)
 
 | Item | Where to look |
 |---|---|
-| Every partner sheet has the daily retention trigger | Each partner Apps Script → Triggers (clock icon): `runRetentionCleanup`, daily |
 | Partner sheets run v12 | Each partner Apps Script → code header `SCRIPT_VERSION` |
-| Sentry: IP addresses not stored, retention | sentry.io → project `owzehimforuva` → Settings → Security & Privacy ("Prevent Storing of IP Addresses"), and the org's data retention |
 
 ## Open, tracked elsewhere
 
