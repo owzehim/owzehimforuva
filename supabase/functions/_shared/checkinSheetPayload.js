@@ -33,8 +33,8 @@ const safe = (value) => (value == null || value === '' ? '' : sheetText(value))
 
 // GDPR-14 (option A): the Master sheet sits in a Google account without a
 // data processing agreement, so it gets no names, student numbers, study
-// fields or demographics. The member is identified only by the random
-// account code (user_id), which the privacy jobs use to anonymize rows.
+// fields or demographics. The member is identified only by the account ID
+// (user_id, a random UUID), which the privacy jobs use to anonymize rows.
 // The identity columns are sent empty so a resync also clears old values.
 export const MASTER_IDENTITY_FIELDS = [
   'first_name', 'last_name', 'first_name_korean', 'last_name_korean',

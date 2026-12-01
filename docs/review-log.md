@@ -17,6 +17,36 @@
 
 ---
 
+## 2026-12-01 — 규제 문서 묶음 (CITS 5차 출시 전 10번): 처리방침·약관 2026-12-01-01
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `src/content/legalDocuments.js`, `src/content/legalDocumentsKo.js`, `src/content/legal-archive/2026-11-13-02.json`(새 파일, 이전 버전 보관), `src/content/legalArchiveIndex.js`, `supabase/functions/_shared/legalConsent.js`, `src/domain/reportNotice.js`(새 파일), `src/pages/AdminPage.jsx`, `src/components/SpotCard.jsx`, `src/components/GoodToKnowNotesPanel.jsx`, `src/components/admin/CheckinReviewTab.jsx`, `src/lib/errorMonitoring.js`, `supabase/functions/_shared/checkinSheetSync.ts`, `supabase/functions/_shared/checkinSheetPayload.js`, `supabase/functions/_shared/memberDataExport.js`, `supabase/functions/privacy-retention-sync/index.ts`, `supabase/migrations/20261201100000_gdpr27_checkin_review_retention.sql`(새 파일), `tests/citsV5Item10.test.js`(새 파일), `tests/legalConsentVersion.test.js`, `docs/review-log.md`(이 기록)
+- **무엇을**:
+  - 처리방침: 체크인 하루 3곳 제한과 부정 사용 점검 고지(GDPR-27), 정당한 이익 처리에 대한 이의제기권 별도 문단, 업체별 EEA 밖 이전 근거, 지도 '내 위치'는 기기 안에서만 사용, 기기 저장 항목 보완(GDPR-30), Master 시트 식별자를 "계정 ID(무작위 코드)"로 정정(GDPR-28). 약관 7조에 하루 3곳 제한. 버전 2026-12-01-01, 이전 버전 2026-11-13-02는 보관 목록에 추가. 회원은 다음 접속 때 새 문서를 확인·동의합니다.
+  - 신고 결과 메일(LEG-14): 처리 내용·범위, 근거(신고 사유별 가이드라인 조항 또는 불법 콘텐츠), 판단한 사실(관리자 입력 전에는 발송 불가), 자동화 미사용, 이의 제기(6개월 내 재검토, 분쟁조정기구, 법원)를 한국어·영어로.
+  - 매장 카드에 리뷰 수집 방식 표시, 한마디는 배지 있는 것만 QR 방문 확인(LEG-15).
+  - Sentry: 오류가 없을 때 보내던 세션 신호와 클라이언트 보고를 끔(GDPR-31).
+  - 시트 전송 코드가 쓰지 않는 회원 이름·학번 등을 읽지 않음(GDPR-28).
+  - 체크인 점검에서 "같은 매장 15일 이상" 기준 제거, 점검 완료 표시 90일 후 자동 삭제, 내 데이터 내려받기에 포함(GDPR-27).
+- **왜**: CITS 5차 보고서 출시 전 할 일 10번(GDPR-27, GDPR-28, GDPR-30, GDPR-31, LEG-14, LEG-15).
+- **확인 방법**: `node --test tests/citsV5Item10.test.js`. 관리자 화면 → 신고 → 결과 메일 초안.
+- **배포·설정 필요 사항**: migration `20261201100000`을 DEV → 운영 순서로(단일 파일 + 같은 버전의 기록 행). Edge Function 배포(공통 코드 변경): DEV → 운영. 처리 활동 기록·DPIA 메모는 저장소 밖 내부 문서.
+- **영향 범위 / 위험**: 모든 회원이 다음 접속 때 새 약관·처리방침에 다시 동의해야 합니다(출시 전). 관리자 체크인 점검 목록에서 "같은 매장 15일 이상" 표시가 사라집니다.
+
+---
+
+## 2026-12-01 — 운영 반영 확인 기록 (보고서 5차 3장 목록)
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `supabase/baselines/production-main-20261201.md`(새 파일), `docs/review-log.md`(이 기록)
+- **무엇을**: 운영 DB를 읽기 전용으로 조회해 migration 기록, 테이블 정리 결과, Storage 버킷·정책, 시트 연동 설정, Edge Function 버전·`verify_jwt`, 운영 화면의 SEC-59 설정을 확인하고 기준 문서로 남겼습니다. 저장소 밖(구글 Apps Script 트리거, Sentry, GitHub 비밀값)에서만 볼 수 있는 항목은 확인 방법을 적었습니다.
+- **왜**: CITS 5차 보고서 출시 전 할 일 10번(운영 반영 확인).
+- **확인 방법**: 기준 문서의 각 표.
+- **배포·설정 필요 사항**: 없음. 문서만 추가.
+- **영향 범위 / 위험**: 없음.
+
+---
+
 ## 2026-12-01 — Master 시트를 새 파일로 옮기는 절차와 복사본 보호 (GDPR-26)
 
 - **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge

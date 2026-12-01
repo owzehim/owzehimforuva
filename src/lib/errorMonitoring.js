@@ -30,6 +30,11 @@ export function initErrorMonitoring() {
         environment,
         release,
         sendDefaultPii: false,
+        // GDPR-31: send something only when an error happens. Without these,
+        // the SDK also sends a "session" signal on every page load and
+        // periodic client reports, which the Privacy Policy does not describe.
+        integrations: (defaults) => defaults.filter((integration) => integration.name !== 'BrowserSession'),
+        sendClientReports: false,
         tracesSampleRate: 0,
         replaysSessionSampleRate: 0,
         replaysOnErrorSampleRate: 0,

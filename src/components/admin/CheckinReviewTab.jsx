@@ -5,7 +5,6 @@ import LoadingIndicator from '../LoadingIndicator'
 const CHECKIN_REVIEW_REASONS = {
   quick_switch: '10분 안에 다른 매장 2곳',
   daily_limit: '하루 3곳 Check-IN',
-  same_store_frequent: '같은 매장 15일 이상',
 }
 
 function formatDate(value) {

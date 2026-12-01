@@ -172,6 +172,13 @@ Deno.serve(async (req) => {
       expiredSignupFailedCount += 1
     }
 
+    // GDPR-27: admin "reviewed" marks for the Check-IN review are kept 90 days.
+    const { error: checkinReviewCleanupError } = await admin.rpc('cleanup_old_checkin_review_decisions')
+    if (checkinReviewCleanupError) {
+      console.error('Check-IN review mark cleanup failed')
+      expiredSignupFailedCount += 1
+    }
+
     const { data: newlyQueued, error: queueError } = await admin.rpc('queue_expired_member_anonymizations')
 
     if (queueError) {

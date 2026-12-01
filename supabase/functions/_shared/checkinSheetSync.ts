@@ -2,10 +2,10 @@
 // durable retry queue (public.sheet_queue, kind 'checkin').
 //
 // The queue keeps only the check-in number, the store and the stamp columns
-// from the moment of the scan. The Master row (names, student number, ...) is
-// rebuilt from the database when it is sent; if the member's account is gone
-// by then, the Master row is dropped and nothing personal is re-sent. The
-// partner row has no member identifiers.
+// from the moment of the scan. The Master row (account ID, visit, stamp and
+// membership status; no names or student numbers since GDPR-14) is rebuilt
+// from the database when it is sent; if the member's account is gone by then,
+// the Master row is dropped. The partner row has no member identifiers.
 import { getPartnerAppsScriptSecret } from './partnerAppsScriptSecret.js'
 import { buildCheckinMasterPayload, buildCheckinPartnerPayload, stampColumns } from './checkinSheetPayload.js'
 import { postToAppsScript, type SheetSendResult, type SheetTarget } from './appsScriptPost.ts'
@@ -15,8 +15,9 @@ const QUEUE_TABLE = SHEET_QUEUE_TABLE
 const QUEUE_KIND = 'checkin'
 const QUEUE_COLUMNS = 'id, redemption_id, target, store_id, stamp_status, stamp_progress, stamp_card_claimed_after_scan, attempts'
 const SHEET_TARGETS: SheetTarget[] = ['master', 'partner']
-const MEMBER_COLUMNS =
-  'first_name, last_name, first_name_korean, last_name_korean, University, student_number, major, education_level, year_number, year_of_birth, country_of_origin, gender, membership_valid_until, membership_ended_at, identity_anonymized_at, account_status'
+// GDPR-28: only the membership status columns the Master row uses; names,
+// student numbers and profile fields are not read for the Sheets.
+const MEMBER_COLUMNS = 'membership_valid_until, membership_ended_at, identity_anonymized_at, account_status'
 
 type QueueRow = {
   id: number
