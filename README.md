@@ -64,8 +64,9 @@ Create a production build with `npm run build`.
 - **Permission check (OPS-04):** `supabase/checks/permission-check.sql` runs weekly (GitHub Actions, *Database permission check*) in a read-only session. It fails, and opens a GitHub issue, if a table loses RLS or anon/authenticated gain a privilege or SECURITY DEFINER function outside the reviewed list. When a migration changes permissions on purpose, update that list in the same pull request.
 
 Projects: production `npvcghdzrtqrlliprtnw` (Vercel Production, branch `main`) and DEV
-`smesebnighdcwqcgokhg` (Vercel Preview, branch `dev`). Commit to `main` first, then cherry-pick
-the same commit to `dev`.
+`smesebnighdcwqcgokhg` (Vercel Preview, branch `dev`). Commit and push on `dev` first, check it
+on DEV, then bring it to production by merging `dev` into `main`
+(`git checkout main`, `git merge --no-edit dev`, `git push`).
 
 - **Never run `supabase db push` or `supabase migration repair` against production.** The
   production ledger and `supabase/migrations/` are not fully aligned (see the latest file in
@@ -78,6 +79,11 @@ the same commit to `dev`.
 - **Order:** take a backup → apply the migration → deploy the Edge Functions and frontend that use
   it. Exception: when a migration removes something the current frontend still sends, deploy the
   frontend first (the migration header says so).
+- **Edge Functions are deployed from a maintainer's terminal only** (SEC-68), never from GitHub
+  Actions, so no Supabase access token is stored in GitHub. After `supabase login`, run from the
+  repository root, on a clean `dev` / `main` that matches GitHub:
+  `./scripts/deploy-functions.ps1 -Project dev <function> [...]`, then
+  `./scripts/deploy-functions.ps1 -Project production <function> [...]`.
 - After each production change, re-run the read-only checks (CITS report v2.0 appendix B) and add
   the result to `supabase/baselines/`.
 - Edge Function secrets set by us: `CORS_ALLOWED_ORIGINS`, `RETENTION_JOB_SECRET`,
