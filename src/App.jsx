@@ -4,7 +4,6 @@ import { supabase } from './lib/supabase'
 import { hasAdminRole } from './lib/adminRoles'
 import LoginPage from './pages/LoginPage'
 import MemberPage from './pages/MemberPage'
-import TutorialPreviewPage from './pages/TutorialPreviewPage'
 import PublicPage from './pages/PublicPage'
 import InstallBanner from './components/InstallBanner'
 import UpdatePrompt from './components/UpdatePrompt'
@@ -210,14 +209,6 @@ function App() {
     typeof window !== 'undefined' &&
     (new URLSearchParams(window.location.search).has('code') ||
       window.location.hash.includes('access_token'))
-  const isPasswordSettingsPreview = import.meta.env.DEV &&
-    new URLSearchParams(window.location.search).get('preview') === 'form'
-  const isTutorialPreview = import.meta.env.DEV &&
-    new URLSearchParams(window.location.search).get('preview') === 'tutorial'
-  const isMemberScreenPreview = import.meta.env.DEV &&
-    new URLSearchParams(window.location.search).get('preview') === 'screen'
-  const isSettingsPreview = import.meta.env.DEV &&
-    new URLSearchParams(window.location.search).get('preview') === 'screen'
 
   const consentForCurrentUser = legalConsentState?.userId === userId
     ? legalConsentState.status
@@ -267,29 +258,15 @@ function App() {
 
         <Route
           path="/member"
-          element={devScreen(
-            isTutorialPreview
-              ? <TutorialPreviewPage />
-              : isMemberScreenPreview
-                ? <MemberPage previewOnly />
-              : protectWithConsent(<MemberPage userId={userId} userEmail={appSession?.user?.email || ''} isAdmin={isAdmin} />, '/public'),
-          )}
+          element={protectWithConsent(<MemberPage userId={userId} userEmail={appSession?.user?.email || ''} isAdmin={isAdmin} />, '/public')}
         />
         <Route
           path="/settings"
-          element={devScreen(
-            isSettingsPreview
-              ? <SettingsPage previewOnly />
-              : protectWithConsent(<SettingsPage />),
-          )}
+          element={devScreen(protectWithConsent(<SettingsPage userId={userId} isAdmin={isAdmin} />))}
         />
         <Route
           path="/settings/password"
-          element={devScreen(
-            isPasswordSettingsPreview
-              ? <ChangePasswordPage previewOnly />
-              : protectWithConsent(<ChangePasswordPage />),
-          )}
+          element={devScreen(protectWithConsent(<ChangePasswordPage />))}
         />
 
         <Route

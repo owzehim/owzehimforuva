@@ -4,7 +4,7 @@
 // ??Do NOT copy to React Native ??rewrite UI with RN components.
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Camera, CaretDown, CaretLeft, CheckCircle, EnvelopeSimple, Eye, EyeSlash, UserCircle, XCircle } from '@phosphor-icons/react';
 import Cropper from 'react-easy-crop';
 import { useRegisterMember } from '../hooks/useRegisterMember';
@@ -13,7 +13,6 @@ import { LEGAL_DOCUMENT_VERSION, legalDocuments } from '../content/legalDocument
 import { isProductionEnv } from '../lib/appEnv';
 import { getPastelColor } from '../lib/avatarColor';
 import CaptchaChallenge from '../components/CaptchaChallenge';
-import DevelopmentCaptchaPreview from '../components/DevelopmentCaptchaPreview';
 import { isCaptchaEnabled } from '../lib/captcha';
 import { checkSignupEmailConfirmation, resendConfirmationEmail, sendEmailConfirmationReturnSignal } from '../api/authRepository';
 import { watchEmailConfirmation } from '../domain/auth/emailConfirmationReturn';
@@ -22,7 +21,6 @@ import { useModalFocus } from '../hooks/useModalFocus';
 const isMobileChromeBrowser = typeof navigator !== 'undefined'
   && /(?:Chrome|CriOS)\//.test(navigator.userAgent)
   && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-const REGISTRATION_PREVIEW_MODES = new Set(['about', 'academic', 'account', 'captcha', 'email', 'complete', 'failed']);
 
 function isCompactPortraitViewport() {
   if (
@@ -626,10 +624,6 @@ function TypeaheadSelect({ name, value, onChange, options, placeholder = '', all
 // ?? Main component ????????????????????????????????????????????????????????????
 export default function RegistrationPage() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const requestedPreview = import.meta.env.DEV ? searchParams.get('preview') : null;
-  const previewMode = REGISTRATION_PREVIEW_MODES.has(requestedPreview) ? requestedPreview : null;
-  const isPreviewMode = previewMode !== null;
   const [language, setLanguage] = useState('ko');
 
   useEffect(() => {
@@ -733,19 +727,8 @@ export default function RegistrationPage() {
     editEmail,
   } = useRegisterMember();
 
-  const previewEmail = formData.email || 'preview@uva.example';
-  const visibleStep = previewMode === 'captcha'
-    ? 'account'
-    : ['about', 'academic', 'account'].includes(previewMode)
-      ? previewMode
-      : ['email', 'complete', 'failed'].includes(previewMode)
-      ? 'email'
-      : step;
-  const visibleConfirmationResult = previewMode === 'complete'
-    ? 'success'
-    : previewMode === 'failed'
-      ? 'failure'
-      : confirmationResult;
+  const visibleStep = step;
+  const visibleConfirmationResult = confirmationResult;
 
   const yearOptions = getYearOptions(formData.educationLevel);
   const t = translations[language];
@@ -823,7 +806,6 @@ export default function RegistrationPage() {
 
   const handleAccountSubmit = (event) => {
     event.preventDefault();
-    if (isPreviewMode) return;
     if (!isCaptchaEnabled) {
       void submitRegistration();
       return;
@@ -833,17 +815,12 @@ export default function RegistrationPage() {
   };
 
   const handleSignupCaptchaVerify = (token) => {
-    if (isPreviewMode) return;
     if (token && showSignupCaptcha && !loading) {
       void submitRegistration(token);
     }
   };
 
   const returnToAccountForm = () => {
-    if (previewMode === 'captcha') {
-      navigate('/register?preview=account');
-      return;
-    }
     setShowSignupCaptcha(false);
     setCaptchaResetKey((key) => key + 1);
   };
@@ -857,7 +834,6 @@ export default function RegistrationPage() {
   };
 
   const handleResendConfirmation = async () => {
-    if (isPreviewMode) return;
     setResendingConfirmation(true);
     setResendConfirmationMessage('');
     setResendConfirmationError('');
@@ -880,7 +856,6 @@ export default function RegistrationPage() {
 
   const handleCheckConfirmation = useCallback(async (captchaToken = confirmationCheckCaptchaToken) => {
     if (
-      isPreviewMode ||
       confirmationCheckStartedRef.current ||
       !formData.email ||
       !formData.password ||
@@ -920,7 +895,7 @@ export default function RegistrationPage() {
         setConfirmationCheckCaptchaResetKey((key) => key + 1);
       }
     }
-  }, [formData.email, formData.password, confirmationCheckCaptchaToken, confirmationCheckNeedsCaptcha, language, isPreviewMode]);
+  }, [formData.email, formData.password, confirmationCheckCaptchaToken, confirmationCheckNeedsCaptcha, language]);
 
   useEffect(() => {
     if (step !== 'email') return undefined;
@@ -982,11 +957,7 @@ export default function RegistrationPage() {
     t,
   };
   const handleTopBack = () => {
-    if (previewMode === 'captcha') {
-      navigate('/register?preview=account');
-      return;
-    }
-    if (isPreviewMode || step === 'about') {
+    if (step === 'about') {
       navigate('/public');
       return;
     }
@@ -1026,16 +997,14 @@ export default function RegistrationPage() {
                       id="retry-confirmation-email"
                       type="email"
                       autoComplete="email"
-                      value={retryEmail || (isPreviewMode ? previewEmail : '')}
+                      value={retryEmail}
                       onChange={(event) => setRetryEmail(event.target.value)}
                       placeholder=""
                       style={s.input}
                     />
                   </div>
-                  {(isCaptchaEnabled || isPreviewMode) && (
-                    isPreviewMode
-                      ? <DevelopmentCaptchaPreview language={language} />
-                      : <CaptchaChallenge onVerify={setRetryCaptchaToken} resetKey={retryCaptchaResetKey} />
+                  {isCaptchaEnabled && (
+                    <CaptchaChallenge onVerify={setRetryCaptchaToken} resetKey={retryCaptchaResetKey} />
                   )}
                 </div>
               )}
@@ -1051,9 +1020,9 @@ export default function RegistrationPage() {
                 <button
                   type="button"
                   onClick={handleResendConfirmation}
-                  disabled={resendingConfirmation || (!retryEmail.trim() && !isPreviewMode) || (isCaptchaEnabled && !retryCaptchaToken && !isPreviewMode)}
+                  disabled={resendingConfirmation || !retryEmail.trim() || (isCaptchaEnabled && !retryCaptchaToken)}
                   className="registration-email-result-resend-button"
-                  style={{ ...s.submitBtn, opacity: resendingConfirmation || (!retryEmail.trim() && !isPreviewMode) || (isCaptchaEnabled && !retryCaptchaToken && !isPreviewMode) ? 0.55 : 1 }}
+                  style={{ ...s.submitBtn, opacity: resendingConfirmation || !retryEmail.trim() || (isCaptchaEnabled && !retryCaptchaToken) ? 0.55 : 1 }}
                 >
                   {resendingConfirmation
                     ? (language === 'ko' ? '전송 중...' : 'Sending...')
@@ -1105,7 +1074,7 @@ export default function RegistrationPage() {
             <h1 style={s.title}>{t.checkEmail}</h1>
             <p style={s.emailText}>
               {t.emailSent} <br />
-              <strong style={{ color: 'var(--reg-text)' }}>{previewEmail}</strong>
+              <strong style={{ color: 'var(--reg-text)' }}>{formData.email}</strong>
               <br />
               {t.verifyEmail}
             </p>
@@ -1114,19 +1083,15 @@ export default function RegistrationPage() {
           <div className="registration-email-actions">
           {confirmationCheckNeedsCaptcha && (
             <div style={{ marginTop: '10px' }}>
-              {isPreviewMode ? (
-                <DevelopmentCaptchaPreview language={language} />
-              ) : (
-                <CaptchaChallenge
-                  onVerify={(token) => {
-                    setConfirmationCheckCaptchaToken(token);
-                    if (token) void handleCheckConfirmation(token);
-                  }}
-                  resetKey={confirmationCheckCaptchaResetKey}
-                  language={language}
-                  reserveSpace={false}
-                />
-              )}
+              <CaptchaChallenge
+                onVerify={(token) => {
+                  setConfirmationCheckCaptchaToken(token);
+                  if (token) void handleCheckConfirmation(token);
+                }}
+                resetKey={confirmationCheckCaptchaResetKey}
+                language={language}
+                reserveSpace={false}
+              />
             </div>
           )}
           {confirmationCheckError && (
@@ -1151,7 +1116,7 @@ export default function RegistrationPage() {
     );
   }
 
-  if (showSignupCaptcha || previewMode === 'captcha') {
+  if (showSignupCaptcha) {
     return (
       <div
         className="phone-app-shell viewport-height-shell registration-page-enter registration-captcha-step"
@@ -1189,19 +1154,15 @@ export default function RegistrationPage() {
                 ? '아래 보안 확인을 완료한 뒤 가입 확인 이메일을 보냅니다.'
                 : 'Complete the security check below to receive your signup verification email.'}
               <br />
-            <strong style={{ color: 'var(--reg-text)' }}>{previewEmail}</strong>
+            <strong style={{ color: 'var(--reg-text)' }}>{formData.email}</strong>
             </p>
           </div>
-          {isPreviewMode ? (
-            <DevelopmentCaptchaPreview language={language} />
-          ) : (
-            <CaptchaChallenge
-              onVerify={handleSignupCaptchaVerify}
-              resetKey={captchaResetKey}
-              language={language}
-              appearance="always"
-            />
-          )}
+          <CaptchaChallenge
+            onVerify={handleSignupCaptchaVerify}
+            resetKey={captchaResetKey}
+            language={language}
+            appearance="always"
+          />
           {error && <div style={{ ...s.errorBanner, marginTop: '12px' }}>{error}</div>}
         </div>
       </div>

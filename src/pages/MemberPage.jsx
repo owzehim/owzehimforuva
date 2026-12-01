@@ -44,72 +44,12 @@ function getStoredEventListOpen() {
   return window.sessionStorage.getItem(MEMBER_EVENT_LIST_OPEN_KEY) === '1'
 }
 
-function getPreviewTab() {
-  if (typeof window === 'undefined') return 'qr'
-  return new URLSearchParams(window.location.search).get('tab') === 'events'
-    ? 'events'
-    : 'qr'
-}
-
-function createPreviewEvents() {
-  const futureDate = (daysFromNow) => {
-    const date = new Date()
-    date.setDate(date.getDate() + daysFromNow)
-    return date.toISOString()
-  }
-
-  return [
-    {
-      id: 'member-preview-event-1',
-      created_at: new Date().toISOString(),
-      event_date: futureDate(8),
-      event_dates: [futureDate(8)],
-      title: 'UvA-IN 네트워킹 나이트',
-      description: '암스테르담에서 멤버들과 만나고 새로운 인연을 만들어 보세요.',
-      location: 'Amsterdam',
-      location_description: '장소 안내는 행사 전 공지됩니다.',
-      participation_url: null,
-      instagram_url: null,
-      image_urls: ['/PublicPage_MembershipTab_Images/uvain-network-1.webp'],
-      is_registration_closed: false,
-    },
-    {
-      id: 'member-preview-event-2',
-      created_at: new Date().toISOString(),
-      event_date: futureDate(18),
-      event_dates: [futureDate(18)],
-      title: '멤버 전용 문화 체험',
-      description: 'UvA-IN 멤버를 위한 문화 체험 프로그램입니다.',
-      location: 'Amsterdam',
-      location_description: '',
-      participation_url: null,
-      instagram_url: null,
-      image_urls: ['/PublicPage_MembershipTab_Images/uvain-event-1.webp'],
-      is_registration_closed: false,
-    },
-    {
-      id: 'member-preview-event-3',
-      created_at: new Date().toISOString(),
-      event_date: futureDate(30),
-      event_dates: [futureDate(30)],
-      title: 'UvA-IN 커뮤니티 모임',
-      description: '함께 이야기 나누고 커뮤니티 소식을 확인하는 모임입니다.',
-      location: 'Amsterdam',
-      location_description: '',
-      participation_url: null,
-      instagram_url: null,
-      image_urls: ['/PublicPage_MembershipTab_Images/uva-campus-1.webp'],
-      is_registration_closed: false,
-    },
-  ]
-}
-
-export default function MemberPage({ userId: sessionUserId, userEmail, isAdmin, previewOnly = false }) {
+export default function MemberPage({ userId: sessionUserId, userEmail, isAdmin }) {
   const [member, setMember] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [activeTab, setActiveTab] = useState(() => previewOnly ? getPreviewTab() : getStoredMemberTab())
+  const [activeTab, setActiveTab] = useState(getStoredMemberTab)
   const [tabKey, setTabKey] = useState(0)
-  const [hasOpenedMap, setHasOpenedMap] = useState(() => !previewOnly && getStoredMemberTab() === 'map')
+  const [hasOpenedMap, setHasOpenedMap] = useState(() => getStoredMemberTab() === 'map')
   const lockInteractions = useDevInteractionLock(activeTab !== 'map')
   const [events, setEvents] = useState([])
   const [restaurants, setRestaurants] = useState([])
@@ -170,30 +110,6 @@ export default function MemberPage({ userId: sessionUserId, userEmail, isAdmin, 
   // Load user, member, events, restaurants
   useEffect(() => {
     const fetchData = async () => {
-      if (previewOnly) {
-        setMember({
-          id: 'member-screen-preview',
-          user_id: null,
-          first_name_korean: '민수',
-          last_name_korean: '김',
-          first_name: 'Minsoo',
-          last_name: 'Kim',
-          username: 'minsoo_kim',
-          email: 'minsoo.kim@example.com',
-          is_member: true,
-          account_status: 'active',
-          membership_valid_until: '2099-12-31',
-          tutorial_completed_at: new Date().toISOString(),
-          profile_image_url: null,
-          avatar_color_seed: 'member-screen-preview',
-        })
-        setEvents(createPreviewEvents())
-        setRestaurants([])
-        setWelcomeSlidesOpen(false)
-        setLoading(false)
-        return
-      }
-
       if (!sessionUserId) {
         setLoading(false)
         return
@@ -262,7 +178,7 @@ export default function MemberPage({ userId: sessionUserId, userEmail, isAdmin, 
     }
 
     fetchData()
-  }, [previewOnly, sessionUserId, reopenWelcomeSlides])
+  }, [sessionUserId, reopenWelcomeSlides])
 
   // Prevent iOS edge-swipe back gesture
   useEffect(() => {
@@ -282,7 +198,7 @@ export default function MemberPage({ userId: sessionUserId, userEmail, isAdmin, 
   const handleTabChange = (key) => {
     if (key === activeTab) return
 
-    if (!previewOnly) window.sessionStorage.setItem(MEMBER_ACTIVE_TAB_KEY, key)
+    window.sessionStorage.setItem(MEMBER_ACTIVE_TAB_KEY, key)
     setActiveTab(key)
     if (key === 'map') setHasOpenedMap(true)
     setTabKey((prev) => prev + 1)
@@ -381,7 +297,7 @@ export default function MemberPage({ userId: sessionUserId, userEmail, isAdmin, 
         </button>
       )}
       <button
-        onClick={() => navigate(previewOnly ? '/settings?preview=screen' : '/settings')}
+        onClick={() => navigate('/settings')}
         className="app-landscape-top-action member-events-top-right fixed flex h-11 w-11 items-center justify-center rounded-full hover:bg-gray-100 text-gray-500 dark:text-gray-400 dark:hover:bg-gray-800"
         aria-label="Settings"
         style={{
@@ -454,7 +370,6 @@ export default function MemberPage({ userId: sessionUserId, userEmail, isAdmin, 
             <QRTab
               member={member}
               isValid={isValid}
-              previewOnly={previewOnly}
               scannerOpenSignal={scannerOpenSignal}
               onLiftChange={(lifted) => setQrCardLifted(lifted)}
             />
@@ -1922,7 +1837,7 @@ function MembershipCard({
 }
 
 // QR Tab
-function QRTab({ member, isValid, previewOnly = false, scannerOpenSignal = 0, onLiftChange }) {
+function QRTab({ member, isValid, scannerOpenSignal = 0, onLiftChange }) {
   const navigate = useNavigate()
   const [lifted, setLifted] = useState(false)
   const [landscapeCardShifted, setLandscapeCardShifted] = useState(false)
@@ -2199,7 +2114,7 @@ function QRTab({ member, isValid, previewOnly = false, scannerOpenSignal = 0, on
             isValid={isValid}
             className="my-membership-card"
             onQRScanned={handleQRScanned}
-            disabled={lifted || previewOnly}
+            disabled={lifted}
             onFlipChange={setCardFlipped}
             darkMode={darkMode}
             scannerOpenSignal={scannerOpenSignal}

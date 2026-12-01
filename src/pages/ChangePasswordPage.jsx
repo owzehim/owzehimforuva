@@ -20,7 +20,7 @@ const copy = {
   submit: '\uBCC0\uACBD \uC644\uB8CC',
 }
 
-export default function ChangePasswordPage({ previewOnly = false }) {
+export default function ChangePasswordPage() {
   const navigate = useNavigate()
   const [newPassword, setNewPassword] = useState('')
   const [currentPassword, setCurrentPassword] = useState('')
@@ -39,8 +39,6 @@ export default function ChangePasswordPage({ previewOnly = false }) {
     event.preventDefault()
     setError('')
     setSuccess('')
-
-    if (previewOnly) return
 
     if (newPassword.length < 8) {
       setError(copy.tooShort)

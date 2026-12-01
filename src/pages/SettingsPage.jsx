@@ -75,7 +75,7 @@ async function getCroppedImgAsBlob(imageSrc, pixelCrop) {
 
 // ─── Page component ───────────────────────────────────────────────────────────
 
-export default function SettingsPage({ previewOnly = false } = {}) {
+export default function SettingsPage() {
   const navigate = useNavigate()
   const [member, setMember] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -132,22 +132,6 @@ export default function SettingsPage({ previewOnly = false } = {}) {
 
   useEffect(() => {
     const load = async () => {
-      if (previewOnly) {
-        setMember({
-          id: 'settings-preview-member',
-          user_id: 'settings-preview-user',
-          first_name_korean: '민수',
-          last_name_korean: '김',
-          first_name: 'Minsoo',
-          last_name: 'Kim',
-          username: 'minsoo_kim',
-          email: 'minsoo.kim@example.com',
-          profile_image_url: null,
-          avatar_color_seed: 'settings-preview',
-        })
-        setLoading(false)
-        return
-      }
       const { data: { user }, error: userError } = await supabase.auth.getUser()
       if (userError || !user) { navigate('/login'); return }
       const [{ data: memberData, error: memberError }, adminRole] = await Promise.all([
@@ -163,7 +147,7 @@ export default function SettingsPage({ previewOnly = false } = {}) {
       setLoading(false)
     }
     load()
-  }, [navigate, previewOnly])
+  }, [navigate])
 
   useEffect(() => {
     const edgeWidth = 30
@@ -256,14 +240,12 @@ export default function SettingsPage({ previewOnly = false } = {}) {
   }
 
   const handleLogout = async () => {
-    if (previewOnly) return
     navigate('/public', { replace: true })
     await supabase.auth.signOut({ scope: 'local' })
   }
 
   const handleDeleteAccount = async (event) => {
     event.preventDefault()
-    if (previewOnly) return
     setDeleteAccountError('')
     if (!deleteAccountPassword) {
       setDeleteAccountError('확인을 위해 비밀번호를 입력하세요.')
@@ -316,7 +298,6 @@ export default function SettingsPage({ previewOnly = false } = {}) {
   }
 
   const handleCropConfirm = async () => {
-    if (previewOnly) return
     if (!member || !cropImageSrc || !croppedAreaPixels) return
     setUploading(true)
     setError('')
@@ -346,7 +327,6 @@ export default function SettingsPage({ previewOnly = false } = {}) {
   }
 
   const handleDeleteProfileImage = async () => {
-    if (previewOnly) return
     if (!member) return
     setError('')
     setUploading(true)
@@ -380,7 +360,6 @@ export default function SettingsPage({ previewOnly = false } = {}) {
   }
 
   const handleUsernameSave = async () => {
-    if (previewOnly) return
     if (!member || usernameSaving) return
 
     const trimmedUsername = usernameDraft.trim()
@@ -562,7 +541,7 @@ export default function SettingsPage({ previewOnly = false } = {}) {
       >
         <button
           type="button"
-          onClick={() => navigate(previewOnly ? '/public' : '/member')}
+          onClick={() => navigate('/member')}
           className="settings-back-button text-[#374151] dark:text-[#c7c7cc]"
           style={settingsBackButtonStyle}
           aria-label="Back to member page"
@@ -581,7 +560,7 @@ export default function SettingsPage({ previewOnly = false } = {}) {
 
             <button
               type="button"
-              onClick={previewOnly ? undefined : () => fileInputRef.current?.click()}
+              onClick={() => fileInputRef.current?.click()}
               disabled={uploading}
               aria-label="프로필 사진 변경"
               style={{
@@ -685,7 +664,7 @@ export default function SettingsPage({ previewOnly = false } = {}) {
                     {isAdminUser && <AdminBadge size={14} />}
                     <button
                       type="button"
-                      onClick={previewOnly ? undefined : handleUsernameEditStart}
+                      onClick={handleUsernameEditStart}
                       className="absolute left-full top-1/2 ml-1 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-gray-500 dark:text-gray-400"
                       aria-label="사용자 이름 편집"
                     >
@@ -723,7 +702,7 @@ export default function SettingsPage({ previewOnly = false } = {}) {
               <div className="mb-3 flex items-center justify-between">
                 <p className="text-sm font-semibold text-gray-900 dark:text-white">화면 모드</p>
               </div>
-              <ThemeToggle disabled={previewOnly} />
+              <ThemeToggle />
           </div>
           </div>
 
@@ -733,10 +712,6 @@ export default function SettingsPage({ previewOnly = false } = {}) {
               onClick={() => {
                 // Keep a one-time fallback signal in case navigation state is lost
                 // when the member page remounts in an installed PWA.
-                if (previewOnly) {
-                  navigate('/member?preview=tutorial')
-                  return
-                }
                 window.sessionStorage.setItem('uvain_reopen_welcome_slides', '1')
                 navigate('/member', { state: { reopenWelcomeSlides: true } })
               }}
@@ -747,7 +722,7 @@ export default function SettingsPage({ previewOnly = false } = {}) {
 
             <button
               type="button"
-              onClick={() => navigate(previewOnly ? '/settings/password?preview=form' : '/settings/password')}
+              onClick={() => navigate('/settings/password')}
               className="w-full rounded-full border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-gray-700 text-center shadow-sm dark:border-[#2c2c2e] dark:bg-[#111111] dark:text-gray-200"
             >
               비밀번호 바꾸기
@@ -789,7 +764,6 @@ export default function SettingsPage({ previewOnly = false } = {}) {
             <button
               type="button"
               onClick={() => {
-                if (previewOnly) return
                 setDeleteAccountError('')
                 setDeleteAccountPassword('')
                 setDeleteCaptchaToken('')

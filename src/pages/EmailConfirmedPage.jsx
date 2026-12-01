@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { CheckCircle, XCircle, SpinnerGap } from '@phosphor-icons/react'
 import { supabase } from '../lib/supabase'
 import { resendConfirmationEmail, sendEmailConfirmationReturnSignal } from '../api/authRepository'
 import { CONFIRMATION_EVENT_KEY } from '../domain/auth/emailConfirmationReturn'
 import CaptchaChallenge from '../components/CaptchaChallenge'
-import DevelopmentCaptchaPreview from '../components/DevelopmentCaptchaPreview'
 import { isCaptchaEnabled } from '../lib/captcha'
 import { hasAppAccessClaim } from '../domain/auth/authRules'
 
@@ -19,16 +18,6 @@ const copy = {
   errorTitle: '\uC774\uBA54\uC77C \uC778\uC99D\uC774 \uC2E4\uD328\uD558\uC600\uC2B5\uB2C8\uB2E4.',
   errorMessage: '\uC778\uC99D \uB9C1\uD06C\uAC00 \uB9CC\uB8CC\uB418\uC5C8\uAC70\uB098 \uC774\uBBF8 \uC0AC\uC6A9\uB418\uC5C8\uC2B5\uB2C8\uB2E4.\n\uC0C8 \uC778\uC99D \uB9C1\uD06C\uB97C \uC694\uCCAD\uD55C \uB4A4 \uB2E4\uC2DC \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694.',
 }
-
-const PREVIEW_STATUSES = new Set([
-  'verifying',
-  'success',
-  'error',
-  'registration_error',
-  'email_change_error',
-  'resend_success',
-  'resend_error',
-])
 
 function announceConfirmationFinished(status, returnToken) {
   try {
@@ -57,13 +46,9 @@ function announceConfirmationFinished(status, returnToken) {
 
 export default function EmailConfirmedPage() {
   const navigate = useNavigate()
-  const [searchParams] = useSearchParams()
-  const requestedPreview = import.meta.env.DEV ? searchParams.get('preview') : null
-  const previewStatus = PREVIEW_STATUSES.has(requestedPreview) ? requestedPreview : null
-  const isPreviewMode = previewStatus !== null
   const [status, setStatus] = useState('verifying')
   const [returnToken] = useState(() => new URLSearchParams(window.location.search).get('returnToken') || '')
-  const [email, setEmail] = useState(() => isPreviewMode ? 'preview@uva.example' : '')
+  const [email, setEmail] = useState('')
   const [captchaToken, setCaptchaToken] = useState('')
   const [captchaResetKey, setCaptchaResetKey] = useState(0)
   const [resending, setResending] = useState(false)
@@ -76,7 +61,6 @@ export default function EmailConfirmedPage() {
   }, [returnToken])
 
   useEffect(() => {
-    if (isPreviewMode) return undefined
     let cancelled = false
 
     const verifyEmail = async () => {
@@ -147,11 +131,9 @@ export default function EmailConfirmedPage() {
 
     verifyEmail()
     return () => { cancelled = true }
-  }, [finish, isPreviewMode])
+  }, [finish])
 
-  const visibleStatus = previewStatus === 'resend_success' || previewStatus === 'resend_error'
-    ? 'error'
-    : previewStatus || status
+  const visibleStatus = status
   const isVerifying = visibleStatus === 'verifying'
   const isSuccess = visibleStatus === 'success'
   const isError = !isVerifying && !isSuccess
@@ -206,15 +188,11 @@ export default function EmailConfirmedPage() {
                   style={styles.emailInput}
                 />
               </div>
-              {(isCaptchaEnabled || isPreviewMode) && (
-                isPreviewMode ? (
-                  <DevelopmentCaptchaPreview language={isEnglish ? 'en' : 'ko'} />
-                ) : (
-                  <CaptchaChallenge
-                    onVerify={setCaptchaToken}
-                    resetKey={captchaResetKey}
-                  />
-                )
+              {isCaptchaEnabled && (
+                <CaptchaChallenge
+                  onVerify={setCaptchaToken}
+                  resetKey={captchaResetKey}
+                />
               )}
             </div>
           )}
@@ -266,17 +244,12 @@ export default function EmailConfirmedPage() {
         )}
         {isError && !isRegistrationError && !isEmailChangeError && (
           <div className="email-confirmed-actions" style={styles.actions}>
-            {(resendMessage || previewStatus === 'resend_success') && (
-              <p style={styles.successMessage}>{resendMessage || '인증 이메일을 다시 보냈습니다.'}</p>
-            )}
-            {(resendError || previewStatus === 'resend_error') && (
-              <p style={styles.errorMessage}>{resendError || '인증 이메일을 다시 보내지 못했습니다. 잠시 후 다시 시도해주세요.'}</p>
-            )}
+            {resendMessage && <p style={styles.successMessage}>{resendMessage}</p>}
+            {resendError && <p style={styles.errorMessage}>{resendError}</p>}
             <button
               type="button"
-              disabled={resending || (!email.trim() && !isPreviewMode) || (isCaptchaEnabled && !captchaToken && !isPreviewMode)}
+              disabled={resending || !email.trim() || (isCaptchaEnabled && !captchaToken)}
               onClick={async () => {
-                if (isPreviewMode) return
                 setResending(true)
                 setResendMessage('')
                 setResendError('')
@@ -293,7 +266,7 @@ export default function EmailConfirmedPage() {
                   }
                 }
               }}
-              style={{ ...styles.returnButton, opacity: resending || (!email.trim() && !isPreviewMode) || (isCaptchaEnabled && !captchaToken && !isPreviewMode) ? 0.55 : 1 }}
+              style={{ ...styles.returnButton, opacity: resending || !email.trim() || (isCaptchaEnabled && !captchaToken) ? 0.55 : 1 }}
             >
               {resending ? '전송 중...' : '인증 이메일 다시 보내기'}
             </button>

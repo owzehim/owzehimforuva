@@ -67,9 +67,6 @@ async function getVerifiedRecoverySession() {
 
 export default function ResetPasswordPage() {
   const navigate = useNavigate()
-  const previewMode = import.meta.env.DEV
-    ? new URLSearchParams(window.location.search).get('preview')
-    : null
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -83,11 +80,6 @@ export default function ResetPasswordPage() {
   const returnHomeTimerRef = useRef(null)
 
   useEffect(() => {
-    if (previewMode === 'form') {
-      setRecoveryReady(true)
-      return undefined
-    }
-
     let active = true
     const verifyRecoverySession = async () => {
       try {
@@ -183,13 +175,11 @@ export default function ResetPasswordPage() {
       if (returnHomeTimerRef.current) window.clearTimeout(returnHomeTimerRef.current)
       subscription.unsubscribe()
     }
-  }, [previewMode])
+  }, [])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
-
-    if (previewMode === 'form') return
 
     if (!recoveryReady) {
       setError('재설정 링크가 만료되었거나 유효하지 않습니다. 새 링크를 요청해주세요.')
