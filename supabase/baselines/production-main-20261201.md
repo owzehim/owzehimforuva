@@ -38,6 +38,14 @@ SEC-36 (wallpaper bucket WebP only, admin-only writes) is live.
 Master sheet script `uvain-master-v12-write-lock` deployed by the maintainer on 2026-12-01 (FUNC-16);
 v12.1 (copy-safe) is in the repository for the GDPR-26 move and is not needed before it.
 
+## GitHub Actions secrets (confirmed by the maintainer, 2026-12-01)
+
+- Environment `production-db` (main only): `SUPABASE_PROD_DB_URL`, `RETENTION_JOB_SECRET`.
+- Repository level: only `DEV_RETENTION_JOB_SECRET`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`,
+  `SUPABASE_DEV_URL`, `SUPABASE_DEV_PUBLISHABLE_KEY` (DEV job and the keep-alive ping; URLs and
+  publishable keys are public by design). No production database URL, production job secret or
+  Supabase access token at repository level (SEC-64 step D and SEC-68 done).
+
 ## Not verifiable from here (maintainer to confirm)
 
 | Item | Where to look |
@@ -45,7 +53,6 @@ v12.1 (copy-safe) is in the repository for the GDPR-26 move and is not needed be
 | Every partner sheet has the daily retention trigger | Each partner Apps Script → Triggers (clock icon): `runRetentionCleanup`, daily |
 | Partner sheets run v12 | Each partner Apps Script → code header `SCRIPT_VERSION` |
 | Sentry: IP addresses not stored, retention | sentry.io → project `owzehimforuva` → Settings → Security & Privacy ("Prevent Storing of IP Addresses"), and the org's data retention |
-| GitHub: no repository-level copies of `SUPABASE_PROD_DB_URL`, `RETENTION_JOB_SECRET`, `SUPABASE_ACCESS_TOKEN` | GitHub → Settings → Secrets and variables → Actions → *Repository secrets* (environment `production-db` keeps its own copies) |
 
 ## Open, tracked elsewhere
 
