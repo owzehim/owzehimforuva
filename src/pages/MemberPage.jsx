@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useState, useMemo, useRef } from 'react'
+import { stableViewportQuery, viewportMatches } from '../lib/stableViewport'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -1416,7 +1417,7 @@ function MembershipCard({
     if (!face) return undefined
 
     const updateCameraFit = () => {
-      if (!window.matchMedia('(orientation: landscape) and (pointer: coarse)').matches) {
+      if (!viewportMatches({ orientation: 'landscape', pointer: 'coarse' })) {
         setCameraFrameSize(null)
         return
       }
@@ -1873,7 +1874,7 @@ function QRTab({ member, isValid, scannerOpenSignal = 0, onLiftChange }) {
     const stack = activityRef.current
     const panel = stack?.parentElement
     // Landscape lays the box out beside the card; keep its lift unchanged.
-    if (typeof window !== 'undefined' && window.matchMedia('(orientation: landscape)').matches) {
+    if (typeof window !== 'undefined' && viewportMatches({ orientation: 'landscape' })) {
       return (stack?.offsetHeight ?? 260) + cardRestingOffsetPx
     }
     const reveal = stack && panel
@@ -1884,7 +1885,7 @@ function QRTab({ member, isValid, scannerOpenSignal = 0, onLiftChange }) {
 
   useEffect(() => {
     const resetLandscapeShift = () => {
-      if (!window.matchMedia('(orientation: landscape)').matches) {
+      if (!viewportMatches({ orientation: 'landscape' })) {
         setLandscapeCardShifted(false)
       }
     }
@@ -1921,7 +1922,7 @@ function QRTab({ member, isValid, scannerOpenSignal = 0, onLiftChange }) {
     if (touchStartX.current == null || touchStartY.current == null) return
     const dx = touchStartX.current - e.touches[0].clientX
     const dy = touchStartY.current - e.touches[0].clientY
-    const landscape = window.matchMedia('(orientation: landscape)').matches
+    const landscape = viewportMatches({ orientation: 'landscape' })
     if (Math.abs(dy) > 10 || (landscape && Math.abs(dx) > 10)) {
       e.preventDefault()
     }
@@ -1938,7 +1939,7 @@ function QRTab({ member, isValid, scannerOpenSignal = 0, onLiftChange }) {
     if (touchStartX.current == null || touchStartY.current == null) return
     const dx = touchStartX.current - e.changedTouches[0].clientX
     const dy = touchStartY.current - e.changedTouches[0].clientY
-    const landscape = window.matchMedia('(orientation: landscape)').matches
+    const landscape = viewportMatches({ orientation: 'landscape' })
     if (landscape && Math.abs(dx) > Math.max(40, Math.abs(dy) * 1.2)) {
       setLandscapeCardShifted(dx > 0)
       setIsCardDragging(false)
@@ -2579,7 +2580,7 @@ function EventsTab({ events }) {
   const eventImageTap = useRef(null)
   useEffect(() => {
     if (!eventLightboxId) return undefined
-    const portrait = window.matchMedia('(orientation: portrait)')
+    const portrait = stableViewportQuery({ orientation: 'portrait' })
     const showExpandedCard = () => {
       if (!portrait.matches) return
       // Keep slideIndexes intact: the expanded card takes over the image that
@@ -2619,7 +2620,7 @@ function EventsTab({ events }) {
   const portraitEventScrollTop = useRef(0)
   useEffect(() => {
     portraitEventScrollTop.current = 0
-    const landscape = window.matchMedia('(orientation: landscape)')
+    const landscape = stableViewportQuery({ orientation: 'landscape' })
     const syncCardOnRotation = () => {
       // Remember portrait scrolling before the landscape layout can change or
       // clamp scrollTop. A card still at the top should reveal its photo.
@@ -3942,7 +3943,7 @@ const isNextSelected =
               <div
                 ref={eventCardScrollRef}
                 onScroll={(event) => {
-                  if (window.matchMedia('(orientation: portrait)').matches) {
+                  if (viewportMatches({ orientation: 'portrait' })) {
                     portraitEventScrollTop.current = event.currentTarget.scrollTop
                   }
                 }}

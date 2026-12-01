@@ -17,7 +17,7 @@ let recoveryExchangeCode = null
 let recoveryExchangePromise = null
 
 // SEC-59: once the reset email uses a one-time token hash (see
-// docs/sec59-password-reset-setup.md), set VITE_RECOVERY_TOKEN_HASH_ONLY=true
+// docs/security-setup-sec59-sec64-sec65.md), set VITE_RECOVERY_TOKEN_HASH_ONLY=true
 // in Vercel. Then this page only accepts a session it created itself from
 // that one-time code, and ignores tokens pasted into the address bar.
 const TOKEN_HASH_ONLY = import.meta.env.VITE_RECOVERY_TOKEN_HASH_ONLY === 'true'
@@ -288,7 +288,7 @@ export default function ResetPasswordPage() {
                   <span className="min-w-0 [overflow-wrap:anywhere]">{formatEmailForWrapping(recoveryEmail)}</span>
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-gray-500">
-                  내 이메일이 아니라면 비밀번호를 바꾸지 말고 이 화면을 닫아 주세요.
+                  본인의 이메일이 아닌가요? 비밀번호를 바꾸지 말고 화면을 닫아주세요.
                 </p>
               </div>
             )}

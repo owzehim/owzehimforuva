@@ -236,7 +236,8 @@ html:not(.dark) .text-gray-400 {
   color: #111;
 }
 
-@media (orientation: landscape) {
+/* Stable viewport (keyboard ignored), see src/lib/stableViewport.js: was @media (orientation: landscape) */
+:where(:root.vp-landscape) {
   .zoom-viewport-minimap-screen {
     box-sizing: border-box;
   }
@@ -397,7 +398,8 @@ html:not(.dark) .text-gray-400 {
 
 /* Center the credential fields in the portrait safe area, independently of
    the logo and actions. Intrinsic row minimums allow short screens to scroll. */
-@media (orientation: portrait) {
+/* Stable viewport (keyboard ignored), see src/lib/stableViewport.js: was @media (orientation: portrait) */
+:where(:root.vp-portrait) {
   .login-landscape-credentials .login-content-shell {
     --login-safe-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
     display: grid;
@@ -435,8 +437,9 @@ html:not(.dark) .text-gray-400 {
   }
 }
 
-@media (orientation: landscape) and (max-height: 600px) {
-  :root {
+/* Stable viewport (keyboard ignored), see src/lib/stableViewport.js: was @media (orientation: landscape) and (max-height: 600px) */
+:where(:root.vp-landscape.vp-h600) {
+  &:is(:root) {
     --landscape-content-gutter: clamp(40px, 6vw, 56px);
     --landscape-safe-width: calc(
       100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)
@@ -682,7 +685,7 @@ html:not(.dark) .text-gray-400 {
     flex-wrap: wrap;
   }
 
-  html.dark .event-tab-screen .event-landscape-date {
+  &:is(html).dark .event-tab-screen .event-landscape-date {
     color: #f7f8f9;
   }
 
@@ -716,7 +719,7 @@ html:not(.dark) .text-gray-400 {
     overflow-wrap: anywhere;
   }
 
-  html.dark .event-tab-screen .event-landscape-title {
+  &:is(html).dark .event-tab-screen .event-landscape-title {
     color: #f7f8f9;
   }
 
@@ -732,7 +735,7 @@ html:not(.dark) .text-gray-400 {
     overflow-wrap: anywhere;
   }
 
-  html.dark .event-tab-screen .event-landscape-metadata {
+  &:is(html).dark .event-tab-screen .event-landscape-metadata {
     color: #d1d5db;
   }
 
@@ -2281,7 +2284,9 @@ html:not(.dark) .text-gray-400 {
   }
 }
 
-@media (orientation: landscape) and (max-height: 600px) and (max-width: 781px) {
+/* Stable viewport (keyboard ignored), see src/lib/stableViewport.js: was @media (orientation: landscape) and (max-height: 600px) and (max-width: 781px) */
+@media (max-width: 781px) {
+:where(:root.vp-landscape.vp-h600) {
   .registration-about-step,
   .registration-academic-step,
   .registration-account-step {
@@ -2367,12 +2372,14 @@ html:not(.dark) .text-gray-400 {
     ) !important;
   }
 }
+}
 
 .event-participation-float {
   animation: participationSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@media (orientation: portrait) {
+/* Stable viewport (keyboard ignored), see src/lib/stableViewport.js: was @media (orientation: portrait) */
+:where(:root.vp-portrait) {
   .registration-account-step .registration-account-consents {
     position: absolute !important;
     top: calc(204px + 54px + 6px + 54px + 6px + 54px + 16px) !important;
@@ -2386,7 +2393,9 @@ html:not(.dark) .text-gray-400 {
 }
 
 /* Keep event details and photos clear of the bottom tab bar on short phones. */
-@media (orientation: portrait) and (max-width: 480px) and (max-height: 700px) {
+/* Stable viewport (keyboard ignored), see src/lib/stableViewport.js: was @media (orientation: portrait) and (max-width: 480px) and (max-height: 700px) */
+@media (max-width: 480px) {
+:where(:root.vp-portrait.vp-h700) {
   .event-date-number {
     font-size: clamp(62px, 20vw, 78px) !important;
   }
@@ -2448,9 +2457,12 @@ html:not(.dark) .text-gray-400 {
     height: 95px !important;
   }
 }
+}
 
 /* Let only a fully expanded SpotCard scroll internally on very short phones. */
-@media (orientation: portrait) and (max-width: 380px) and (max-height: 660px) {
+/* Stable viewport (keyboard ignored), see src/lib/stableViewport.js: was @media (orientation: portrait) and (max-width: 380px) and (max-height: 660px) */
+@media (max-width: 380px) {
+:where(:root.vp-portrait.vp-h660) {
   .spot-card-expanded-content {
     min-height: 0;
     overflow-y: auto !important;
@@ -2463,6 +2475,7 @@ html:not(.dark) .text-gray-400 {
   .spot-card-expanded-content::-webkit-scrollbar {
     display: none;
   }
+}
 }
 
 .event-description-rich,
@@ -2527,7 +2540,9 @@ select {
   outline: none !important;
 }
 
-@media (orientation: landscape) and (pointer: coarse) {
+/* Stable viewport (keyboard ignored), see src/lib/stableViewport.js: was @media (orientation: landscape) and (pointer: coarse) */
+@media (pointer: coarse) {
+:where(:root.vp-landscape) {
   .my-qr-tab {
     --my-card-center-offset: calc((env(safe-area-inset-bottom, 0px) + 54px) / 2);
     --my-card-edge-rgb: 255, 255, 255;
@@ -2642,7 +2657,7 @@ select {
     background: transparent !important;
   }
 
-  html.dark .my-qr-tab {
+  &:is(html).dark .my-qr-tab {
     --my-card-edge-rgb: 18, 18, 18;
   }
 
@@ -2738,8 +2753,11 @@ select {
     transform-origin: left top !important;
   }
 }
+}
 
-@media (min-width: 768px) and (min-height: 640px) and (display-mode: browser) {
+/* Stable viewport (keyboard ignored), see src/lib/stableViewport.js: was @media (min-width: 768px) and (min-height: 640px) and (display-mode: browser) */
+@media (min-width: 768px) and (display-mode: browser) {
+:where(:root:not(.vp-h639)) {
   .phone-app-shell,
   .member-app-shell {
     --membership-card-width: min(calc(100vw - 48px), 382px);
@@ -2749,6 +2767,7 @@ select {
     margin: 0 auto;
     box-shadow: 0 0 0 1px rgba(17, 24, 39, 0.08);
   }
+}
 }
 
 .event-compact-title {
@@ -2772,7 +2791,9 @@ select {
 
 /* A phone browser can expose a desktop-sized CSS viewport while keeping its
    physical screen narrow. Keep the app full-width on those touch devices. */
-@media (orientation: portrait) and (min-width: 768px) and (max-device-width: 600px) {
+/* Stable viewport (keyboard ignored), see src/lib/stableViewport.js: was @media (orientation: portrait) and (min-width: 768px) and (max-device-width: 600px) */
+@media (min-width: 768px) and (max-device-width: 600px) {
+:where(:root.vp-portrait) {
   .phone-app-shell,
   .member-app-shell {
     width: 100%;
@@ -2792,8 +2813,10 @@ select {
     max-width: min(calc(100vw - 32px), 1200px) !important;
   }
 }
+}
 
-@media (display-mode: standalone), (display-mode: fullscreen), (max-height: 639px), (pointer: coarse) and (orientation: landscape) {
+/* Standalone/fullscreen, a short screen, or a landscape touch screen (stable viewport, keyboard ignored). */
+@media (display-mode: standalone), (display-mode: fullscreen) {
   .phone-app-shell,
   .member-app-shell {
     --member-screen-width: min(calc(100vw - 32px), 398px);
@@ -2803,6 +2826,30 @@ select {
     margin: 0;
     box-shadow: none;
   }
+}
+:where(:root.vp-h639) {
+  .phone-app-shell,
+  .member-app-shell {
+    --member-screen-width: min(calc(100vw - 32px), 398px);
+    --app-screen-width: min(calc(100vw - 32px), 398px);
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    box-shadow: none;
+  }
+}
+@media (pointer: coarse) {
+:where(:root.vp-landscape) {
+  .phone-app-shell,
+  .member-app-shell {
+    --member-screen-width: min(calc(100vw - 32px), 398px);
+    --app-screen-width: min(calc(100vw - 32px), 398px);
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    box-shadow: none;
+  }
+}
 }
 
 .dark body {
@@ -2902,7 +2949,8 @@ select {
 
 /* SEC-59: on short portrait screens the account box would push the submit
    button off screen; trade the heading's top spacing for it. */
-@media (orientation: portrait) and (max-height: 640px) {
+/* Stable viewport (keyboard ignored), see src/lib/stableViewport.js: was @media (orientation: portrait) and (max-height: 640px) */
+:where(:root.vp-portrait.vp-h640) {
   .reset-password-page:has(.reset-password-account) {
     padding-top: 8vh !important;
   }
@@ -2915,7 +2963,8 @@ select {
 
 /* Scan failure on short landscape screens: smaller icon and side-by-side
    buttons so the title and message are never covered by the buttons. */
-@media (orientation: landscape) and (max-height: 600px) {
+/* Stable viewport (keyboard ignored), see src/lib/stableViewport.js: was @media (orientation: landscape) and (max-height: 600px) */
+:where(:root.vp-landscape.vp-h600) {
   .scan-error {
     margin-top: 0 !important;
   }

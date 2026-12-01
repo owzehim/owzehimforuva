@@ -2,6 +2,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
 import './index.css'
+// Before the first render: layout classes must not follow the on-screen keyboard.
+import './lib/stableViewport.js'
 import App from './App.jsx'
 import AppErrorBoundary from './components/AppErrorBoundary.jsx'
 import FeedbackProvider from './components/feedback/FeedbackProvider.jsx'

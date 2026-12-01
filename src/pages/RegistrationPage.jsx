@@ -4,6 +4,7 @@
 // ??Do NOT copy to React Native ??rewrite UI with RN components.
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { viewportMatches } from '../lib/stableViewport';
 import { useNavigate } from 'react-router-dom';
 import { Camera, CaretDown, CaretLeft, CheckCircle, EnvelopeSimple, Eye, EyeSlash, UserCircle, XCircle } from '@phosphor-icons/react';
 import Cropper from 'react-easy-crop';
@@ -26,7 +27,7 @@ function isCompactPortraitViewport() {
   if (
     typeof window === 'undefined' ||
     typeof window.matchMedia !== 'function' ||
-    !window.matchMedia('(orientation: portrait)').matches
+    !viewportMatches({ orientation: 'portrait' })
   ) {
     return false;
   }
@@ -633,7 +634,7 @@ export default function RegistrationPage() {
     };
   }, [language]);
   const [viewportOrientation, setViewportOrientation] = useState(() => (
-    typeof window !== 'undefined' && window.matchMedia('(orientation: portrait)').matches
+    typeof window !== 'undefined' && viewportMatches({ orientation: 'portrait' })
       ? 'portrait'
       : 'landscape'
   ));
@@ -643,7 +644,7 @@ export default function RegistrationPage() {
 
   useEffect(() => {
     const updateOrientation = () => {
-      const nextOrientation = window.matchMedia('(orientation: portrait)').matches
+      const nextOrientation = viewportMatches({ orientation: 'portrait' })
         ? 'portrait'
         : 'landscape';
 
