@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ArrowLeft, ClockCounterClockwise, X } from '@phosphor-icons/react'
+import { ArrowLeft, Check, ClockCounterClockwise, X } from '@phosphor-icons/react'
 import { logRedemption } from '../lib/redemption'
 import { parseCheckinQr } from '../domain/checkinQr'
 import ScanPageStampBox from '../features/stampCard/components/ScanPageStampBox'
@@ -297,7 +297,7 @@ export default function ScanPage() {
         {state === STATE.SUCCESS && (
           <div className="flex flex-col items-center gap-4 mt-2 text-center max-w-sm w-full">
             <div className={`w-20 h-20 rounded-full flex items-center justify-center ${testMode ? 'bg-amber-100' : 'bg-green-100'}`}>
-              <span className={`text-4xl ${testMode ? 'text-amber-500' : 'text-green-600'}`}>✓</span>
+              <Check size={40} weight="bold" className={testMode ? 'text-amber-500' : 'text-green-600'} aria-hidden="true" />
             </div>
 
             <h2 className="font-bold text-gray-900 text-xl">
