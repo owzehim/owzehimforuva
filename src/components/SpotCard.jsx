@@ -13,6 +13,7 @@ import { GoodToKnowNotesPanel } from './GoodToKnowNotesPanel'
 import { sanitizeRichText } from '../lib/sanitizeHtml'
 import { useModalFocus } from '../hooks/useModalFocus'
 import LightboxCloseButton from './LightboxCloseButton'
+import InfoTip from './InfoTip'
 import {
   getCommercialLabelStyle,
   getRestaurantCommercialLabel,
@@ -108,12 +109,9 @@ function TagBarChart({ tagCounts = {}, reviewCount = 0, criteria = DEFAULT_PLACE
     <div className="spot-card-tag-chart pb-0">
       <div className="spot-card-tag-chart-content pt-3">
         <div className="spot-card-tag-chart-heading mb-3">
-          <p className="text-xs font-semibold text-gray-500">
+          <p className="flex items-center text-xs font-semibold text-gray-500">
             멤버 평가
-          </p>
-          {/* LEG-15: how these ratings are collected (Omnibus). */}
-          <p className="spot-card-review-source mt-0.5 text-[11px] leading-snug text-gray-500">
-            QR Check-IN으로 방문이 확인된 회원의 평가만 반영합니다.
+            <InfoTip label="멤버 평가">실제로 매장 방문을 완료한 방문자의 후기만 모아볼 수 있어요.</InfoTip>
           </p>
         </div>
 
@@ -1378,8 +1376,9 @@ function SpotCardSheet({
       style={{ marginTop: spotCardHeightMode === 'full' ? 8 : speechBubbleGapPx }}
     >
       <div className="spot-card-landscape-usullang">
-        <p className="mb-2 text-left text-xs font-semibold text-gray-500">
+        <p className="mb-2 flex items-center text-left text-xs font-semibold text-gray-500">
           우슐랭
+          <InfoTip label="우슐랭">UvA-IN 운영진이 직접 매긴 평가예요.</InfoTip>
         </p>
         {spotCardHeightMode === 'full' && showUsullangStars && (
           <div
@@ -1601,6 +1600,7 @@ function SpotCardSheet({
               <section
                 className={`relative mt-6 mb-3 flex h-[380px] flex-col overflow-hidden rounded-2xl border border-gray-100 bg-gray-50 transition-all duration-300 ease-out ${shouldUseLandscapeExpandedLayout ? `spot-card-landscape-review-box ${isCollapsed ? 'is-collapsed' : 'is-expanded'}` : ''}`}
                 aria-label="리뷰 박스"
+                data-info-tip-bounds
                 onTouchStart={handleReviewBoxTouchStart}
                 onTouchMove={handleReviewBoxTouchMove}
                 onTouchEnd={handleReviewBoxTouchEnd}

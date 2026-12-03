@@ -17,6 +17,82 @@
 
 ---
 
+## 2026-12-03 — 제목과 ? 사이 간격 조정
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `src/components/InfoTip.jsx`, `tests/leg15InfoTips.test.js`, `docs/review-log.md`(이 기록)
+- **무엇을**: 제목과 ? 아이콘 사이 보이는 간격을 약 2.5px에서 약 3.75px로(1.5배).
+- **왜**: 운영자 요청.
+- **확인 방법**: DEV 매장 카드의 세 제목.
+- **배포·설정 필요 사항**: 없음(화면만).
+- **영향 범위 / 위험**: 없음.
+
+---
+
+## 2026-12-03 — ? 아이콘을 제목에 붙이고 말풍선을 리뷰 박스 안에 둠
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `src/components/InfoTip.jsx`, `src/components/SpotCard.jsx`, `src/components/GoodToKnowNotesPanel.jsx`, `tests/leg15InfoTips.test.js`, `docs/review-log.md`(이 기록)
+- **무엇을**: 제목과 ? 사이 간격을 없애 "제목 (?)"처럼 바로 붙였습니다(누르는 영역 24px는 그대로). 말풍선은 리뷰 박스(`data-info-tip-bounds`)의 좌우 끝선을 넘지 않게 위치와 폭을 맞추고, 꼬리는 말풍선 안에 머뭅니다.
+- **왜**: 운영자 요청(말풍선이 화면 가장자리에 너무 붙음).
+- **확인 방법**: `node --test tests/leg15InfoTips.test.js`. DEV 매장 카드에서 ? 누르기.
+- **배포·설정 필요 사항**: 없음(화면만).
+- **영향 범위 / 위험**: 없음.
+
+---
+
+## 2026-12-03 — 리뷰 수집 방식 안내: 제목 옆 ? 말풍선 (LEG-15)
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `src/components/InfoTip.jsx`(새 파일), `src/components/SpotCard.jsx`, `src/components/GoodToKnowNotesPanel.jsx`, `tests/leg15InfoTips.test.js`(새 파일), `docs/review-log.md`(이 기록)
+- **무엇을**: "멤버 평가", "우슐랭", "가본 사람 한마디" 제목 옆에 작은 물음표 아이콘을 두고, 누르면 말풍선으로 안내합니다(운영자가 정한 문구).
+  - 멤버 평가: "실제로 매장 방문을 완료한 방문자의 후기만 모아볼 수 있어요."
+  - 우슐랭: "UvA-IN 운영진이 직접 매긴 평가예요."
+  - 가본 사람 한마디: "방문자들이 남긴 한마디예요. (방문 확인 배지 아이콘) 배지가 있는 글은 방문이 확인된 후기예요."
+  누르면 열리고, 다시 누르거나 바깥을 누르거나 Esc·스크롤 시 닫힙니다. 화면 낭독기용 이름("… 안내"), 24px 터치 영역.
+- **왜**: CITS 5차 LEG-15(리뷰를 어떻게 모았는지 표시, 네덜란드 민법 6:193d). 리뷰 옆에서 한 번 눌러 볼 수 있는 안내로 충족.
+- **확인 방법**: `node --test tests/leg15InfoTips.test.js`. DEV에서 매장 카드의 세 제목 옆 ? 누르기.
+- **배포·설정 필요 사항**: 없음(화면만).
+- **영향 범위 / 위험**: 제목 줄에 아이콘 하나씩 추가.
+
+---
+
+## 2026-12-03 — 약관 동의 화면: 인터넷이 다시 연결되면 자동으로 다시 불러옴
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `src/pages/LegalConsentPage.jsx`, `src/lib/appUpdate.js`, `tests/legalVersionUpdate.test.js`, `docs/review-log.md`(이 기록)
+- **무엇을**: 최신 버전 불러오기에 실패한 상태에서 인터넷이 다시 연결되면(`online` 이벤트) 자동으로 다시 시도합니다. 앱의 오프라인 화면과 같은 방식입니다. 무한 새로고침 방지 기록은 실제로 새로고침할 때만 남겨, 연결이 없어 실패한 경우에는 곧바로 다시 시도할 수 있습니다.
+- **왜**: 운영자 요청(실패 시 다시 시도 버튼을 없앤 대신).
+- **확인 방법**: `node --test tests/legalVersionUpdate.test.js`.
+- **배포·설정 필요 사항**: 없음(화면만).
+- **영향 범위 / 위험**: 동의 화면에만 해당.
+
+---
+
+## 2026-12-03 — 약관 동의 화면의 업데이트 안내 문구 정리
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `src/pages/LegalConsentPage.jsx`, `docs/review-log.md`(이 기록)
+- **무엇을**: 최신 버전을 자동으로 불러오는 동안의 안내 문구("약관이 새로 바뀌었어요…", "불러오는 중이에요…")와 "다시 불러오기" 버튼을 뺐습니다. 불러오지 못했을 때만 "약관 정보를 불러올 수 없어요. 인터넷 연결을 확인해 주세요." (영문: "We couldn't load the policy information. Please check your internet connection.")를 표시합니다. 자동으로 최신 버전을 불러오는 동작은 그대로입니다.
+- **왜**: 운영자 결정.
+- **확인 방법**: `node --test tests/legalVersionUpdate.test.js`.
+- **배포·설정 필요 사항**: 없음(화면만).
+- **영향 범위 / 위험**: 불러오기에 실패하면 화면에서 다시 시도할 버튼이 없으므로, 회원은 앱을 다시 열어야 합니다.
+
+---
+
+## 2026-12-03 — 매장 카드·한마디의 리뷰 수집 방식 문구 제거
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `src/components/SpotCard.jsx`, `src/components/GoodToKnowNotesPanel.jsx`, `tests/citsV5Item10.test.js`, `docs/review-log.md`(이 기록)
+- **무엇을**: 2026-12-01에 넣은 "QR Check-IN으로 방문이 확인된 회원의 평가만 반영합니다"(멤버 평가)와 "배지가 있는 한마디만 QR 방문 확인"(가본 사람 한마디)을 뺐습니다. 한마디 제목 아래는 "Latest 10"만 표시합니다.
+- **왜**: 운영자 결정(화면에 넣을 문구가 아님).
+- **확인 방법**: 매장 카드의 멤버 평가, 가본 사람 한마디 영역.
+- **배포·설정 필요 사항**: 없음(화면만).
+- **영향 범위 / 위험**: CITS 5차 LEG-15(리뷰 수집 방식 표시)는 다시 미해결이 됩니다. 다른 방식(예: 처리방침이나 별도 안내)으로 다룰지는 운영자가 결정.
+
+---
+
 ## 2026-12-03 — 의존성 보안 업데이트 (npm audit, ws)
 
 - **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge

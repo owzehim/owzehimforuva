@@ -64,12 +64,10 @@ test('GDPR-27 code: 15-day rule gone, 90-day cleanup in the daily job, review ma
   assert.doesNotMatch(read('src/components/admin/CheckinReviewTab.jsx'), /same_store_frequent/)
 })
 
-test('GDPR-28 / GDPR-31 / LEG-15 code', () => {
+test('GDPR-28 / GDPR-31 code', () => {
   const sync = read('supabase/functions/_shared/checkinSheetSync.ts')
   assert.match(sync, /const MEMBER_COLUMNS = 'membership_valid_until, membership_ended_at, identity_anonymized_at, account_status'/)
   const sentry = read('src/lib/errorMonitoring.js')
   assert.match(sentry, /integration\.name !== 'BrowserSession'/)
   assert.match(sentry, /sendClientReports: false/)
-  assert.match(read('src/components/SpotCard.jsx'), /QR Check-IN으로 방문이 확인된 회원의 평가만 반영합니다/)
-  assert.match(read('src/components/GoodToKnowNotesPanel.jsx'), /배지가 있는 한마디만 QR 방문 확인/)
 })

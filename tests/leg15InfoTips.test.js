@@ -1,0 +1,36 @@
+// LEG-15: how reviews are collected, shown in a "?" bubble next to each heading
+// (wording chosen by the maintainer, 2026-12-03).
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+
+const read = (path) => readFileSync(path, 'utf8')
+
+test('the three headings carry the approved bubble texts', () => {
+  const card = read('src/components/SpotCard.jsx')
+  assert.match(card, /<InfoTip label="멤버 평가">실제로 매장 방문을 완료한 방문자의 후기만 모아볼 수 있어요\.<\/InfoTip>/)
+  assert.match(card, /<InfoTip label="우슐랭">UvA-IN 운영진이 직접 매긴 평가예요\.<\/InfoTip>/)
+  const notes = read('src/components/GoodToKnowNotesPanel.jsx')
+  assert.match(notes, /<InfoTip label="가본 사람 한마디">\s+방문자들이 남긴 한마디예요\.\{' '\}\s+<Footprints [^>]*\/>\{' '\}\s+배지가 있는 글은 방문이 확인된 후기예요\.\s+<\/InfoTip>/)
+})
+
+test('the bubble opens on tap and is reachable for screen readers', () => {
+  const tip = read('src/components/InfoTip.jsx')
+  assert.match(tip, /aria-label=\{`\$\{label\} 안내`\}/)
+  assert.match(tip, /aria-expanded=\{open\}/)
+  assert.match(tip, /role="tooltip"/)
+  assert.match(tip, /onClick=\{\(event\) => \{\s+event\.stopPropagation\(\)\s+setOpen\(\(current\) => !current\)/)
+  assert.match(tip, /if \(event\.key === 'Escape'\)/)
+  assert.match(tip, /createPortal\(/, 'rendered at page level so card overflow cannot clip it')
+  assert.match(tip, /h-6 w-6/, 'touch target of 24px')
+})
+
+test('the "?" sits right after the title and the bubble stays inside the review box', () => {
+  const tip = read('src/components/InfoTip.jsx')
+  assert.match(tip, /closest\('\[data-info-tip-bounds\]'\)/)
+  assert.match(tip, /-ml-\[1\.75px\]/)
+  assert.match(read('src/components/SpotCard.jsx'), /aria-label="리뷰 박스"\s+data-info-tip-bounds/)
+  for (const file of ['src/components/SpotCard.jsx', 'src/components/GoodToKnowNotesPanel.jsx']) {
+    assert.doesNotMatch(read(file), /flex items-center gap-1[^"]*text-xs font-semibold text-gray-500">\s+(멤버 평가|우슐랭|가본 사람 한마디)/, file)
+  }
+})

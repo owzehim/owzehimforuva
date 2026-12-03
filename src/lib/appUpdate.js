@@ -53,11 +53,16 @@ export function registerUpdateCheck(check) {
  * Activate the newest version and reload. Returns 'applied' when the page is
  * about to reload, or 'unavailable' when no newer version showed up in time.
  */
-export async function loadNewestVersion({ timeoutMs = 20000, reload = () => window.location.reload() } = {}) {
-  if (applyWaitingUpdate()) return 'applied'
+export async function loadNewestVersion({ timeoutMs = 20000, reload = () => window.location.reload(), beforeApply = () => {} } = {}) {
+  if (applyUpdate) {
+    beforeApply()
+    applyWaitingUpdate()
+    return 'applied'
+  }
   if (!checkForUpdate) {
     // No service worker (or not registered yet): a plain reload fetches the
     // newest page from the network.
+    beforeApply()
     reload()
     return 'applied'
   }
@@ -71,6 +76,7 @@ export async function loadNewestVersion({ timeoutMs = 20000, reload = () => wind
     // offline or blocked: fall through to the timeout
   }
   if (await ready) {
+    beforeApply()
     applyWaitingUpdate()
     return 'applied'
   }

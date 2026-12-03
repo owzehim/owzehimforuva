@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { getPastelColor } from '../lib/avatarColor'
 import { loadNoteAuthorPhotos } from '../lib/noteAuthorPhotos'
 import AdminBadge from './AdminBadge'
+import InfoTip from './InfoTip'
 import { useModalFocus } from '../hooks/useModalFocus'
 import { useFeedback } from './feedback/feedbackContext.js'
 import { InlineAlert } from './feedback/FieldError.jsx'
@@ -424,9 +425,15 @@ export function GoodToKnowNotesPanel({
       `}</style>
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-xs font-semibold text-gray-500">가본 사람 한마디</p>
-          {/* LEG-15: only notes with the badge come from a QR-confirmed visit. */}
-          <p className="mt-0.5 text-[10px] text-gray-500">최근 10개 · 배지가 있는 한마디만 QR 방문 확인</p>
+          <p className="flex items-center text-xs font-semibold text-gray-500">
+            가본 사람 한마디
+            <InfoTip label="가본 사람 한마디">
+              방문자들이 남긴 한마디예요.{' '}
+              <Footprints size={12} weight="fill" className="inline-block align-[-2px] text-orange-500" aria-label="방문 확인 배지" />{' '}
+              배지가 있는 글은 방문이 확인된 후기예요.
+            </InfoTip>
+          </p>
+          <p className="mt-0.5 text-[10px] text-gray-400">Latest 10</p>
         </div>
         <button
           type="button"
