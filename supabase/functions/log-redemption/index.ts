@@ -6,7 +6,7 @@ import { apiKeyOnlyFetch } from '../_shared/apiKeyOnlyFetch.js'
 import { hasVerifiedAppLogin, hasActiveDeviceSession, requireVerifiedLoginResponse } from '../_shared/requireVerifiedLogin.ts'
 import { queueCheckinSheetRows } from '../_shared/checkinSheetSync.ts'
 import { isMembershipActive } from '../_shared/membershipStatus.js'
-import { legacyStoreIdAllowed, readCheckinRequest } from '../_shared/checkinToken.js'
+import { readCheckinRequest } from '../_shared/checkinToken.js'
 
 const DAILY_STORE_LIMIT_MESSAGE = '오늘은 이미 매장 3곳에서 Check-IN했어요. 내일 다시 이용해 주세요.'
 
@@ -140,9 +140,10 @@ Deno.serve(async (req) => {
     }
 
     // ── Resolve the store from the QR ──────────────────────────────────────
-    // New QRs carry a random token; the store is looked up on the server, so
-    // knowing a store's (public) ID is not enough to check in. Old ID-only QRs
-    // still work during the switch-over, until the store's new QR is used.
+    // QRs carry a random token; the store is looked up on the server, so
+    // knowing a store's (public) ID is not enough to check in. SEC-69: old
+    // ID-only QRs are refused outright (every store has its new QR since
+    // 2026-12-03, before launch), so re-issuing a token cannot reopen them.
     const qrResponse = (status: number, message: string) => new Response(
       JSON.stringify({ success: false, message, ...(testMode ? { testMode: true } : {}) }),
       { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
@@ -163,19 +164,7 @@ Deno.serve(async (req) => {
       checkinTokenRow = data
       storeId = data.partnership_id
     } else {
-      storeId = String(checkinRequest.storeId)
-      const { data, error } = await admin
-        .from('partnership_private')
-        .select('checkin_first_used_at')
-        .eq('partnership_id', storeId)
-        .maybeSingle()
-      if (error) {
-        console.error('Check-in token status lookup failed')
-        return qrResponse(500, '매장 QR을 확인하지 못했습니다. 다시 시도해 주세요.')
-      }
-      if (!legacyStoreIdAllowed(Deno.env.get('CHECKIN_ALLOW_STORE_ID_QR'), data?.checkin_first_used_at)) {
-        return qrResponse(403, '이 매장의 QR이 새로 바뀌었어요. 매장에 있는 새 QR을 스캔해 주세요.')
-      }
+      return qrResponse(403, '이 매장의 QR이 새로 바뀌었어요. 매장에 있는 새 QR을 스캔해 주세요.')
     }
 
     // ── Fetch member profile ───────────────────────────────────────────────
@@ -391,8 +380,8 @@ Deno.serve(async (req) => {
     if (edgeRuntime?.waitUntil) edgeRuntime.waitUntil(sheetSync)
     else await sheetSync
 
-    // A real check-in with the new QR shows it is in place at the store; from
-    // then on the store's old ID-only QR is refused (see legacyStoreIdAllowed).
+    // Record when the store's QR token was first and last used (shown in the
+    // dashboard; useful to see whether a store's QR is in place).
     if (checkinTokenRow) {
       const usedAt = new Date().toISOString()
       const { error: tokenUseError } = await admin

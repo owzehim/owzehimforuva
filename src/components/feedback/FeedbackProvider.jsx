@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { CheckCircle, Info, MapPin, Trash, WarningCircle, XCircle } from '@phosphor-icons/react'
+import { CheckCircle, Gift, Info, MapPin, Trash, WarningCircle, XCircle } from '@phosphor-icons/react'
 import { FeedbackContext } from './feedbackContext.js'
 
 // In-app replacements for window.alert / window.confirm. They are ordinary
@@ -23,7 +23,7 @@ const DIALOG_ICONS = {
   trash: <Trash size={26} weight="bold" className="text-red-500" aria-hidden="true" />,
   warning: <WarningCircle size={28} weight="fill" className="text-amber-500" aria-hidden="true" />,
   location: <MapPin size={28} weight="fill" className="text-orange-500" aria-hidden="true" />,
-  gift: <span className="text-4xl leading-none" aria-hidden="true">🎁</span>,
+  gift: <Gift size={36} weight="fill" className="text-orange-500" aria-hidden="true" />,
 }
 
 let nextId = 1

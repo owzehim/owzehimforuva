@@ -17,6 +17,56 @@
 
 ---
 
+## 2026-12-03 — 배포 직후 페이지 파일 오류 복구: "한 번 새로고침함" 표시는 1분만 유효
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `src/lib/staleVersionRecovery.js`, `tests/staleVersionRecovery.test.js`, `docs/review-log.md`(이 기록)
+- **무엇을**: 새 배포로 옛 페이지 파일이 사라졌을 때 최신 버전으로 한 번 새로고침하는 복구에서, "이미 한 번 새로고침함" 표시를 시각으로 저장하고 1분 동안만 유효하게 했습니다. 예전에는 탭을 닫을 때까지 남아, 몇 시간 뒤 다른 배포 때 새로고침 없이 바로 오류 화면이 뜰 수 있었습니다. 1분 안에 다시 실패하면 지금처럼 오류 화면(무한 새로고침 방지).
+- **왜**: Sentry OWZEHIMFORUVA-5 (DEV, Safari, 연속 배포 중 관리자 페이지 열기, 1회).
+- **확인 방법**: `node --test tests/staleVersionRecovery.test.js`.
+- **배포·설정 필요 사항**: 없음(화면만).
+- **영향 범위 / 위험**: 없음.
+
+---
+
+## 2026-12-03 — 스탬프는 매장마다 하루 한 번 (재스캔 시 추가 적립 버그), 스캔 성공 아이콘
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `supabase/migrations/20261203100000_one_stamp_per_store_per_day.sql`(새 파일), `src/pages/ScanPage.jsx`, `tests/oneStampPerDay.test.js`(새 파일), `docs/review-log.md`(이 기록)
+- **무엇을**:
+  - `record_member_stamp_visit`: 오늘 같은 매장에서 이미 체크인한 기록이 있으면(그때 스탬프가 없었더라도) 스탬프를 추가하지 않습니다. 기존의 "오늘 체크인 스탬프가 있으면 추가 안 함"은 그대로. 대기 중인 리워드를 두 번째 스캔에서 사용하는 것은 계속 가능합니다. 관리자가 직접 넣는 스탬프는 이 제한과 별개.
+  - 스캔 성공 화면의 체크 표시(글자 ✓)를 Phosphor `Check` 아이콘으로.
+- **왜**: 운영에서 확인된 버그(2026-12-03): 리워드가 대기 중일 때 체크인(스탬프 없음, 정상) → 리워드 사용 → 같은 날 다시 스캔하자 스탬프가 하나 더 생김. 하루 체크인 "스탬프"만 보고 "체크인"은 보지 않았기 때문. 아이콘은 운영자 요청.
+- **확인 방법**: `node --test tests/oneStampPerDay.test.js`. DEV: 같은 매장에서 하루 두 번 스캔 → 두 번째는 스탬프 없음.
+- **배포·설정 필요 사항**: migration을 DEV → 운영 순서로(단일 파일 + 같은 버전 기록 행). Edge Function 배포 불필요(DB 함수만 변경).
+- **영향 범위 / 위험**: 같은 날 같은 매장 재방문 시 스탬프 없음(의도). 되돌리려면 이전 함수 정의(20261024214914)로 다시 적용.
+
+---
+
+## 2026-12-03 — 리워드 사용 확인 팝업 아이콘: 🎁 → 주황 Gift 아이콘
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `src/components/feedback/FeedbackProvider.jsx`, `docs/review-log.md`(이 기록)
+- **무엇을**: "Apply this reward?" 확인 창의 이모지 🎁를 Phosphor `Gift`(fill, 주황, 36px)로 바꿨습니다. 같은 `gift` 아이콘을 쓰는 다른 확인 창도 함께 바뀝니다(현재는 이 창뿐).
+- **왜**: 운영자 요청(기기마다 다르게 보이는 이모지 대신 앱 아이콘으로 통일).
+- **확인 방법**: 스캔 화면에서 리워드 사용 버튼 → 확인 창.
+- **배포·설정 필요 사항**: 없음(화면만).
+- **영향 범위 / 위험**: 없음.
+
+---
+
+## 2026-12-03 — 예전 매장 ID QR로는 체크인할 수 없음 (SEC-69)
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `supabase/functions/log-redemption/index.ts`, `supabase/functions/_shared/checkinToken.js`, `tests/checkinQrTokens.test.js`, `docs/review-log.md`(이 기록)
+- **무엇을**: 체크인은 매장별 무작위 토큰 QR로만 됩니다. 매장 ID만 든 예전 QR은 설정값이나 새 QR 사용 여부와 상관없이 항상 거절하고 "이 매장의 QR이 새로 바뀌었어요. 매장에 있는 새 QR을 스캔해 주세요."(기존 문구)를 보여줍니다. 전환 기간용 설정 `CHECKIN_ALLOW_STORE_ID_QR`과 `legacyStoreIdAllowed`는 없앴습니다.
+- **왜**: CITS 5차 SEC-69. 정식 출시 전이라 전환 기간이 필요 없고, 매장에 새 QR을 붙였습니다(2026-12-03 새 QR 체크인 확인). 토큰을 재발급해도 예전 방식이 다시 열리지 않습니다.
+- **확인 방법**: `node --test tests/checkinQrTokens.test.js`. 예전 QR 스캔 → 거절, 새 QR 스캔 → 체크인.
+- **배포·설정 필요 사항**: Edge Function 배포(공통 코드 변경, DEV → 운영). Supabase Edge Function 비밀값에 `CHECKIN_ALLOW_STORE_ID_QR`이 있으면 지워도 됨(더 이상 읽지 않음).
+- **영향 범위 / 위험**: 새 QR이 붙지 않은 매장은 체크인이 안 됩니다. 남은 위험(QR 사진 공유, SEC-04)은 하루 3곳 제한·관리자 점검으로 줄이고, 회전형 QR은 출시 후 과제.
+
+---
+
 ## 2026-12-03 — 제목과 ? 사이 간격 조정
 
 - **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
