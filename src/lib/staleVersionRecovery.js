@@ -11,6 +11,10 @@
 // the user-confirmed update flow.
 
 export const RELOAD_FLAG = 'uvain:lazy-page-reload'
+// The "already reloaded once" mark only counts for this long. Long enough to
+// cover the reload itself; short enough that a mark left by an earlier deploy
+// (hours ago, same tab) does not skip the reload for a later one.
+export const RELOAD_GUARD_MS = 60 * 1000
 const WAIT_MS = 5000
 
 function wait(ms, setTimer) {
@@ -74,12 +78,13 @@ export async function activateNewerVersion({
 
 /**
  * Wrap a page import: if it fails, load the newest version once and reload.
- * A second failure in the same tab session shows the error screen (no loop).
+ * A second failure within a minute of that reload shows the error screen (no loop).
  */
 export function loadWithRecovery(load, {
   storage = globalThis.window?.sessionStorage,
   reload = () => globalThis.window.location.reload(),
   activate = activateNewerVersion,
+  now = () => Date.now(),
 } = {}) {
   return (async () => {
     try {
@@ -89,8 +94,9 @@ export function loadWithRecovery(load, {
     } catch (error) {
       let alreadyReloaded
       try {
-        alreadyReloaded = storage.getItem(RELOAD_FLAG) === '1'
-        if (!alreadyReloaded) storage.setItem(RELOAD_FLAG, '1')
+        const reloadedAt = Number(storage.getItem(RELOAD_FLAG))
+        alreadyReloaded = reloadedAt > 0 && now() - reloadedAt < RELOAD_GUARD_MS
+        if (!alreadyReloaded) storage.setItem(RELOAD_FLAG, String(now()))
       } catch {
         // Without storage a reload could loop; show the error screen instead.
         alreadyReloaded = true

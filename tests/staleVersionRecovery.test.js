@@ -102,12 +102,36 @@ test('a failed page import activates the newest version, then reloads once', asy
   assert.equal(settled, 'pending', 'the page waits for the reload instead of showing the error screen')
   assert.equal(activations, 1)
   assert.equal(reloads, 1)
-  assert.equal(storage.getItem(RELOAD_FLAG), '1')
+  assert.ok(Number(storage.getItem(RELOAD_FLAG)) > 0, 'the reload time is remembered')
 
   // Same tab after the reload: still failing, so show the error screen (no loop).
   await assert.rejects(loadWithRecovery(failing, options), /MIME type/)
   assert.equal(reloads, 1)
   assert.equal(activations, 1)
+})
+
+test('a mark left by an earlier deploy does not block the reload for a later one', async () => {
+  const storage = memoryStorage()
+  let clock = 1_000_000
+  let reloads = 0
+  const failing = () => Promise.reject(new TypeError('Importing a module script failed.'))
+  const options = { storage, now: () => clock, reload: () => reloads++, activate: async () => {} }
+
+  // An old mark (two minutes ago, or the older '1' format) is ignored: reload again.
+  storage.setItem(RELOAD_FLAG, String(clock - 2 * 60 * 1000))
+  loadWithRecovery(failing, options)
+  await new Promise((r) => setTimeout(r, 5))
+  assert.equal(reloads, 1)
+
+  storage.setItem(RELOAD_FLAG, '1')
+  loadWithRecovery(failing, options)
+  await new Promise((r) => setTimeout(r, 5))
+  assert.equal(reloads, 2)
+
+  // Within the minute after a reload, a second failure shows the error screen.
+  clock += 10_000
+  await assert.rejects(loadWithRecovery(failing, options), /module script/)
+  assert.equal(reloads, 2)
 })
 
 test('a successful page import clears the guard; no storage means no reload', async () => {
