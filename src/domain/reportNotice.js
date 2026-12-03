@@ -42,8 +42,8 @@ const NO_AUTOMATION = {
 
 function redress(contact) {
   return {
-    ko: `이의 제기: 이 결정에 동의하지 않으시면 6개월 안에 ${contact} 으로 재검토를 요청하실 수 있습니다. 또한 EU 디지털서비스법(DSA)에 따른 인증된 분쟁조정기구를 이용하거나 법원에 구제를 청구하실 수 있습니다.`,
-    en: `How to challenge this decision: within 6 months you can ask us to review it again by writing to ${contact}. You can also use a certified out-of-court dispute settlement body under the EU Digital Services Act, or seek redress in court.`,
+    ko: `이의 제기: 이 결정에 동의하지 않으시면 6개월 안에 ${contact} 으로 재검토를 요청하실 수 있으며, 법원에 구제를 청구하실 수도 있습니다.`,
+    en: `How to challenge this decision: within 6 months you can ask us to review it again by writing to ${contact}, and you can also seek redress in court.`,
   }
 }
 
