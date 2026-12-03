@@ -8,7 +8,7 @@ import App from './App.jsx'
 import AppErrorBoundary from './components/AppErrorBoundary.jsx'
 import FeedbackProvider from './components/feedback/FeedbackProvider.jsx'
 import { initErrorMonitoring } from './lib/errorMonitoring.js'
-import { markUpdateReady } from './lib/appUpdate.js'
+import { markUpdateReady, registerUpdateCheck } from './lib/appUpdate.js'
 
 if ('serviceWorker' in navigator) {
   // Download updates quietly. The waiting version activates when every app
@@ -28,6 +28,8 @@ if ('serviceWorker' in navigator) {
         console.warn('Service worker update check failed:', error)
       })
       checkForUpdates()
+      // The legal consent screen may ask for the newest version right away.
+      if (typeof registerUpdateCheck === 'function') registerUpdateCheck(() => registration.update())
 
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {

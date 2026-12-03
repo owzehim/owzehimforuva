@@ -34,3 +34,45 @@ const HIDDEN_PATHS = ['/scan', '/login', '/register', '/reset-password', '/setti
 export function isUpdatePromptHiddenOn(pathname) {
   return HIDDEN_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`))
 }
+
+// ── Loading the newest version on purpose ─────────────────────────────────
+// The legal consent screen cannot go on while the app is older than the
+// documents the server requires: the old app would ask the member to accept
+// old texts and the server refuses them. There is no work to lose on that
+// screen, so it may load the newest version itself instead of asking the
+// member to close the app (which on phones often has to be done twice).
+
+let checkForUpdate = null
+
+/** main.jsx registers how to ask the service worker for a new version. */
+export function registerUpdateCheck(check) {
+  if (typeof check === 'function') checkForUpdate = check
+}
+
+/**
+ * Activate the newest version and reload. Returns 'applied' when the page is
+ * about to reload, or 'unavailable' when no newer version showed up in time.
+ */
+export async function loadNewestVersion({ timeoutMs = 20000, reload = () => window.location.reload() } = {}) {
+  if (applyWaitingUpdate()) return 'applied'
+  if (!checkForUpdate) {
+    // No service worker (or not registered yet): a plain reload fetches the
+    // newest page from the network.
+    reload()
+    return 'applied'
+  }
+  const ready = new Promise((resolve) => {
+    const stop = onUpdateReady(() => { stop(); resolve(true) })
+    setTimeout(() => { stop(); resolve(false) }, timeoutMs)
+  })
+  try {
+    await checkForUpdate()
+  } catch {
+    // offline or blocked: fall through to the timeout
+  }
+  if (await ready) {
+    applyWaitingUpdate()
+    return 'applied'
+  }
+  return 'unavailable'
+}
