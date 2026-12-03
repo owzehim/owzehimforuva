@@ -17,6 +17,18 @@
 
 ---
 
+## 2026-12-03 — 의존성 보안 업데이트 (npm audit, ws)
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `package-lock.json`, `docs/review-log.md`(이 기록)
+- **무엇을**: `npm audit fix`(호환 범위 안 업데이트만). `ws` 8.22.0 → 8.23.1, `terser` 5.46.2 → 5.51.4. `package.json`은 그대로.
+- **왜**: 새로 공개된 `ws` high 권고로 CI의 `npm audit --audit-level=high`가 실패해 PR이 막혔습니다.
+- **확인 방법**: `npm audit --audit-level=high` 통과. 남은 6건은 moderate(빌드 도구 경로)로, 고치려면 `vite-plugin-pwa`를 낮춰야 해서 보류.
+- **배포·설정 필요 사항**: 없음.
+- **영향 범위 / 위험**: 빌드 도구·개발 의존성. 앱 동작 변화 없음.
+
+---
+
 ## 2026-12-03 — 약관이 바뀌면 동의 화면이 최신 앱 버전을 스스로 불러옴
 
 - **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
