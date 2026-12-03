@@ -1,12 +1,11 @@
 // Check-in QR tokens: printed store QRs carry a random token instead of the
-// store ID; the server finds the store and phases out ID-only QRs per store.
+// store ID; the server finds the store and refuses ID-only QRs (SEC-69).
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { parseCheckinQr, CHECKIN_TOKEN_PATTERN as APP_PATTERN } from '../src/domain/checkinQr.js'
 import {
   CHECKIN_TOKEN_PATTERN as SERVER_PATTERN,
-  legacyStoreIdAllowed,
   readCheckinRequest,
 } from '../supabase/functions/_shared/checkinToken.js'
 
@@ -46,20 +45,18 @@ test('the server reads a token or a store ID, nothing else', () => {
   assert.equal(readCheckinRequest([]), null)
 })
 
-test('an ID-only QR stops working once the store\'s new QR was used, or when switched off', () => {
-  assert.equal(legacyStoreIdAllowed(undefined, null), true)
-  assert.equal(legacyStoreIdAllowed(undefined, undefined), true)
-  assert.equal(legacyStoreIdAllowed(undefined, '2026-12-01T10:00:00Z'), false)
-  assert.equal(legacyStoreIdAllowed('false', null), false)
-  assert.equal(legacyStoreIdAllowed(' FALSE ', null), false)
-  assert.equal(legacyStoreIdAllowed('true', null), true)
+test('SEC-69: an ID-only QR is always refused, whatever the settings or token history', () => {
+  const fn = readFileSync('supabase/functions/log-redemption/index.ts', 'utf8')
+  assert.doesNotMatch(fn, /CHECKIN_ALLOW_STORE_ID_QR/)
+  assert.doesNotMatch(fn, /legacyStoreIdAllowed/)
+  assert.match(fn, /\} else \{\s+return qrResponse\(403, '이 매장의 QR이 새로 바뀌었어요\. 매장에 있는 새 QR을 스캔해 주세요\.'\)\s+\}/)
+  assert.doesNotMatch(readFileSync('supabase/functions/_shared/checkinToken.js', 'utf8'), /export function legacyStoreIdAllowed/)
 })
 
 test('log-redemption resolves the store from the token on the server', () => {
   const fn = readFileSync('supabase/functions/log-redemption/index.ts', 'utf8')
   assert.match(fn, /readCheckinRequest\(/)
   assert.match(fn, /from\('partnership_private'\)[\s\S]*?\.eq\('checkin_token', checkinRequest\.checkinToken\)/)
-  assert.match(fn, /legacyStoreIdAllowed\(Deno\.env\.get\('CHECKIN_ALLOW_STORE_ID_QR'\)/)
   // Token use is recorded only after a real check-in, after the test-account return.
   assert.ok(fn.indexOf('checkin_first_used_at: usedAt') > fn.indexOf("sheetSync: 'not logged (test mode)'"))
 })

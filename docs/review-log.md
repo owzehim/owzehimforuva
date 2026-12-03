@@ -17,6 +17,18 @@
 
 ---
 
+## 2026-12-03 — 예전 매장 ID QR로는 체크인할 수 없음 (SEC-69)
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `supabase/functions/log-redemption/index.ts`, `supabase/functions/_shared/checkinToken.js`, `tests/checkinQrTokens.test.js`, `docs/review-log.md`(이 기록)
+- **무엇을**: 체크인은 매장별 무작위 토큰 QR로만 됩니다. 매장 ID만 든 예전 QR은 설정값이나 새 QR 사용 여부와 상관없이 항상 거절하고 "이 매장의 QR이 새로 바뀌었어요. 매장에 있는 새 QR을 스캔해 주세요."(기존 문구)를 보여줍니다. 전환 기간용 설정 `CHECKIN_ALLOW_STORE_ID_QR`과 `legacyStoreIdAllowed`는 없앴습니다.
+- **왜**: CITS 5차 SEC-69. 정식 출시 전이라 전환 기간이 필요 없고, 매장에 새 QR을 붙였습니다(2026-12-03 새 QR 체크인 확인). 토큰을 재발급해도 예전 방식이 다시 열리지 않습니다.
+- **확인 방법**: `node --test tests/checkinQrTokens.test.js`. 예전 QR 스캔 → 거절, 새 QR 스캔 → 체크인.
+- **배포·설정 필요 사항**: Edge Function 배포(공통 코드 변경, DEV → 운영). Supabase Edge Function 비밀값에 `CHECKIN_ALLOW_STORE_ID_QR`이 있으면 지워도 됨(더 이상 읽지 않음).
+- **영향 범위 / 위험**: 새 QR이 붙지 않은 매장은 체크인이 안 됩니다. 남은 위험(QR 사진 공유, SEC-04)은 하루 3곳 제한·관리자 점검으로 줄이고, 회전형 QR은 출시 후 과제.
+
+---
+
 ## 2026-12-03 — 제목과 ? 사이 간격 조정
 
 - **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge

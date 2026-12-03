@@ -1,8 +1,7 @@
 // Check-in QR tokens (see migration 20261130100000_checkin_qr_tokens.sql).
 // A printed store QR carries a random 22-character token; the server finds the
-// store from it. Older QRs carry only the store ID and are accepted during the
-// switch-over, until the store's new QR has been used once or the switch-over
-// is ended for every store with CHECKIN_ALLOW_STORE_ID_QR=false.
+// store from it. Older QRs carried only the store ID; since SEC-69
+// (2026-12-03) the server refuses them and asks for the new QR.
 
 export const CHECKIN_TOKEN_PATTERN = /^[A-Za-z0-9_-]{22}$/
 
@@ -30,12 +29,3 @@ export function readCheckinRequest(body) {
   return null
 }
 
-/**
- * Whether an ID-only (old) QR may still check in at this store.
- * `firstUsedAt` is the store's partnership_private.checkin_first_used_at.
- */
-export function legacyStoreIdAllowed(envValue, firstUsedAt) {
-  if (String(envValue ?? '').trim().toLowerCase() === 'false') return false
-  if (firstUsedAt) return false
-  return true
-}
