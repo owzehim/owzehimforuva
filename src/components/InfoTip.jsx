@@ -8,7 +8,9 @@ const EDGE = 8
 // LEG-15: a small "?" next to a heading. Tapping it opens a speech bubble that
 // explains where the information comes from; tapping again, tapping outside,
 // pressing Escape or scrolling closes it. The bubble is rendered at the page
-// level so card containers with overflow cannot clip it.
+// level so card containers with overflow cannot clip it, and it stays within
+// the left and right edges of the nearest [data-info-tip-bounds] element (the
+// review box), or of the screen when there is none.
 export default function InfoTip({ label, children }) {
   const [open, setOpen] = useState(false)
   const [position, setPosition] = useState(null)
@@ -21,11 +23,15 @@ export default function InfoTip({ label, children }) {
   useLayoutEffect(() => {
     if (!open || !buttonRef.current) return
     const rect = buttonRef.current.getBoundingClientRect()
-    const viewportWidth = window.innerWidth
-    const width = Math.min(BUBBLE_WIDTH, viewportWidth - EDGE * 2)
+    const box = buttonRef.current.closest('[data-info-tip-bounds]')?.getBoundingClientRect()
+    const minLeft = Math.max(box ? box.left : 0, 0) + EDGE
+    const maxRight = Math.min(box ? box.right : window.innerWidth, window.innerWidth) - EDGE
+    const width = Math.min(BUBBLE_WIDTH, maxRight - minLeft)
     const anchorX = rect.left + rect.width / 2
-    const left = Math.min(Math.max(anchorX - width / 2, EDGE), viewportWidth - width - EDGE)
-    setPosition({ top: rect.bottom + 6, left, width, arrowLeft: anchorX - left })
+    const left = Math.min(Math.max(anchorX - width / 2, minLeft), maxRight - width)
+    // The tail points at the "?" but never leaves the bubble's rounded edge.
+    const arrowLeft = Math.min(Math.max(anchorX - left, 12), width - 12)
+    setPosition({ top: rect.bottom + 6, left, width, arrowLeft })
   }, [open])
 
   useEffect(() => {
@@ -70,7 +76,7 @@ export default function InfoTip({ label, children }) {
         onPointerDown={stop}
         onTouchStart={stop}
         onMouseDown={stop}
-        className="info-tip-button -my-1 inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-gray-500 hover:text-gray-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-400 dark:text-gray-400 dark:hover:text-gray-200"
+        className="info-tip-button -my-1 -ml-[3px] -mr-1.5 inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-gray-500 hover:text-gray-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-400 dark:text-gray-400 dark:hover:text-gray-200"
       >
         <Question size={13} weight="bold" aria-hidden="true" />
       </button>

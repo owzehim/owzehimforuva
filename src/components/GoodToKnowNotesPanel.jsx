@@ -425,7 +425,7 @@ export function GoodToKnowNotesPanel({
       `}</style>
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="flex items-center gap-1 text-xs font-semibold text-gray-500">
+          <p className="flex items-center text-xs font-semibold text-gray-500">
             가본 사람 한마디
             <InfoTip label="가본 사람 한마디">
               방문자들이 남긴 한마디예요.{' '}

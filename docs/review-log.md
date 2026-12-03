@@ -17,6 +17,18 @@
 
 ---
 
+## 2026-12-03 — ? 아이콘을 제목에 붙이고 말풍선을 리뷰 박스 안에 둠
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `src/components/InfoTip.jsx`, `src/components/SpotCard.jsx`, `src/components/GoodToKnowNotesPanel.jsx`, `tests/leg15InfoTips.test.js`, `docs/review-log.md`(이 기록)
+- **무엇을**: 제목과 ? 사이 간격을 없애 "제목 (?)"처럼 바로 붙였습니다(누르는 영역 24px는 그대로). 말풍선은 리뷰 박스(`data-info-tip-bounds`)의 좌우 끝선을 넘지 않게 위치와 폭을 맞추고, 꼬리는 말풍선 안에 머뭅니다.
+- **왜**: 운영자 요청(말풍선이 화면 가장자리에 너무 붙음).
+- **확인 방법**: `node --test tests/leg15InfoTips.test.js`. DEV 매장 카드에서 ? 누르기.
+- **배포·설정 필요 사항**: 없음(화면만).
+- **영향 범위 / 위험**: 없음.
+
+---
+
 ## 2026-12-03 — 리뷰 수집 방식 안내: 제목 옆 ? 말풍선 (LEG-15)
 
 - **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
