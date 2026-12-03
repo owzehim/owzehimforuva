@@ -111,10 +111,6 @@ function TagBarChart({ tagCounts = {}, reviewCount = 0, criteria = DEFAULT_PLACE
           <p className="text-xs font-semibold text-gray-500">
             멤버 평가
           </p>
-          {/* LEG-15: how these ratings are collected (Omnibus). */}
-          <p className="spot-card-review-source mt-0.5 text-[11px] leading-snug text-gray-500">
-            QR Check-IN으로 방문이 확인된 회원의 평가만 반영합니다.
-          </p>
         </div>
 
         <div className="spot-card-tag-chart-rows flex flex-col gap-2.5 pl-4">

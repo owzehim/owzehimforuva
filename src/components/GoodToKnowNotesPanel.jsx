@@ -425,8 +425,7 @@ export function GoodToKnowNotesPanel({
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="text-xs font-semibold text-gray-500">가본 사람 한마디</p>
-          {/* LEG-15: only notes with the badge come from a QR-confirmed visit. */}
-          <p className="mt-0.5 text-[10px] text-gray-500">최근 10개 · 배지가 있는 한마디만 QR 방문 확인</p>
+          <p className="mt-0.5 text-[10px] text-gray-400">Latest 10</p>
         </div>
         <button
           type="button"
