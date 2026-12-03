@@ -1,0 +1,39 @@
+// The consent screen loads the newest app version itself when the server
+// requires newer documents, instead of asking the member to close the app.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { autoLoadAllowed } from '../src/domain/legalVersionUpdate.js'
+import { loadNewestVersion, markUpdateReady, registerUpdateCheck } from '../src/lib/appUpdate.js'
+
+test('auto-load only when versions differ, and not again in a loop', () => {
+  const now = 1_000_000
+  assert.equal(autoLoadAllowed('2026-12-01-01', '2026-12-01-01', null, now), false, 'same version')
+  assert.equal(autoLoadAllowed(null, '2026-12-01-01', null, now), false, 'no server version')
+  assert.equal(autoLoadAllowed('2026-12-01-01', '2026-11-13-02', null, now), true, 'first time')
+  const justTried = { version: '2026-12-01-01', at: now - 30_000 }
+  assert.equal(autoLoadAllowed('2026-12-01-01', '2026-11-13-02', justTried, now), false, 'just reloaded for this version')
+  const longAgo = { version: '2026-12-01-01', at: now - 3 * 60_000 }
+  assert.equal(autoLoadAllowed('2026-12-01-01', '2026-11-13-02', longAgo, now), true)
+  const otherVersion = { version: '2026-11-13-02', at: now - 1_000 }
+  assert.equal(autoLoadAllowed('2026-12-01-01', '2026-11-13-02', otherVersion, now), true)
+})
+
+test('loadNewestVersion asks for an update and activates it when it arrives', async () => {
+  let activated = 0
+  registerUpdateCheck(async () => {
+    // the service worker finds the new version and reports it as waiting
+    setTimeout(() => markUpdateReady(() => { activated += 1 }), 5)
+  })
+  const result = await loadNewestVersion({ timeoutMs: 1000, reload: () => assert.fail('no plain reload with a service worker') })
+  assert.equal(result, 'applied')
+  assert.equal(activated, 1)
+})
+
+test('the consent screen uses it on open and on a version mismatch', () => {
+  const page = readFileSync('src/pages/LegalConsentPage.jsx', 'utf8')
+  assert.match(page, /requiredVersion !== LEGAL_DOCUMENT_VERSION\) \{\s+startVersionUpdate\(requiredVersion\)/)
+  assert.match(page, /if \(mismatch\) \{[\s\S]*startVersionUpdate\(/)
+  assert.doesNotMatch(page, /앱을 완전히 닫았다가/)
+  assert.match(readFileSync('src/main.jsx', 'utf8'), /registerUpdateCheck\(\(\) => registration\.update\(\)\)/)
+})
