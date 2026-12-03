@@ -37,3 +37,20 @@ test('the consent screen uses it on open and on a version mismatch', () => {
   assert.doesNotMatch(page, /앱을 완전히 닫았다가/)
   assert.match(readFileSync('src/main.jsx', 'utf8'), /registerUpdateCheck\(\(\) => registration\.update\(\)\)/)
 })
+
+test('a failed load (no connection) is not remembered, so it can retry right away', async () => {
+  // A fresh copy of the module: the test above left an update marked as ready.
+  const fresh = await import('../src/lib/appUpdate.js?offline-case')
+  let remembered = 0
+  fresh.registerUpdateCheck(async () => { throw new Error('offline') })
+  const result = await fresh.loadNewestVersion({ timeoutMs: 20, beforeApply: () => { remembered += 1 } })
+  assert.equal(result, 'unavailable')
+  assert.equal(remembered, 0)
+})
+
+test('the consent screen retries by itself when the connection comes back', () => {
+  const page = readFileSync('src/pages/LegalConsentPage.jsx', 'utf8')
+  assert.match(page, /if \(versionUpdate !== 'failed'\) return undefined[\s\S]*addEventListener\('online', retry\)/)
+  assert.match(page, /beforeApply: \(\) => rememberAutoLoadAttempt\(requiredVersion\)/)
+  assert.match(page, /약관 정보를 불러올 수 없어요\. 인터넷 연결을 확인해 주세요\./)
+})

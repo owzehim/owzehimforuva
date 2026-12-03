@@ -60,14 +60,23 @@ export default function LegalConsentPage({ onAccepted, onRetry, statusError = fa
       setVersionUpdate('failed')
       return
     }
-    rememberAutoLoadAttempt(requiredVersion)
     setError('')
     setVersionUpdate('loading')
-    const result = await loadNewestVersion()
+    // Remember the attempt only when the page really reloads, so a failure
+    // caused by no connection can be retried as soon as it comes back.
+    const result = await loadNewestVersion({ beforeApply: () => rememberAutoLoadAttempt(requiredVersion) })
     if (result !== 'applied') setVersionUpdate('failed')
   }, [])
 
   const requiredVersionRef = useRef(null)
+
+  // Like the app's offline screen: once the connection is back, try again by itself.
+  useEffect(() => {
+    if (versionUpdate !== 'failed') return undefined
+    const retry = () => startVersionUpdate(requiredVersionRef.current || 'unknown')
+    window.addEventListener('online', retry)
+    return () => window.removeEventListener('online', retry)
+  }, [versionUpdate, startVersionUpdate])
   useEffect(() => {
     if (statusError) return undefined
     let cancelled = false
