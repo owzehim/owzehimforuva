@@ -28,7 +28,7 @@ test('the bubble opens on tap and is reachable for screen readers', () => {
 test('the "?" sits right after the title and the bubble stays inside the review box', () => {
   const tip = read('src/components/InfoTip.jsx')
   assert.match(tip, /closest\('\[data-info-tip-bounds\]'\)/)
-  assert.match(tip, /-ml-\[3px\]/)
+  assert.match(tip, /-ml-\[1\.75px\]/)
   assert.match(read('src/components/SpotCard.jsx'), /aria-label="리뷰 박스"\s+data-info-tip-bounds/)
   for (const file of ['src/components/SpotCard.jsx', 'src/components/GoodToKnowNotesPanel.jsx']) {
     assert.doesNotMatch(read(file), /flex items-center gap-1[^"]*text-xs font-semibold text-gray-500">\s+(멤버 평가|우슐랭|가본 사람 한마디)/, file)

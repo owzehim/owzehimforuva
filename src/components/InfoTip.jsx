@@ -76,7 +76,7 @@ export default function InfoTip({ label, children }) {
         onPointerDown={stop}
         onTouchStart={stop}
         onMouseDown={stop}
-        className="info-tip-button -my-1 -ml-[3px] -mr-1.5 inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-gray-500 hover:text-gray-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-400 dark:text-gray-400 dark:hover:text-gray-200"
+        className="info-tip-button -my-1 -ml-[1.75px] -mr-1.5 inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-gray-500 hover:text-gray-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-400 dark:text-gray-400 dark:hover:text-gray-200"
       >
         <Question size={13} weight="bold" aria-hidden="true" />
       </button>
