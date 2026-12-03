@@ -32,10 +32,7 @@ export default function LegalConsentPage({ onAccepted, onRetry, statusError = fa
         retry: '다시 확인',
         loadError: '동의 상태를 확인하지 못했습니다. 다시 시도해 주세요.',
         saveError: '동의 내용을 저장하지 못했습니다. 다시 시도해 주세요.',
-        updateRequired: '약관이 새로 바뀌었어요. 최신 버전을 불러올게요.',
-        updating: '최신 버전을 불러오는 중이에요. 잠시만 기다려 주세요.',
-        updateFailed: '최신 버전을 아직 받지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.',
-        updateRetry: '최신 버전 다시 불러오기',
+        updateFailed: '약관 정보를 불러올 수 없어요. 인터넷 연결을 확인해 주세요.',
         working: '저장 중',
       }
     : {
@@ -51,18 +48,15 @@ export default function LegalConsentPage({ onAccepted, onRetry, statusError = fa
         retry: 'Check again',
         loadError: 'We could not check your consent status. Please try again.',
         saveError: 'We could not save your consent. Please try again.',
-        updateRequired: 'The documents have changed. Loading the latest version.',
-        updating: 'Loading the latest version. One moment, please.',
-        updateFailed: 'The latest version could not be loaded yet. Check your connection and try again.',
-        updateRetry: 'Load the latest version again',
+        updateFailed: "We couldn't load the policy information. Please check your internet connection.",
         working: 'Saving',
       }, [language])
   const allChecked = DOCUMENT_KEYS.every((key) => checked[key])
 
   // The app is older than the documents the server requires: load the newest
   // version here instead of asking the member to close and reopen the app.
-  const startVersionUpdate = useCallback(async (requiredVersion, { manual = false } = {}) => {
-    if (!manual && !shouldAutoLoadNewestVersion(requiredVersion, LEGAL_DOCUMENT_VERSION)) {
+  const startVersionUpdate = useCallback(async (requiredVersion) => {
+    if (!shouldAutoLoadNewestVersion(requiredVersion, LEGAL_DOCUMENT_VERSION)) {
       setVersionUpdate('failed')
       return
     }
@@ -109,7 +103,6 @@ export default function LegalConsentPage({ onAccepted, onRetry, statusError = fa
     const mismatch = data?.code === 'version_mismatch' ||
       (invokeError?.context?.status === 409)
     if (mismatch) {
-      setError(labels.updateRequired)
       const requiredVersion = typeof data?.requiredVersion === 'string' ? data.requiredVersion : requiredVersionRef.current
       startVersionUpdate(requiredVersion || 'unknown')
       return
@@ -180,16 +173,8 @@ export default function LegalConsentPage({ onAccepted, onRetry, statusError = fa
         )}
 
         <div className="pt-8">
-          {versionUpdate === 'loading' && (
-            <p className="mb-3 flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300" role="status">
-              <CircleNotch size={16} className="animate-spin" />{labels.updating}
-            </p>
-          )}
           {versionUpdate === 'failed' && (
-            <div className="mb-3 text-sm text-red-600 dark:text-red-400" role="alert">
-              <p>{labels.updateFailed}</p>
-              <button type="button" onClick={() => startVersionUpdate(requiredVersionRef.current || 'unknown', { manual: true })} className="mt-2 font-semibold underline">{labels.updateRetry}</button>
-            </div>
+            <p className="mb-3 text-sm text-red-600 dark:text-red-400" role="alert">{labels.updateFailed}</p>
           )}
           {error && versionUpdate === 'idle' && <p className="mb-3 text-sm text-red-600 dark:text-red-400" role="alert">{error}</p>}
 
