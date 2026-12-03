@@ -13,6 +13,7 @@ import { GoodToKnowNotesPanel } from './GoodToKnowNotesPanel'
 import { sanitizeRichText } from '../lib/sanitizeHtml'
 import { useModalFocus } from '../hooks/useModalFocus'
 import LightboxCloseButton from './LightboxCloseButton'
+import InfoTip from './InfoTip'
 import {
   getCommercialLabelStyle,
   getRestaurantCommercialLabel,
@@ -108,8 +109,9 @@ function TagBarChart({ tagCounts = {}, reviewCount = 0, criteria = DEFAULT_PLACE
     <div className="spot-card-tag-chart pb-0">
       <div className="spot-card-tag-chart-content pt-3">
         <div className="spot-card-tag-chart-heading mb-3">
-          <p className="text-xs font-semibold text-gray-500">
+          <p className="flex items-center gap-1 text-xs font-semibold text-gray-500">
             멤버 평가
+            <InfoTip label="멤버 평가">실제로 매장 방문을 완료한 방문자의 후기만 모아볼 수 있어요.</InfoTip>
           </p>
         </div>
 
@@ -1374,8 +1376,9 @@ function SpotCardSheet({
       style={{ marginTop: spotCardHeightMode === 'full' ? 8 : speechBubbleGapPx }}
     >
       <div className="spot-card-landscape-usullang">
-        <p className="mb-2 text-left text-xs font-semibold text-gray-500">
+        <p className="mb-2 flex items-center gap-1 text-left text-xs font-semibold text-gray-500">
           우슐랭
+          <InfoTip label="우슐랭">UvA-IN 운영진이 직접 매긴 평가예요.</InfoTip>
         </p>
         {spotCardHeightMode === 'full' && showUsullangStars && (
           <div
