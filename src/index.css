@@ -3046,8 +3046,10 @@ select {
 
 /* A form box with an error (wrong or mismatched password): red outline, also
    while focused, overriding the blue focus outline above. src/lib/fieldShake.js */
+/* Same thickness as the blue focus outline (border + 2px ring), selected or not. */
 #root :is(label, div).field-invalid.field-invalid {
   border-color: #ef4444 !important;
+  box-shadow: 0 0 0 2px #ef4444 !important;
 }
 
 #root :is(label, div).field-invalid.field-invalid:focus-within {
