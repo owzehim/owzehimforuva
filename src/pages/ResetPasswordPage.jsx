@@ -316,7 +316,7 @@ export default function ResetPasswordPage() {
             onClick={() => navigate('/login', { replace: true, state: { step: 'forgot' } })}
             className="mt-8 w-full rounded-full bg-orange-500 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-orange-600"
           >
-            새 링크 전송
+            재설정 링크 보내기
           </button>
         </div>
       </main>
