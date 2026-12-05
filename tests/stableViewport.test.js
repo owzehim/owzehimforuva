@@ -59,3 +59,19 @@ test('the stable viewport measures the layout viewport, not window.innerWidth', 
   const source = readFileSync('src/lib/stableViewport.js', 'utf8')
   assert.match(source, /return layoutViewportSize\(document\.documentElement, window\)/)
 })
+
+test('a landscape desktop browser window uses the landscape layout at any height', async () => {
+  const { viewportClasses, layoutHeight, isDesktopBrowser } = await import('../src/lib/stableViewport.js')
+  assert.deepEqual(viewportClasses({ width: 1440, height: 900 }, { desktop: true }),
+    ['vp-landscape', 'vp-h600', 'vp-h639', 'vp-h640', 'vp-h660', 'vp-h700', 'vp-h760', 'vp-desktop'])
+  assert.equal(layoutHeight({ width: 1440, height: 900 }, true), 600)
+  // Touch screens and the installed app keep their real height.
+  assert.deepEqual(viewportClasses({ width: 1440, height: 900 }), ['vp-landscape'])
+  assert.equal(layoutHeight({ width: 1440, height: 900 }, false), 900)
+  // A desktop window taller than wide keeps the portrait layout.
+  assert.deepEqual(viewportClasses({ width: 800, height: 1000 }, { desktop: true }), ['vp-portrait', 'vp-desktop'])
+  const fakeWindow = (matches) => ({ matchMedia: (query) => ({ matches: matches.includes(query) }) })
+  assert.equal(isDesktopBrowser(fakeWindow(['(pointer: fine)', '(hover: hover)', '(display-mode: browser)'])), true)
+  assert.equal(isDesktopBrowser(fakeWindow(['(pointer: fine)', '(hover: hover)'])), false, 'installed app')
+  assert.equal(isDesktopBrowser(fakeWindow(['(display-mode: browser)'])), false, 'touch screen')
+})
