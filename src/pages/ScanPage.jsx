@@ -16,8 +16,20 @@ const STATE = {
   ERROR: 'error',
 }
 
+// A QR opened with the phone camera (or any link) arrives as /scan?t=….
+// Audit U5-scan-link-auto-checkin: such a link may have been sent by someone
+// else, so it waits for the member to press Check-IN.
+function linkedScanFrom(location) {
+  if (location.state?.rawValue) return null
+  const linkedToken = new URLSearchParams(location.search).get('t')
+  return linkedToken ? `${window.location.origin}/scan?t=${encodeURIComponent(linkedToken)}` : null
+}
+
 export default function ScanPage() {
-  const [state, setState] = useState(STATE.SCANNING)
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [pendingLinkScan, setPendingLinkScan] = useState(() => linkedScanFrom(location))
+  const [state, setState] = useState(() => (pendingLinkScan ? STATE.CONFIRM : STATE.SCANNING))
   const [darkMode, setDarkMode] = useState(
     () =>
       typeof document !== 'undefined' &&
@@ -28,9 +40,6 @@ export default function ScanPage() {
   const [errorMsg, setErrorMsg] = useState('')
   const [member, setMember] = useState(null)
   const [scanTime, setScanTime] = useState(null)
-  const [pendingLinkScan, setPendingLinkScan] = useState(null)
-  const navigate = useNavigate()
-  const location = useLocation()
   const handlingRef = useRef(false)
   const processedInitialScanRef = useRef(null)
 
@@ -97,24 +106,17 @@ export default function ScanPage() {
   }, [])
 
   useEffect(() => {
-    // A QR opened with the phone camera arrives as /scan?t=…; one scanned in
-    // the app arrives in the navigation state.
-    const linkedToken = new URLSearchParams(location.search).get('t')
+    // Drop the token from the address bar so a refresh does not check in again.
+    if (new URLSearchParams(location.search).has('t')) {
+      navigate('/scan', { replace: true, state: location.state })
+    }
+
+    // A QR scanned in the app arrives in the navigation state and checks in at once.
     const rawValue = location.state?.rawValue
-      || (linkedToken ? `${window.location.origin}/scan?t=${encodeURIComponent(linkedToken)}` : null)
     if (!rawValue || processedInitialScanRef.current === rawValue) return
 
     processedInitialScanRef.current = rawValue
-    // Drop the token from the address bar so a refresh does not check in again.
-    if (linkedToken) navigate('/scan', { replace: true, state: location.state })
-    if (location.state?.rawValue) {
-      handleScan(rawValue)
-      return
-    }
-    // Audit U5-scan-link-auto-checkin: a /scan?t= link may have been sent by
-    // someone else, so the member must press Check-IN before it is recorded.
-    setPendingLinkScan(rawValue)
-    setState(STATE.CONFIRM)
+    handleScan(rawValue)
   }, [handleScan, location.search, location.state, navigate])
 
   const confirmLinkScan = () => {

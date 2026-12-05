@@ -7,14 +7,15 @@ import { readFileSync } from 'node:fs'
 const page = readFileSync('src/pages/ScanPage.jsx', 'utf8')
 
 test('in-app scans (navigation state) check in immediately', () => {
-  assert.match(page, /if \(location\.state\?\.rawValue\) \{\s*handleScan\(rawValue\)\s*return\s*\}/)
+  assert.match(page, /const rawValue = location\.state\?\.rawValue\s*if \(!rawValue \|\| processedInitialScanRef\.current === rawValue\) return\s*processedInitialScanRef\.current = rawValue\s*handleScan\(rawValue\)/)
 })
 
-test('link scans wait for the Check-IN button', () => {
-  assert.match(page, /setPendingLinkScan\(rawValue\)\s*setState\(STATE\.CONFIRM\)/)
+test('link scans start on the confirm step and wait for the Check-IN button', () => {
+  assert.match(page, /function linkedScanFrom\(location\) \{\s*if \(location\.state\?\.rawValue\) return null/)
+  assert.match(page, /useState\(\(\) => \(pendingLinkScan \? STATE\.CONFIRM : STATE\.SCANNING\)\)/)
   assert.match(page, /onClick=\{confirmLinkScan\}[\s\S]*?>\s*Check-IN\s*<\/button>/)
 })
 
-test('the token still leaves the address bar before anything runs', () => {
-  assert.match(page, /if \(linkedToken\) navigate\('\/scan', \{ replace: true, state: location\.state \}\)/)
+test('the token still leaves the address bar', () => {
+  assert.match(page, /if \(new URLSearchParams\(location\.search\)\.has\('t'\)\) \{\s*navigate\('\/scan', \{ replace: true, state: location\.state \}\)/)
 })

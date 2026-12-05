@@ -16,7 +16,7 @@
     "@sentry/react": "11.8.0",
     "@supabase/supabase-js": "^2.105.1",
     "browser-image-compression": "^2.0.2",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.1",
     "html5-qrcode": "^2.3.8",
     "maplibre-gl": "^6.13.0",
     "react": "^19.2.5",

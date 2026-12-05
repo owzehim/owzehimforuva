@@ -6,6 +6,11 @@ import { hasVerifiedAppLogin, hasActiveDeviceSession, requireVerifiedLoginRespon
 import { readJsonBody, RequestBodyTooLargeError } from '../_shared/readJsonBody.js'
 import { queueAndSendReviewSheetRows } from '../_shared/reviewSheetSync.ts'
 
+async function sha256Hex(value: string) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
+}
+
 Deno.serve(async (req) => {
   const origin = req.headers.get('origin')
   const configuredOrigins = Deno.env.get('CORS_ALLOWED_ORIGINS') || ''
@@ -84,6 +89,26 @@ Deno.serve(async (req) => {
     }
 
     const userId = userData.user.id
+
+    // Each call sends rows to the Master and partner Apps Scripts, so a member
+    // cannot repeat it without limit (audit C-sync-to-sheets-unthrottled-apps-
+    // script-fanout). A normal member sends a review once and may edit it.
+    // If the limiter itself is down, continue: the review must still reach
+    // the Sheets.
+    const { data: allowed, error: limitError } = await admin.rpc('consume_edge_rate_limit', {
+      p_key_hash: await sha256Hex(`sync-to-sheets:${userId}`),
+      p_limit: 20,
+      p_window_seconds: 3600,
+    })
+    if (limitError) {
+      console.error('sync-to-sheets rate limit check failed')
+    } else if (allowed !== true) {
+      return new Response(
+        JSON.stringify({ success: false, message: '요청이 많습니다. 잠시 후 다시 시도해 주세요.' }),
+        { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      )
+    }
+
     const { data: redemption, error: redemptionError } = await admin
       .from('redemptions')
       .select('id, user_id, store_id')
