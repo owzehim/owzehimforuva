@@ -5,6 +5,7 @@ import { sendPasswordResetReturnSignal, updatePasswordFromRecovery } from '../ap
 import { supabase } from '../lib/supabase'
 import { passwordRecoverySupabase } from '../lib/passwordRecoverySupabase'
 import { isEmailLinkSession } from '../domain/auth/recoverySession'
+import { useFeedback } from '../components/feedback/feedbackContext.js'
 
 // Let a long address wrap after the @ before breaking inside a word.
 function formatEmailForWrapping(email) {
@@ -72,7 +73,8 @@ export default function ResetPasswordPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+  // Errors appear as toasts at the top (swipe up to close), not inside the form.
+  const { toast } = useFeedback()
   const [recoveryReady, setRecoveryReady] = useState(false)
   // The link is checked once on arrival; until then show neither the form nor the expired screen.
   const [checkingLink, setCheckingLink] = useState(true)
@@ -183,20 +185,19 @@ export default function ResetPasswordPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setError('')
 
     if (!recoveryReady) {
-      setError('재설정 링크가 만료되었거나 유효하지 않습니다. 새 링크를 요청해주세요.')
+      toast.error('재설정 링크가 만료되었거나 유효하지 않습니다. 새 링크를 요청해주세요.')
       return
     }
 
     if (password.length < 8) {
-      setError('비밀번호는 최소 8자 이상이어야 합니다.')
+      toast.error('비밀번호는 최소 8자 이상이어야 합니다.')
       return
     }
 
     if (password !== confirmPassword) {
-      setError('비밀번호가 일치하지 않습니다.')
+      toast.error('비밀번호가 일치하지 않습니다.')
       return
     }
 
@@ -237,7 +238,7 @@ export default function ResetPasswordPage() {
         navigate('/public', { replace: true })
       }, 5000)
     } catch (err) {
-      setError(err.message || '비밀번호 변경 중 오류가 발생했습니다.')
+      toast.error(err.message || '비밀번호 변경 중 오류가 발생했습니다.')
     } finally {
       setLoading(false)
     }
@@ -369,8 +370,6 @@ export default function ResetPasswordPage() {
                 {showConfirmPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
               </button>
             </div>
-
-            {error && <p className="text-sm text-red-500">{error}</p>}
 
             <button
               type="submit"

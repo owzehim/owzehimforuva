@@ -4,6 +4,7 @@ import { CaretLeft, Eye, EyeSlash } from '@phosphor-icons/react'
 import { useLogin } from '../hooks/useLogin'
 import CaptchaChallenge from '../components/CaptchaChallenge'
 import { isCaptchaEnabled } from '../lib/captcha'
+import { useFeedback } from '../components/feedback/feedbackContext.js'
 
 const KEYBOARD_CLOSE_DELAY_MS = 360
 
@@ -25,6 +26,7 @@ export default function LoginPage() {
     setOtp,
     loading,
     error,
+    errorKey,
     resendSuccess,
     resetSuccess,
     handleCredentialsSubmit,
@@ -38,6 +40,20 @@ export default function LoginPage() {
   } = useLogin()
 
   const isStandaloneStep = step === 'otp' || step === 'forgot'
+
+  // Messages appear as toasts at the top (swipe up to close) instead of text
+  // inside the form, so sending again never moves the form.
+  const { toast } = useFeedback()
+  useEffect(() => {
+    if (error) toast.error(error)
+  }, [error, errorKey, toast])
+  useEffect(() => {
+    if (resetSuccess) toast.success('비밀번호 재설정 링크를 이메일로 보냈습니다.')
+  }, [resetSuccess, toast])
+  useEffect(() => {
+    if (!resendSuccess) return
+    toast.success(step === 'unconfirmed' ? '인증 이메일을 다시 보냈습니다.' : '인증 코드를 다시 보냈습니다.')
+  }, [resendSuccess, step, toast])
   const resetCaptcha = () => {
     setCaptchaToken('')
     setCaptchaResetKey((key) => key + 1)
@@ -210,8 +226,6 @@ export default function LoginPage() {
                   </button>
                 </div>
 
-                {error && <p className="text-sm text-red-500">{error}</p>}
-
                 <CaptchaChallenge onVerify={setCaptchaToken} resetKey={captchaResetKey} />
 
                 <button
@@ -257,13 +271,6 @@ export default function LoginPage() {
                     required
                   />
                 </LoginField>
-
-                {error && <p className="text-sm text-red-500">{error}</p>}
-                {resetSuccess && (
-                  <p className="text-sm leading-relaxed text-green-600">
-                    비밀번호 재설정 링크를 이메일로 보냈습니다.
-                  </p>
-                )}
 
                 <CaptchaChallenge onVerify={setCaptchaToken} resetKey={captchaResetKey} />
               </div>
@@ -312,13 +319,6 @@ export default function LoginPage() {
                 />
               </LoginField>
 
-              {error && <p className="text-center text-sm text-red-500">{error}</p>}
-              {resendSuccess && (
-                <p className="text-center text-sm text-green-600">
-                  인증 코드를 다시 보냈습니다.
-                </p>
-              )}
-
               <CaptchaChallenge onVerify={setCaptchaToken} resetKey={captchaResetKey} />
 
               <button
@@ -349,11 +349,6 @@ export default function LoginPage() {
                 <span className="font-medium text-gray-900 dark:text-white">{email}</span>로 보낸<br />
                 인증 링크를 열고 다시 로그인해주세요.
               </p>
-
-              {error && <p className="text-sm text-red-500">{error}</p>}
-              {resendSuccess && (
-                <p className="text-sm text-green-600">인증 이메일을 다시 보냈습니다.</p>
-              )}
 
               <CaptchaChallenge onVerify={setCaptchaToken} resetKey={captchaResetKey} />
 

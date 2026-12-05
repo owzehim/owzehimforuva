@@ -5,7 +5,7 @@
 // But the state machine logic (step: 'credentials' → 'otp' → 'unconfirmed')
 // is identical and can be ported directly.
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import {
   isOtpExempt,
@@ -102,7 +102,12 @@ export function useLogin() {
   const [password, setPassword] = useState('')
   const [otp, setOtp] = useState('')
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+  // `errorKey` changes on every setError call, so the page can show the same
+  // message again (as a toast) when the member repeats the same mistake.
+  const [errorState, setErrorState] = useState({ text: '', key: 0 })
+  const error = errorState.text
+  const errorKey = errorState.key
+  const setError = useCallback((text) => setErrorState((current) => ({ text, key: current.key + 1 })), [])
   const [resendSuccess, setResendSuccess] = useState(false)
   const [resetSuccess, setResetSuccess] = useState(false)
   const [resetReturnToken, setResetReturnToken] = useState(getPasswordResetReturnToken)
@@ -145,7 +150,7 @@ export function useLogin() {
       window.removeEventListener('pageshow', onVisible)
       window.removeEventListener('focus', onVisible)
     }
-  }, [resetReturnToken])
+  }, [resetReturnToken, setError])
 
   // ── Step 1: submit email + password ──────────────────────────────────────
   const handleCredentialsSubmit = async (e, captchaToken) => {
@@ -335,6 +340,7 @@ export function useLogin() {
     setOtp,
     loading,
     error,
+    errorKey,
     resendSuccess,
     resetSuccess,
     // Actions
