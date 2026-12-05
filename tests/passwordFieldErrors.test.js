@@ -21,7 +21,7 @@ test('the red box outline wins over the blue focus outline', () => {
   assert.match(css, /#root :is\(label, div\)\.field-invalid\.field-invalid \{\s*border-color: #ef4444 !important;\s*box-shadow: 0 0 0 2px #ef4444 !important;/)
 })
 
-test('login: a wrong password goes under the 비밀번호 box, not into a toast', () => {
+test('login: a wrong password goes under the 비밀번호 box', () => {
   const hook = read('src/hooks/useLogin.js')
   const page = read('src/pages/LoginPage.jsx')
   assert.match(hook, /else if \(mapped === WRONG_CREDENTIALS_MESSAGE\) \{\s*setPasswordError\(mapped\)/)

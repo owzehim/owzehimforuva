@@ -5,7 +5,6 @@ import { sendPasswordResetReturnSignal, updatePasswordFromRecovery } from '../ap
 import { supabase } from '../lib/supabase'
 import { passwordRecoverySupabase } from '../lib/passwordRecoverySupabase'
 import { isEmailLinkSession } from '../domain/auth/recoverySession'
-import { useFeedback } from '../components/feedback/feedbackContext.js'
 import { shakeElement, INVALID_FIELD_CLASS } from '../lib/fieldShake'
 import { isSamePasswordError, SAME_PASSWORD_MESSAGE } from '../domain/auth/authRules'
 
@@ -75,8 +74,7 @@ export default function ResetPasswordPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [loading, setLoading] = useState(false)
-  // Other errors appear as toasts at the top (swipe up to close).
-  const { toast } = useFeedback()
+  const [error, setError] = useState('')
   // Mismatch (새 비밀번호 확인) and same-as-old (새 비밀번호) show under their box,
   // which turns red and shakes; `key` restarts the shake for a repeated error.
   const [fieldError, setFieldError] = useState({ field: '', text: '', key: 0 })
@@ -200,14 +198,15 @@ export default function ResetPasswordPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    setError('')
 
     if (!recoveryReady) {
-      toast.error('재설정 링크가 만료되었거나 유효하지 않습니다. 새 링크를 요청해주세요.')
+      setError('재설정 링크가 만료되었거나 유효하지 않습니다. 새 링크를 요청해주세요.')
       return
     }
 
     if (password.length < 8) {
-      toast.error('비밀번호는 최소 8자 이상이어야 합니다.')
+      setError('비밀번호는 최소 8자 이상이어야 합니다.')
       return
     }
 
@@ -254,7 +253,7 @@ export default function ResetPasswordPage() {
       }, 5000)
     } catch (err) {
       if (isSamePasswordError(err?.message)) showFieldError('new', SAME_PASSWORD_MESSAGE)
-      else toast.error(err.message || '비밀번호 변경 중 오류가 발생했습니다.')
+      else setError(err.message || '비밀번호 변경 중 오류가 발생했습니다.')
     } finally {
       setLoading(false)
     }
@@ -402,6 +401,8 @@ export default function ResetPasswordPage() {
               <p role="alert" className="field-error-text">{fieldError.text}</p>
             )}
             </div>
+
+            {error && <p className="text-sm text-red-500">{error}</p>}
 
             <button
               type="submit"

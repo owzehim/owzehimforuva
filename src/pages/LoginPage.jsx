@@ -4,8 +4,7 @@ import { CaretLeft, Eye, EyeSlash } from '@phosphor-icons/react'
 import { useLogin } from '../hooks/useLogin'
 import CaptchaChallenge from '../components/CaptchaChallenge'
 import { isCaptchaEnabled } from '../lib/captcha'
-import { useFeedback } from '../components/feedback/feedbackContext.js'
-import { shakeElement, INVALID_FIELD_CLASS } from '../lib/fieldShake'
+import { shakeElement, INVALID_FIELD_CLASS, VALID_FIELD_CLASS } from '../lib/fieldShake'
 
 const KEYBOARD_CLOSE_DELAY_MS = 360
 
@@ -27,7 +26,6 @@ export default function LoginPage() {
     setOtp,
     loading,
     error,
-    errorKey,
     passwordError,
     passwordErrorKey,
     clearPasswordError,
@@ -45,23 +43,10 @@ export default function LoginPage() {
 
   const isStandaloneStep = step === 'otp' || step === 'forgot'
 
-  // Messages appear as toasts at the top (swipe up to close) instead of text
-  // inside the form, so sending again never moves the form.
-  const { toast } = useFeedback()
   const passwordFieldRef = useRef(null)
   useEffect(() => {
     if (passwordError) shakeElement(passwordFieldRef.current)
   }, [passwordError, passwordErrorKey])
-  useEffect(() => {
-    if (error) toast.error(error)
-  }, [error, errorKey, toast])
-  useEffect(() => {
-    if (resetSuccess) toast.success('비밀번호 재설정 링크를 이메일로 보냈습니다.')
-  }, [resetSuccess, toast])
-  useEffect(() => {
-    if (!resendSuccess) return
-    toast.success(step === 'unconfirmed' ? '인증 이메일을 다시 보냈습니다.' : '인증 코드를 다시 보냈습니다.')
-  }, [resendSuccess, step, toast])
   const resetCaptcha = () => {
     setCaptchaToken('')
     setCaptchaResetKey((key) => key + 1)
@@ -240,6 +225,8 @@ export default function LoginPage() {
                   </button>
                 </div>
 
+                {error && <p className="text-sm text-red-500">{error}</p>}
+
                 <CaptchaChallenge onVerify={setCaptchaToken} resetKey={captchaResetKey} />
 
                 <button
@@ -265,45 +252,63 @@ export default function LoginPage() {
           )}
 
           {step === 'forgot' && (
+            // Portrait: same grid as the login screen (index.css), so the email box
+            // sits where the 이메일 + 비밀번호 boxes are centred and the buttons where
+            // 로그인 and 회원가입 are. Messages sit under the box without moving anything.
             <form onSubmit={submitPasswordReset} className="login-forgot-form relative -translate-y-[56px] space-y-4">
               <div className="login-forgot-info">
                 <div className="login-forgot-heading mb-8 min-h-[176px] pt-[54px] text-left">
                   <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">비밀번호 재설정</h2>
-                  <p className="mt-3 text-sm leading-relaxed text-gray-500 dark:text-gray-400">
-                    가입한 이메일을 입력하면 새 비밀번호를 설정할 수 있는 링크를 보내드립니다.
+                  <p className="mt-3 break-keep text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+                    가입하신 이메일을 입력하시면 새 비밀번호를 설정할 수 있는 링크를 보내드립니다.
                   </p>
                 </div>
 
-                <LoginField label="이메일">
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className={inputClass}
-                    placeholder=""
-                    autoComplete="email"
-                    required
-                  />
-                </LoginField>
-
-                <CaptchaChallenge onVerify={setCaptchaToken} resetKey={captchaResetKey} />
+                <div className="login-forgot-email relative">
+                  <LoginField label="이메일" invalid={Boolean(error)} valid={!error && resetSuccess}>
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className={inputClass}
+                      placeholder=""
+                      autoComplete="email"
+                      required
+                    />
+                  </LoginField>
+                  {error ? (
+                    <p role="alert" className="field-error-text login-forgot-message">{error}</p>
+                  ) : resetSuccess ? (
+                    <p role="status" className="field-success-text login-forgot-message">
+                      비밀번호 재설정 링크를 이메일로 보냈습니다.
+                    </p>
+                  ) : null}
+                </div>
               </div>
 
-              <button
-                type="submit"
-                disabled={loading || (isCaptchaEnabled && !captchaToken)}
-                className="login-forgot-submit mt-5 w-full rounded-full bg-orange-500 py-3 font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-50"
-              >
-                {loading ? '전송 중...' : '재설정 링크 보내기'}
-              </button>
+              <div className="login-forgot-actions space-y-3">
+                <div className="login-forgot-spacer h-4" aria-hidden="true" />
 
-              <button
-                type="button"
-                onClick={handleBack}
-                className="login-forgot-back w-full pt-1 text-xs text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
-              >
-                로그인으로 돌아가기
-              </button>
+                <div className="login-forgot-captcha">
+                  <CaptchaChallenge onVerify={setCaptchaToken} resetKey={captchaResetKey} />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading || (isCaptchaEnabled && !captchaToken)}
+                  className="login-forgot-submit mt-5 w-full rounded-full bg-orange-500 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-50"
+                >
+                  {loading ? '전송 중...' : '재설정 링크 보내기'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleBack}
+                  className="login-forgot-back block w-full pt-2 text-center text-xs text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
+                >
+                  로그인으로 돌아가기
+                </button>
+              </div>
             </form>
           )}
 
@@ -332,6 +337,13 @@ export default function LoginPage() {
                   required
                 />
               </LoginField>
+
+              {error && <p className="text-center text-sm text-red-500">{error}</p>}
+              {resendSuccess && (
+                <p className="text-center text-sm text-green-600">
+                  인증 코드를 다시 보냈습니다.
+                </p>
+              )}
 
               <CaptchaChallenge onVerify={setCaptchaToken} resetKey={captchaResetKey} />
 
@@ -363,6 +375,11 @@ export default function LoginPage() {
                 <span className="font-medium text-gray-900 dark:text-white">{email}</span>로 보낸<br />
                 인증 링크를 열고 다시 로그인해주세요.
               </p>
+
+              {error && <p className="text-sm text-red-500">{error}</p>}
+              {resendSuccess && (
+                <p className="text-sm text-green-600">인증 이메일을 다시 보냈습니다.</p>
+              )}
 
               <CaptchaChallenge onVerify={setCaptchaToken} resetKey={captchaResetKey} />
 
@@ -400,9 +417,10 @@ export default function LoginPage() {
   )
 }
 
-function LoginField({ label, children, invalid = false }) {
+function LoginField({ label, children, invalid = false, valid = false }) {
+  const stateClass = invalid ? `${INVALID_FIELD_CLASS} ` : valid ? `${VALID_FIELD_CLASS} ` : ''
   return (
-    <label className={`${invalid ? `${INVALID_FIELD_CLASS} ` : ''}flex h-[54px] cursor-text flex-col justify-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-2 focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600 dark:border-[#2c2c2e] dark:bg-[#111111]`}>
+    <label className={`${stateClass}flex h-[54px] cursor-text flex-col justify-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-2 focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600 dark:border-[#2c2c2e] dark:bg-[#111111]`}>
       <span className="text-xs font-normal leading-none text-gray-500 dark:text-gray-400">{label}</span>
       {children}
     </label>

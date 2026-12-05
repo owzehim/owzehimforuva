@@ -19,3 +19,6 @@ export function shakeElement(element) {
 
 /** Classes for a box with an error: red outline, also while focused (see index.css). */
 export const INVALID_FIELD_CLASS = 'field-invalid'
+
+/** Classes for a box whose request went through: green outline, also while focused (see index.css). */
+export const VALID_FIELD_CLASS = 'field-valid'
