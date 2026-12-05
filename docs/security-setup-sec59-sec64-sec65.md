@@ -165,3 +165,16 @@ needs credentials for that storage, set as `production-db` environment secrets.
 Keep the age **private key** in the association's password manager with at least two board
 members having access; never in GitHub. The Privacy Policy update (GDPR-22) should mention that
 backups keep data for up to 30 days.
+
+---
+
+## Accepted risk — the login-code endpoint can tell whether an email has an account (security audit 2026-12-04)
+
+**What:** Supabase Auth's email-code endpoint answers differently for an email with no account,
+so someone could check whether an address is registered.
+
+**Why it is accepted:** on hosted Supabase that endpoint cannot be turned off while email +
+password sign-in is on, and the app has no setting that changes its answer. CAPTCHA is required
+on it in DEV and production (checked 2026-12-05: a request without a CAPTCHA token is refused with
+`captcha_failed`), so checking addresses in bulk is not practical. Keep CAPTCHA on for Auth in
+both projects; turning it off reopens this.

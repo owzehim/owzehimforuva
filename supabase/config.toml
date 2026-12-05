@@ -106,3 +106,8 @@ verify_jwt = true
 [functions.send-content-report-notice]
 enabled = true
 verify_jwt = true
+
+[functions.allow-password-change]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/allow-password-change/index.ts"
