@@ -17,6 +17,36 @@
 
 ---
 
+## 2026-12-05 — 보안 검토(2026-12-04) 후속 수정 묶음
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `supabase/functions/complete-login/index.ts`, `supabase/functions/log-redemption/index.ts`, `supabase/functions/sync-to-sheets/index.ts`, `supabase/migrations/20261205100000_reviews_server_created_at.sql`, `supabase/migrations/20261205110000_stamp_daily_store_limit_lock.sql`, `src/pages/ScanPage.jsx`, `package.json`, `package-lock.json`, 테스트 5개(`tests/completeLoginEmailOtpOnly`, `reviewsServerCreatedAt`, `stampDailyStoreLimitLock`, `syncToSheetsRateLimit`, `scanLinkConfirm`), `docs/review-log.md`(이 기록)
+- **무엇을**:
+  1. `complete-login`: 전화번호나 바꾸는 중인 전화번호가 있는 계정은 로그인 마지막 단계를 거부합니다. 앱은 이메일 코드만 쓰므로, 전화 OTP 세션이 이메일 코드 단계로 인정되지 않게 합니다(U1-complete-login-accepts-any-otp-amr).
+  2. `reviews.created_at`을 서버가 정합니다. 노트·댓글에 쓰는 SEC-28 트리거를 `reviews`에도 붙였습니다(U4-reviews-client-created-at).
+  3. 스탬프도 하루 3곳 한도를 지킵니다. 여러 매장을 동시에 찍어도 4번째 매장에는 스탬프가 남지 않습니다. 스탬프 함수가 `claim_redemption_window`와 같은 회원·날짜 잠금을 잡고 오늘 쓴 다른 매장(체크인 또는 스탬프)을 셉니다. 기존 순서(스탬프 → 체크인 기록)와 12-03 "오늘 이미 방문" 확인은 그대로입니다(U2-daily-limit-race-stamp-before-claim).
+  4. `sync-to-sheets`: 회원당 1시간 20회 제한. 넘으면 "요청이 많습니다. 잠시 후 다시 시도해 주세요."(429). 제한 기능 자체가 안 되면 리뷰가 시트에 가도록 그대로 진행합니다(C-sync-to-sheets-unthrottled-apps-script-fanout).
+  5. `dompurify` 3.4.17 → 3.5.1(공개 권고 범위 ≤3.4.18).
+  6. `ScanPage`: 링크 확인 단계를 effect 대신 첫 화면 상태로 정함. 동작은 같고, 직전 push에서 생긴 lint 경고 1개(CI 한도 35 초과로 `build` 실패)를 없앱니다.
+- **왜**: 2026-12-04 보안 검토 결과.
+- **확인 방법**: `node --test tests/completeLoginEmailOtpOnly.test.js tests/reviewsServerCreatedAt.test.js tests/stampDailyStoreLimitLock.test.js tests/syncToSheetsRateLimit.test.js tests/scanLinkConfirm.test.js`. 두 마이그레이션은 DEV에서 되돌리는 트랜잭션으로 검사함: 다른 매장 3곳 뒤 4번째 스탬프 거부, 같은 매장 재방문은 "이미 방문", `created_at`=2099 입력 시 현재 시각 저장.
+- **배포·설정 필요 사항**: 마이그레이션 2개를 DEV → 운영 순서로, 파일 하나와 ledger 한 줄씩. merge 후 Edge Function 배포(`complete-login`, `log-redemption`, `sync-to-sheets`): `./scripts/deploy-functions.ps1 -Project dev|production`. 3번은 마이그레이션과 `log-redemption`을 함께 내야 한도 초과가 올바른 안내로 보입니다(마이그레이션만 먼저면 "스탬프 기록을 처리하지 못했습니다").
+- **영향 범위 / 위험**: 일반 회원 흐름 변화 없음. 운영·DEV 모두 전화번호가 있는 계정 0개 확인(2026-12-05). 되돌리려면 커밋 revert, 스탬프 함수는 `20261203100000` 본문으로 다시 적용, 트리거는 `DROP TRIGGER a_force_server_created_at ON public.reviews`.
+
+---
+
+## 2026-12-05 — 링크로 열린 체크인은 Check-IN 버튼을 눌러야 기록
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `src/pages/ScanPage.jsx`, `tests/scanLinkConfirm.test.js`, `docs/review-log.md`(이 기록)
+- **무엇을**: `/scan?t=…` 주소로 들어온 체크인(휴대폰 기본 카메라로 매장 QR을 찍은 경우, 또는 누군가 보낸 링크)은 바로 기록하지 않고, 같은 화면에 `Check-IN` 버튼 하나만 보여 회원이 눌렀을 때 기록합니다. 앱 안의 QR 스캐너로 찍은 체크인은 지금처럼 바로 기록됩니다. 로그인하지 않은 상태로 링크를 열면 지금처럼 로그인 화면으로 갑니다.
+- **왜**: 보안 검토(2026-12-04, U5-scan-link-auto-checkin). 링크 주소만으로는 매장에서 찍은 것인지 남이 보낸 링크인지 구분할 수 없어, 로그인된 회원이 링크를 열기만 해도 가지 않은 매장에 체크인이 기록될 수 있었습니다(하루 3곳 한도 소모, 실제 방문 때 "Already Checked-IN").
+- **확인 방법**: `node --test tests/scanLinkConfirm.test.js`. DEV에서 로그인한 상태로 휴대폰 카메라로 매장 QR을 찍으면 버튼이 보이고, 누르기 전에는 체크인이 기록되지 않는지 확인.
+- **배포·설정 필요 사항**: 없음(화면만).
+- **영향 범위 / 위험**: 카메라 앱으로 찍는 로그인 회원은 한 번 더 누름. 되돌리려면 이 커밋을 revert.
+
+---
+
 ## 2026-12-03 — 신고 결과 메일의 이의 제기 문구 정리 (LEG-14)
 
 - **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge

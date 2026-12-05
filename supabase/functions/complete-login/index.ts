@@ -25,6 +25,10 @@ function hasAuthMethod(claims: Record<string, unknown>, method: string) {
   )
 }
 
+function hasPhone(user: { phone?: string | null; new_phone?: string | null }) {
+  return String(user.phone || '').trim() !== '' || String(user.new_phone || '').trim() !== ''
+}
+
 Deno.serve(async (req) => {
   const origin = req.headers.get('origin')
   const configuredOrigins = Deno.env.get('CORS_ALLOWED_ORIGINS') || ''
@@ -79,6 +83,13 @@ Deno.serve(async (req) => {
       !otpUser.email_confirmed_at || !passwordUser.email_confirmed_at ||
       String(otpUser.email || '').trim().toLowerCase() !== String(passwordUser.email || '').trim().toLowerCase()
     ) {
+      return json({ success: false, message: '로그인 인증을 다시 시작해주세요.' }, 401)
+    }
+
+    // The app only sends login codes by email. An 'otp' session from a phone
+    // or a pending phone change must never count as the email-code step, even
+    // if the Phone provider is ever switched on.
+    if (hasPhone(otpUser) || hasPhone(passwordUser)) {
       return json({ success: false, message: '로그인 인증을 다시 시작해주세요.' }, 401)
     }
 

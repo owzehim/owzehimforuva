@@ -311,6 +311,11 @@ Deno.serve(async (req) => {
     try {
       stampResult = await recordStampCardVisit(admin, user.id, storeId)
     } catch (stampError) {
+      // The stamp function enforces the same 3-stores-per-day limit under the
+      // check-in day lock, so parallel scans cannot stamp a 4th store.
+      if ((stampError as { message?: string })?.message?.includes('daily_store_limit')) {
+        return dailyStoreLimitResponse()
+      }
       console.error('Stamp card record error:', stampError)
       return new Response(
         JSON.stringify(failedResult('스탬프 기록을 처리하지 못했습니다. 다시 시도해 주세요.')),

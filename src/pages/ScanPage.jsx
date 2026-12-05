@@ -9,14 +9,27 @@ const QRScanner = lazy(() => import('../components/QRScanner'))
 
 const STATE = {
   SCANNING: 'scanning',
+  CONFIRM: 'confirm',
   LOADING: 'loading',
   SUCCESS: 'success',
   ALREADY_CHECKED_IN: 'already-checked-in',
   ERROR: 'error',
 }
 
+// A QR opened with the phone camera (or any link) arrives as /scan?t=….
+// Audit U5-scan-link-auto-checkin: such a link may have been sent by someone
+// else, so it waits for the member to press Check-IN.
+function linkedScanFrom(location) {
+  if (location.state?.rawValue) return null
+  const linkedToken = new URLSearchParams(location.search).get('t')
+  return linkedToken ? `${window.location.origin}/scan?t=${encodeURIComponent(linkedToken)}` : null
+}
+
 export default function ScanPage() {
-  const [state, setState] = useState(STATE.SCANNING)
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [pendingLinkScan, setPendingLinkScan] = useState(() => linkedScanFrom(location))
+  const [state, setState] = useState(() => (pendingLinkScan ? STATE.CONFIRM : STATE.SCANNING))
   const [darkMode, setDarkMode] = useState(
     () =>
       typeof document !== 'undefined' &&
@@ -27,8 +40,6 @@ export default function ScanPage() {
   const [errorMsg, setErrorMsg] = useState('')
   const [member, setMember] = useState(null)
   const [scanTime, setScanTime] = useState(null)
-  const navigate = useNavigate()
-  const location = useLocation()
   const handlingRef = useRef(false)
   const processedInitialScanRef = useRef(null)
 
@@ -95,18 +106,24 @@ export default function ScanPage() {
   }, [])
 
   useEffect(() => {
-    // A QR opened with the phone camera arrives as /scan?t=…; one scanned in
-    // the app arrives in the navigation state.
-    const linkedToken = new URLSearchParams(location.search).get('t')
+    // Drop the token from the address bar so a refresh does not check in again.
+    if (new URLSearchParams(location.search).has('t')) {
+      navigate('/scan', { replace: true, state: location.state })
+    }
+
+    // A QR scanned in the app arrives in the navigation state and checks in at once.
     const rawValue = location.state?.rawValue
-      || (linkedToken ? `${window.location.origin}/scan?t=${encodeURIComponent(linkedToken)}` : null)
     if (!rawValue || processedInitialScanRef.current === rawValue) return
 
     processedInitialScanRef.current = rawValue
-    // Drop the token from the address bar so a refresh does not check in again.
-    if (linkedToken) navigate('/scan', { replace: true, state: location.state })
     handleScan(rawValue)
   }, [handleScan, location.search, location.state, navigate])
+
+  const confirmLinkScan = () => {
+    const rawValue = pendingLinkScan
+    setPendingLinkScan(null)
+    if (rawValue) handleScan(rawValue)
+  }
 
   useEffect(() => {
     if (typeof MutationObserver === 'undefined') return undefined
@@ -396,6 +413,20 @@ export default function ScanPage() {
           </div>
         )}
       </div>
+
+      {state === STATE.CONFIRM && (
+        <div
+          className="fixed left-4 right-4 z-20 flex flex-col gap-4"
+          style={{ bottom: '90px' }}
+        >
+          <button
+            onClick={confirmLinkScan}
+            className="w-full py-3 bg-orange-500 text-white font-semibold rounded-2xl text-sm hover:bg-orange-600 transition-colors"
+          >
+            Check-IN
+          </button>
+        </div>
+      )}
 
       {(state === STATE.SUCCESS || state === STATE.ALREADY_CHECKED_IN || state === STATE.ERROR) && (
         <div
