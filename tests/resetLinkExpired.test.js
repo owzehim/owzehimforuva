@@ -24,3 +24,10 @@ test('재설정 링크 보내기 opens the login page at the 비밀번호 재설
   assert.match(page, /navigate\('\/login', \{ replace: true, state: \{ step: 'forgot' \} \}\)/)
   assert.match(login, /location\.state\?\.step === 'forgot' \? 'forgot' : 'credentials'/)
 })
+
+test('in portrait, 재설정 링크 보내기 sits where 로그인 sits on the login screen, same size', () => {
+  const css = readFileSync('src/index.css', 'utf8')
+  assert.match(page, /reset-expired-action mt-8 w-full rounded-full bg-orange-500 py-3 font-semibold/)
+  assert.match(page, /isCaptchaEnabled \? '205px' : '120px'/)
+  assert.match(css, /\.reset-expired-action \{\s*position: fixed;\s*top: calc\(50dvh \+ \(env\(safe-area-inset-top, 0px\) - env\(safe-area-inset-bottom, 0px\)\) \/ 2 \+ var\(--login-button-offset, 120px\)\);/)
+})

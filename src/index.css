@@ -3165,3 +3165,25 @@ select {
     display: none !important;
   }
 }
+
+/* Expired reset link: in portrait, 재설정 링크 보내기 sits where 로그인 sits on the
+   login screen (fields centred in the safe area, then 60px half field block +
+   the actions above the button; 205px with the captcha, 120px without). */
+.reset-expired-spacer {
+  display: none;
+}
+
+:where(:root.vp-portrait) {
+  .reset-expired-spacer {
+    display: block;
+  }
+
+  .reset-expired-action {
+    position: fixed;
+    top: calc(50dvh + (env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / 2 + var(--login-button-offset, 120px));
+    left: 0;
+    right: 0;
+    width: min(calc(100vw - 48px), 368px);
+    margin: 0 auto;
+  }
+}

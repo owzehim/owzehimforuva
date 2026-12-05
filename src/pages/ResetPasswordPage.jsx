@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase'
 import { passwordRecoverySupabase } from '../lib/passwordRecoverySupabase'
 import { isEmailLinkSession } from '../domain/auth/recoverySession'
 import { shakeElement, INVALID_FIELD_CLASS } from '../lib/fieldShake'
+import { isCaptchaEnabled } from '../lib/captcha'
 import { isSamePasswordError, SAME_PASSWORD_MESSAGE } from '../domain/auth/authRules'
 
 // Let a long address wrap after the @ before breaking inside a word.
@@ -311,10 +312,14 @@ export default function ResetPasswordPage() {
           <p className="mt-3 break-keep text-sm leading-relaxed text-gray-500 dark:text-gray-400">
             재설정 링크가 만료되었거나 이미 사용되었습니다. 새 링크를 요청해 주세요.
           </p>
+          {/* Portrait: the button sits where 로그인 is on the login screen (index.css);
+              the spacer keeps the text where it was. */}
+          <div className="reset-expired-spacer mt-8 h-12" aria-hidden="true" />
           <button
             type="button"
             onClick={() => navigate('/login', { replace: true, state: { step: 'forgot' } })}
-            className="mt-8 w-full rounded-full bg-orange-500 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-orange-600"
+            className="reset-expired-action mt-8 w-full rounded-full bg-orange-500 py-3 font-semibold text-white transition-colors hover:bg-orange-600"
+            style={{ '--login-button-offset': isCaptchaEnabled ? '205px' : '120px' }}
           >
             재설정 링크 보내기
           </button>
