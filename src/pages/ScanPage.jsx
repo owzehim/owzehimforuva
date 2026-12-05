@@ -9,6 +9,7 @@ const QRScanner = lazy(() => import('../components/QRScanner'))
 
 const STATE = {
   SCANNING: 'scanning',
+  CONFIRM: 'confirm',
   LOADING: 'loading',
   SUCCESS: 'success',
   ALREADY_CHECKED_IN: 'already-checked-in',
@@ -27,6 +28,7 @@ export default function ScanPage() {
   const [errorMsg, setErrorMsg] = useState('')
   const [member, setMember] = useState(null)
   const [scanTime, setScanTime] = useState(null)
+  const [pendingLinkScan, setPendingLinkScan] = useState(null)
   const navigate = useNavigate()
   const location = useLocation()
   const handlingRef = useRef(false)
@@ -105,8 +107,21 @@ export default function ScanPage() {
     processedInitialScanRef.current = rawValue
     // Drop the token from the address bar so a refresh does not check in again.
     if (linkedToken) navigate('/scan', { replace: true, state: location.state })
-    handleScan(rawValue)
+    if (location.state?.rawValue) {
+      handleScan(rawValue)
+      return
+    }
+    // Audit U5-scan-link-auto-checkin: a /scan?t= link may have been sent by
+    // someone else, so the member must press Check-IN before it is recorded.
+    setPendingLinkScan(rawValue)
+    setState(STATE.CONFIRM)
   }, [handleScan, location.search, location.state, navigate])
+
+  const confirmLinkScan = () => {
+    const rawValue = pendingLinkScan
+    setPendingLinkScan(null)
+    if (rawValue) handleScan(rawValue)
+  }
 
   useEffect(() => {
     if (typeof MutationObserver === 'undefined') return undefined
@@ -396,6 +411,20 @@ export default function ScanPage() {
           </div>
         )}
       </div>
+
+      {state === STATE.CONFIRM && (
+        <div
+          className="fixed left-4 right-4 z-20 flex flex-col gap-4"
+          style={{ bottom: '90px' }}
+        >
+          <button
+            onClick={confirmLinkScan}
+            className="w-full py-3 bg-orange-500 text-white font-semibold rounded-2xl text-sm hover:bg-orange-600 transition-colors"
+          >
+            Check-IN
+          </button>
+        </div>
+      )}
 
       {(state === STATE.SUCCESS || state === STATE.ALREADY_CHECKED_IN || state === STATE.ERROR) && (
         <div
