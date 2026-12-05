@@ -3,11 +3,15 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import vm from 'node:vm'
 
+// startServiceWorker() from main.jsx, without the first-screen switch and render.
 const source = (await readFile(new URL('../src/main.jsx', import.meta.url), 'utf8'))
-  .split("createRoot(document.getElementById('root'))")[0]
   .replace(/^import .*\r?\n/gm, '')
+  .replace(/function renderApp\(\) \{[\s\S]*?\r?\n\}\r?\n/, '')
+  .split("if ('serviceWorker' in navigator) {")[0]
+  + "\nif ('serviceWorker' in navigator) startServiceWorker()\n"
 
-function runRegistration({ supported = true, rejectUpdate = false } = {}) {
+// `starting`: the app has just started and nothing was touched yet.
+function runRegistration({ supported = true, rejectUpdate = false, starting = false } = {}) {
   let options
   let interval
   let reloads = 0
@@ -21,6 +25,8 @@ function runRegistration({ supported = true, rejectUpdate = false } = {}) {
     navigator: supported ? { serviceWorker: worker } : {}, document,
     window: { location: { reload: () => reloads++ } },
     registerSW: value => { options = value; return () => activations++ },
+    createStartupUpdateWindow: () => (apply) => { if (starting) apply(); return starting },
+    markUpdateReady: () => {},
     setInterval: (callback, milliseconds) => { interval = { callback, milliseconds } },
     console: { warn: () => warnings++, error() {} },
   })
@@ -32,7 +38,13 @@ function runRegistration({ supported = true, rejectUpdate = false } = {}) {
   }
 }
 
-test('first install and waiting updates never request activation or reload the active page', () => {
+test('right after start, before anything is touched, a waiting update is applied', () => {
+  const f = runRegistration({ starting: true })
+  f.options.onNeedRefresh?.()
+  assert.equal(f.activations, 1)
+})
+
+test('during use, waiting updates never request activation or reload the active page', () => {
   const f = runRegistration()
   assert.equal(f.options.immediate, true)
   f.worker.dispatchEvent(new Event('controllerchange'))

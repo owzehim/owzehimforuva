@@ -1,6 +1,7 @@
 // OPS-17: a new app version has finished downloading and is waiting.
-// main.jsx reports it here; the UpdatePrompt card shows it. The app only
-// switches versions when the member taps 업데이트 (never automatically).
+// main.jsx reports it here; the UpdatePrompt card shows it. During a session
+// the app only switches versions when the member taps 업데이트. A start of the
+// app (opened again or reloaded) switches by itself: src/lib/startupUpdate.js.
 
 let applyUpdate = null
 const listeners = new Set()
