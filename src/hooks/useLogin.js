@@ -6,6 +6,7 @@
 // is identical and can be ported directly.
 
 import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import {
   isOtpExempt,
   validateOtpInput,
@@ -89,7 +90,12 @@ export function useLogin() {
   useEffect(() => {
     if (!pendingEmail && getOtpPendingEmail()) clearOtpPendingEmail()
   }, [pendingEmail])
-  const [step, setStep] = useState(pendingEmail ? 'otp' : 'credentials') // 'credentials' | 'otp' | 'unconfirmed'
+  // The expired reset-link screen opens this page straight at 'forgot'.
+  const location = useLocation()
+  const [step, setStep] = useState(() => {
+    if (pendingEmail) return 'otp'
+    return location.state?.step === 'forgot' ? 'forgot' : 'credentials'
+  }) // 'credentials' | 'otp' | 'unconfirmed' | 'forgot'
   const [otpSent, setOtpSent] = useState(Boolean(pendingEmail))
 
   const [email, setEmail] = useState(pendingEmail)

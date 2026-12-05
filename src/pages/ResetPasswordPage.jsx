@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CheckCircle, EnvelopeSimple, Eye, EyeSlash } from '@phosphor-icons/react'
+import { CheckCircle, EnvelopeSimple, Eye, EyeSlash, SpinnerGap, XCircle } from '@phosphor-icons/react'
 import { sendPasswordResetReturnSignal, updatePasswordFromRecovery } from '../api/authRepository'
 import { supabase } from '../lib/supabase'
 import { passwordRecoverySupabase } from '../lib/passwordRecoverySupabase'
@@ -74,6 +74,8 @@ export default function ResetPasswordPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [recoveryReady, setRecoveryReady] = useState(false)
+  // The link is checked once on arrival; until then show neither the form nor the expired screen.
+  const [checkingLink, setCheckingLink] = useState(true)
   const [resetCompleted, setResetCompleted] = useState(false)
   const [recoveryEmail, setRecoveryEmail] = useState('')
   const returnTokenRef = useRef('')
@@ -159,6 +161,8 @@ export default function ResetPasswordPage() {
       } catch (error) {
         console.error('Password recovery session check failed:', error?.message || 'unknown error')
         if (active) setRecoveryReady(false)
+      } finally {
+        if (active) setCheckingLink(false)
       }
     }
     void verifyRecoverySession()
@@ -267,6 +271,37 @@ export default function ResetPasswordPage() {
           <p className="mt-3 text-sm leading-relaxed text-gray-500 dark:text-gray-400">
             새 비밀번호로 로그인을 진행해 주세요
           </p>
+        </div>
+      </main>
+    )
+  }
+
+  if (checkingLink) {
+    return (
+      <main className="phone-app-shell flex min-h-[100dvh] items-center justify-center bg-white px-4 dark:bg-[#121212]" aria-busy="true">
+        <SpinnerGap size={54} weight="bold" color="#f97316" style={{ animation: 'spin 0.8s linear infinite' }} />
+      </main>
+    )
+  }
+
+  // Expired, already used or invalid link. While a change is being saved the
+  // recovery session is signed out on purpose, so not during `loading`.
+  if (!recoveryReady && !loading) {
+    return (
+      <main className="phone-app-shell reset-password-expired flex min-h-[100dvh] items-center justify-center bg-white px-4 text-gray-900 dark:bg-[#121212] dark:text-white">
+        <div className="w-full max-w-sm px-2 text-center">
+          <XCircle size={56} weight="fill" color="#ef4444" className="mx-auto mb-4" />
+          <h1 className="text-2xl font-semibold">링크가 만료되었습니다</h1>
+          <p className="mt-3 break-keep text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+            재설정 링크가 만료되었거나 이미 사용되었습니다. 새 링크를 요청해 주세요.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate('/login', { replace: true, state: { step: 'forgot' } })}
+            className="mt-8 w-full rounded-full bg-orange-500 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-orange-600"
+          >
+            새 링크 전송
+          </button>
         </div>
       </main>
     )
