@@ -17,6 +17,18 @@
 
 ---
 
+## 2026-12-05 — 새 비밀번호 입력칸을 처음 누를 때 가로 화면으로 바뀌던 문제
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `src/lib/stableViewport.js`, `tests/stableViewport.test.js`, `docs/review-log.md`(이 기록)
+- **무엇을**: 화면 크기를 `window.innerWidth/innerHeight` 대신 `document.documentElement.clientWidth/clientHeight`(레이아웃 뷰포트)로 잽니다.
+- **왜**: 입력칸 글자가 16px보다 작으면 iPhone Safari가 처음 누를 때 화면을 확대합니다. 확대되면 `innerWidth`가 줄어, 12-01의 "키보드는 무시" 확인이 이를 실제 크기 변경으로 보고 세로 화면을 가로 레이아웃으로 바꿨습니다. 이미 확대된 상태라 두 번째부터는 생기지 않았습니다. 확대 중 레이아웃이 바뀌어 화면이 끊겨 보였습니다. `clientWidth/clientHeight`는 확대에 따라 바뀌지 않습니다.
+- **확인 방법**: `node --test tests/stableViewport.test.js`. 브라우저 375×812에서 입력칸 포커스 후 `vp-portrait` 유지, 812×375로 돌리면 `vp-landscape` 확인. 실제 확인은 iPhone에서 비밀번호 재설정 링크 → 입력칸 첫 터치.
+- **배포·설정 필요 사항**: 없음(화면 코드만, Edge Function 배포 불필요).
+- **영향 범위 / 위험**: 세로/가로 판단을 쓰는 모든 화면. 실제 회전과 키보드 처리 방식은 그대로입니다. 되돌리려면 커밋 revert.
+
+---
+
 ## 2026-12-05 — 보안 검토(2026-12-04) 남은 항목: 비밀번호 변경 확인, 이메일 링크 페이지, 종료 매장 리뷰
 
 - **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge

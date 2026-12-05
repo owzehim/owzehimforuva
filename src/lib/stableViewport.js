@@ -21,8 +21,22 @@ const TEXT_INPUT_TYPES = new Set(['email', 'number', 'password', 'search', 'tel'
 
 let stable = null
 
+/**
+ * The layout viewport size. window.innerWidth/innerHeight follow zoom on iOS
+ * Safari: tapping a field with text under 16px zooms the page in, the
+ * reported width shrinks, and the old check took that for a real resize and
+ * switched a portrait phone to the landscape layout (first tap only, because
+ * the page stays zoomed). documentElement.clientWidth/clientHeight do not
+ * change with zoom.
+ */
+export function layoutViewportSize(root, win) {
+  const width = root?.clientWidth || win.innerWidth
+  const height = root?.clientHeight || win.innerHeight
+  return { width, height }
+}
+
 function currentSize() {
-  return { width: window.innerWidth, height: window.innerHeight }
+  return layoutViewportSize(document.documentElement, window)
 }
 
 function isTextEntryFocused() {

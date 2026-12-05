@@ -2,7 +2,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { isKeyboardResize, viewportClasses } from '../src/lib/stableViewport.js'
+import { isKeyboardResize, layoutViewportSize, viewportClasses } from '../src/lib/stableViewport.js'
 
 test('keyboard opening in portrait is not treated as a new screen size', () => {
   const portrait = { width: 390, height: 844 }
@@ -41,4 +41,21 @@ test('components use the stable viewport instead of orientation matchMedia', () 
     assert.doesNotMatch(readFileSync(file, 'utf8'), /matchMedia\(\s*['"`]\(orientation/, file)
   }
   assert.match(readFileSync('src/main.jsx', 'utf8'), /import '\.\/lib\/stableViewport\.js'/)
+})
+
+test('zooming in on a field does not change the measured size (iOS auto-zoom)', () => {
+  // Zoomed in after tapping a 14px field, keyboard open: the window reports
+  // the zoomed, keyboard-sized area, which is wider than it is tall.
+  const zoomedWindow = { innerWidth: 341, innerHeight: 300 }
+  const layout = { clientWidth: 390, clientHeight: 664 }
+  assert.deepEqual(layoutViewportSize(layout, zoomedWindow), { width: 390, height: 664 })
+  assert.deepEqual(viewportClasses(layoutViewportSize(layout, zoomedWindow)), ['vp-portrait', 'vp-h700', 'vp-h760'])
+  // Falls back to the window size when the layout size is not available.
+  assert.deepEqual(layoutViewportSize({ clientWidth: 0, clientHeight: 0 }, { innerWidth: 390, innerHeight: 844 }),
+    { width: 390, height: 844 })
+})
+
+test('the stable viewport measures the layout viewport, not window.innerWidth', () => {
+  const source = readFileSync('src/lib/stableViewport.js', 'utf8')
+  assert.match(source, /return layoutViewportSize\(document\.documentElement, window\)/)
 })
