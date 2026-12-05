@@ -1454,7 +1454,7 @@ html:not(.dark) .text-gray-400 {
     margin-bottom: 0 !important;
   }
 
-  .login-forgot-form > .login-forgot-submit {
+  .login-forgot-form .login-forgot-submit {
     position: fixed !important;
     left: calc(50vw + var(--landscape-content-gutter)) !important;
     right: calc(env(safe-area-inset-right, 0px) + var(--landscape-content-gutter)) !important;
@@ -1471,7 +1471,7 @@ html:not(.dark) .text-gray-400 {
     transform: none !important;
   }
 
-  .login-forgot-form > .login-forgot-back {
+  .login-forgot-form .login-forgot-back {
     position: fixed !important;
     left: calc(50vw + var(--landscape-content-gutter)) !important;
     right: calc(env(safe-area-inset-right, 0px) + var(--landscape-content-gutter)) !important;
@@ -3063,4 +3063,127 @@ select {
   line-height: 16px;
   color: #ef4444;
   word-break: keep-all;
+}
+
+/* A box whose request went through (재설정 링크 sent): green outline, same
+   thickness as the blue focus outline, selected or not. src/lib/fieldShake.js */
+#root :is(label, div).field-valid.field-valid,
+#root :is(label, div).field-valid.field-valid:focus-within {
+  border-color: #16a34a !important;
+  box-shadow: 0 0 0 2px #16a34a !important;
+}
+
+.field-success-text {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #16a34a;
+  word-break: keep-all;
+}
+
+/* 비밀번호 재설정: the message sits under the email box without moving anything. */
+.login-forgot-message {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+}
+
+/* 비밀번호 재설정 in portrait: the login screen's grid (see the credentials rules
+   above). The email box is centred where the 이메일 + 비밀번호 boxes are (54 + 12
+   + 54 = 120px), and the actions mirror the login actions, so 재설정 링크 보내기
+   and 로그인으로 돌아가기 land where 로그인 and 회원가입 are. The heading keeps
+   its earlier place. */
+:where(:root.vp-portrait) {
+  .login-landscape-forgot .login-content-shell {
+    display: grid;
+    height: 100dvh;
+    grid-template-rows: minmax(min-content, 1fr) auto minmax(0, 1fr);
+    align-items: stretch;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .login-landscape-forgot .login-content-panel,
+  .login-landscape-forgot .login-forgot-form,
+  .login-landscape-forgot .login-forgot-info {
+    display: contents;
+  }
+
+  .login-landscape-forgot .login-forgot-heading {
+    grid-row: 1;
+    grid-column: 1;
+    align-self: end;
+    margin: 0 0 calc(73.5px + (env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / 2);
+  }
+
+  .login-landscape-forgot .login-forgot-email {
+    grid-row: 2;
+    grid-column: 1;
+    margin: 33px 0;
+  }
+
+  .login-landscape-forgot .login-forgot-actions {
+    grid-row: 3;
+    grid-column: 1;
+    align-self: start;
+    margin: 0;
+    padding-top: 12px;
+    padding-bottom: 72px;
+  }
+}
+
+/* 비밀번호 재설정 in landscape: the actions wrapper adds no box; the captcha stays
+   under the email box and the buttons keep their fixed places. */
+:where(:root.vp-landscape.vp-h600) {
+  .login-forgot-form {
+    grid-template-rows: auto auto !important;
+    align-content: center !important;
+  }
+
+  .login-forgot-form > .login-forgot-info {
+    grid-row: 1 !important;
+  }
+
+  .login-forgot-actions {
+    display: contents !important;
+  }
+
+  .login-forgot-spacer {
+    display: none !important;
+  }
+
+  .login-forgot-captcha:not(:empty) {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    justify-self: center !important;
+    width: min(100%, 360px) !important;
+    margin: 12px 0 0 !important;
+  }
+
+  .login-forgot-captcha:empty {
+    display: none !important;
+  }
+}
+
+/* Expired reset link: in portrait, 재설정 링크 보내기 sits where 로그인 sits on the
+   login screen (fields centred in the safe area, then 60px half field block +
+   the actions above the button; 205px with the captcha, 120px without). */
+.reset-expired-spacer {
+  display: none;
+}
+
+:where(:root.vp-portrait) {
+  .reset-expired-spacer {
+    display: block;
+  }
+
+  .reset-expired-action {
+    position: fixed;
+    top: calc(50dvh + (env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / 2 + var(--login-button-offset, 120px));
+    left: 0;
+    right: 0;
+    width: min(calc(100vw - 48px), 368px);
+    margin: 0 auto;
+  }
 }

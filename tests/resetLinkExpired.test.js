@@ -11,7 +11,7 @@ test('the reset page shows the expired screen (approved text) when the link is n
   assert.match(page, /if \(!recoveryReady && !loading\) \{/)
   assert.match(page, /링크가 만료되었습니다/)
   assert.match(page, /재설정 링크가 만료되었거나 이미 사용되었습니다\. 새 링크를 요청해 주세요\./)
-  assert.match(page, />\s*새 링크 전송\s*</)
+  assert.match(page, />\s*재설정 링크 보내기\s*</)
 })
 
 test('the link is checked before either screen is shown', () => {
@@ -20,7 +20,14 @@ test('the link is checked before either screen is shown', () => {
   assert.ok(page.indexOf('if (checkingLink)') < page.indexOf('if (!recoveryReady && !loading)'))
 })
 
-test('새 링크 전송 opens the login page at the 비밀번호 재설정 step', () => {
+test('재설정 링크 보내기 opens the login page at the 비밀번호 재설정 step', () => {
   assert.match(page, /navigate\('\/login', \{ replace: true, state: \{ step: 'forgot' \} \}\)/)
   assert.match(login, /location\.state\?\.step === 'forgot' \? 'forgot' : 'credentials'/)
+})
+
+test('in portrait, 재설정 링크 보내기 sits where 로그인 sits on the login screen, same size', () => {
+  const css = readFileSync('src/index.css', 'utf8')
+  assert.match(page, /reset-expired-action mt-8 w-full rounded-full bg-orange-500 py-3 font-semibold/)
+  assert.match(page, /isCaptchaEnabled \? '205px' : '120px'/)
+  assert.match(css, /\.reset-expired-action \{\s*position: fixed;\s*top: calc\(50dvh \+ \(env\(safe-area-inset-top, 0px\) - env\(safe-area-inset-bottom, 0px\)\) \/ 2 \+ var\(--login-button-offset, 120px\)\);/)
 })
