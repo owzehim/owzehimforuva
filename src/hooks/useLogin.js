@@ -5,7 +5,8 @@
 // But the state machine logic (step: 'credentials' → 'otp' → 'unconfirmed')
 // is identical and can be ported directly.
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import {
   isOtpExempt,
   validateOtpInput,
@@ -81,6 +82,8 @@ function resetMemberEntryState() {
  * 'unconfirmed' — email not confirmed yet, show resend button
  * 'forgot'      — user requests a password reset email
  */
+const WRONG_CREDENTIALS_MESSAGE = '이메일 주소 또는 비밀번호를 다시 확인해 주세요.'
+
 export function useLogin() {
   const [pendingEmail] = useState(() => {
     const storedEmail = getOtpPendingEmail()
@@ -89,14 +92,27 @@ export function useLogin() {
   useEffect(() => {
     if (!pendingEmail && getOtpPendingEmail()) clearOtpPendingEmail()
   }, [pendingEmail])
-  const [step, setStep] = useState(pendingEmail ? 'otp' : 'credentials') // 'credentials' | 'otp' | 'unconfirmed'
+  // The expired reset-link screen opens this page straight at 'forgot'.
+  const location = useLocation()
+  const [step, setStep] = useState(() => {
+    if (pendingEmail) return 'otp'
+    return location.state?.step === 'forgot' ? 'forgot' : 'credentials'
+  }) // 'credentials' | 'otp' | 'unconfirmed' | 'forgot'
   const [otpSent, setOtpSent] = useState(Boolean(pendingEmail))
 
   const [email, setEmail] = useState(pendingEmail)
   const [password, setPassword] = useState('')
   const [otp, setOtp] = useState('')
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+  // `errorKey` changes on every setError call, so the page can show the same
+  // message again (as a toast) when the member repeats the same mistake.
+  const [errorState, setErrorState] = useState({ text: '', key: 0 })
+  const error = errorState.text
+  const errorKey = errorState.key
+  const setError = useCallback((text) => setErrorState((current) => ({ text, key: current.key + 1 })), [])
+  // A wrong password is shown under the 비밀번호 box (red, shakes), not as a toast.
+  const [passwordErrorState, setPasswordErrorState] = useState({ text: '', key: 0 })
+  const setPasswordError = useCallback((text) => setPasswordErrorState((current) => ({ text, key: current.key + 1 })), [])
   const [resendSuccess, setResendSuccess] = useState(false)
   const [resetSuccess, setResetSuccess] = useState(false)
   const [resetReturnToken, setResetReturnToken] = useState(getPasswordResetReturnToken)
@@ -139,12 +155,13 @@ export function useLogin() {
       window.removeEventListener('pageshow', onVisible)
       window.removeEventListener('focus', onVisible)
     }
-  }, [resetReturnToken])
+  }, [resetReturnToken, setError])
 
   // ── Step 1: submit email + password ──────────────────────────────────────
   const handleCredentialsSubmit = async (e, captchaToken) => {
     e.preventDefault()
     setError('')
+    setPasswordError('')
     setLoading(true)
 
     try {
@@ -173,6 +190,8 @@ export function useLogin() {
       if (mapped === 'EMAIL_NOT_CONFIRMED') {
         // Email exists but not confirmed yet
         setStep('unconfirmed')
+      } else if (mapped === WRONG_CREDENTIALS_MESSAGE) {
+        setPasswordError(mapped)
       } else {
         setError(mapped)
       }
@@ -329,6 +348,10 @@ export function useLogin() {
     setOtp,
     loading,
     error,
+    errorKey,
+    passwordError: passwordErrorState.text,
+    passwordErrorKey: passwordErrorState.key,
+    clearPasswordError: () => { if (passwordErrorState.text) setPasswordError('') },
     resendSuccess,
     resetSuccess,
     // Actions

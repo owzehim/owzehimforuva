@@ -17,6 +17,71 @@
 
 ---
 
+## 2026-12-05 — 빨간 오류 테두리를 파란 선택 테두리와 같은 두께로
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `src/index.css`, `tests/passwordFieldErrors.test.js`, `docs/review-log.md`(이 기록)
+- **무엇을**: 오류가 있는 칸의 빨간 테두리가 선택하지 않았을 때도 파란 선택 테두리와 같은 두께(1px 선 + 2px 링)로 보입니다.
+- **왜**: 사용자 요청. 전에는 선택하지 않은 빨간 칸이 1px라 파란 테두리보다 얇았습니다.
+- **확인 방법**: `node --test tests/passwordFieldErrors.test.js`. 브라우저(375×812): 선택한 이메일 칸 `1px #2563eb + 2px 링`, 선택하지 않은 빨간 비밀번호 칸 `1px #ef4444 + 2px 링`.
+- **배포·설정 필요 사항**: 없음(화면 코드만).
+- **영향 범위 / 위험**: 오류 칸 테두리 모양만. 되돌리려면 커밋 revert.
+
+---
+
+## 2026-12-05 — 비밀번호 오류: 칸 아래 한국어 문구, 빨간 테두리, 흔들림
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `src/lib/fieldShake.js`(새 파일), `src/index.css`, `src/domain/auth/authRules.js`, `src/hooks/useLogin.js`, `src/pages/LoginPage.jsx`, `src/pages/ResetPasswordPage.jsx`, `src/pages/ChangePasswordPage.jsx`, `src/pages/RegistrationPage.jsx`, `tests/passwordFieldErrors.test.js`, `tests/loginToastMessages.test.js`, `docs/review-log.md`(이 기록)
+- **무엇을**:
+  1. 로그인: 잘못된 비밀번호는 알림 대신 비밀번호 칸 아래에 "이메일 주소 또는 비밀번호를 다시 확인해 주세요."를 보이고, 칸이 빨갛게 되며 흔들립니다. 다시 입력하면 사라집니다.
+  2. 새 비밀번호 설정·설정 → 비밀번호 바꾸기: 비밀번호 불일치는 "비밀번호 확인" 칸만, 현재 비밀번호와 같은 새 비밀번호는 "새 비밀번호" 칸에 같은 방식으로 표시. 설정 화면의 틀린 현재 비밀번호는 "현재 비밀번호" 칸.
+  3. 현재 비밀번호와 같은 새 비밀번호에 대한 Supabase 영어 오류를 "새 비밀번호는 현재 비밀번호와 다르게 설정해 주세요."(사용자 승인 문구)로 바꿉니다.
+  4. 회원가입: 비밀번호가 다르면 "비밀번호 확인" 칸만 빨갛고, 그 칸을 벗어날 때 한 번 흔들립니다. 세로 화면에서 "비밀번호가 일치하지 않습니다"가 동의 항목에 가려져 안 보이던 문제도 고쳤습니다(문구가 있는 동안 동의 항목을 한 줄 아래로).
+  5. 그 밖의 문구는 그대로 위쪽 알림. 흔들림은 기기의 "동작 줄이기" 설정을 따릅니다.
+- **왜**: 사용자 요청. 영어로 나오던 오류 문구를 한국어로, 칸 관련 오류는 해당 칸에서 바로 보이게.
+- **확인 방법**: `node --test tests/passwordFieldErrors.test.js tests/loginToastMessages.test.js`. 브라우저(375×812): 로그인 오류 응답에서 비밀번호 칸 빨강·흔들림 1회·알림 없음, 입력하면 사라짐; 회원가입에서 확인 칸만 빨강, 입력 중 흔들림 없음, 벗어날 때 1회, 문구 보임(375×667, 가로도 확인). 새 비밀번호 설정·설정 화면은 로그인 세션이 필요해 코드와 테스트로만 확인.
+- **배포·설정 필요 사항**: 없음(화면 코드만, Edge Function 배포 불필요).
+- **영향 범위 / 위험**: 비밀번호를 입력하는 4개 화면의 오류 표시. 되돌리려면 커밋 revert.
+
+---
+
+## 2026-12-05 — 로그인 화면 안내·오류 문구를 위쪽 알림(토스트)으로
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `src/pages/LoginPage.jsx`, `src/hooks/useLogin.js`, `src/pages/ResetPasswordPage.jsx`, `tests/loginToastMessages.test.js`, `docs/review-log.md`(이 기록)
+- **무엇을**: 로그인·이메일 코드·인증 메일 재전송·비밀번호 재설정 단계와 "새 비밀번호 설정" 화면의 성공/오류 문구를 화면 안 글자 대신 관리자 탭과 같은 위쪽 알림으로 보여줍니다(위로 밀어 닫기, 약 3초 뒤 자동으로 닫힘). 문구는 그대로입니다. 같은 오류가 다시 나도 알림이 다시 뜹니다.
+- **왜**: "비밀번호 재설정 링크를 이메일로 보냈습니다." 같은 문구가 들어갈 때마다 위 요소가 위로 밀려 올라갔습니다.
+- **확인 방법**: `node --test tests/loginToastMessages.test.js`. 브라우저(375×812) 비밀번호 재설정 단계에서 전송 실패 시 위쪽 알림, 버튼 위치 변화 없음(439px → 439px), 두 번째 실패에도 알림 다시 표시.
+- **배포·설정 필요 사항**: 없음(화면 코드만, Edge Function 배포 불필요).
+- **영향 범위 / 위험**: 로그인 흐름 화면의 문구 표시 방식만. 되돌리려면 커밋 revert.
+
+---
+
+## 2026-12-05 — 만료된 비밀번호 재설정 링크: 만료 화면과 새 링크 요청 버튼
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `src/pages/ResetPasswordPage.jsx`, `src/hooks/useLogin.js`, `tests/resetLinkExpired.test.js`, `docs/review-log.md`(이 기록)
+- **무엇을**: 재설정 링크가 만료·사용됨·잘못됨이면 비밀번호 입력 화면 대신 만료 화면을 보여줍니다. 문구(사용자 승인): 제목 "링크가 만료되었습니다", 안내 "재설정 링크가 만료되었거나 이미 사용되었습니다. 새 링크를 요청해 주세요.", 버튼 "새 링크 전송". 버튼은 로그인 화면의 "비밀번호 재설정" 단계(이메일 + CAPTCHA)를 바로 엽니다. 링크를 확인하는 동안에는 로딩 표시만 보입니다.
+- **왜**: 전에는 만료된 링크에서도 입력 화면이 나오고, 비밀번호를 다 입력하고 "비밀번호 변경"을 눌러야 만료를 알 수 있었습니다.
+- **확인 방법**: `node --test tests/resetLinkExpired.test.js`. DEV에서 `/reset-password?token_hash=<아무 값>&type=recovery` → Auth가 "만료/잘못됨"으로 거부 → 만료 화면, "새 링크 전송" → 비밀번호 재설정 단계(세로·가로 확인).
+- **배포·설정 필요 사항**: 없음(화면 코드만, Edge Function 배포 불필요).
+- **영향 범위 / 위험**: 비밀번호 재설정 화면과 로그인 화면 시작 단계만. 회원가입 확인 링크(`/email-confirmed`)는 원래 실패 화면과 재전송이 있어 그대로입니다. 되돌리려면 커밋 revert.
+
+---
+
+## 2026-12-05 — 새 비밀번호 입력칸을 처음 누를 때 가로 화면으로 바뀌던 문제
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `src/lib/stableViewport.js`, `tests/stableViewport.test.js`, `docs/review-log.md`(이 기록)
+- **무엇을**: 화면 크기를 `window.innerWidth/innerHeight` 대신 `document.documentElement.clientWidth/clientHeight`(레이아웃 뷰포트)로 잽니다.
+- **왜**: 입력칸 글자가 16px보다 작으면 iPhone Safari가 처음 누를 때 화면을 확대합니다. 확대되면 `innerWidth`가 줄어, 12-01의 "키보드는 무시" 확인이 이를 실제 크기 변경으로 보고 세로 화면을 가로 레이아웃으로 바꿨습니다. 이미 확대된 상태라 두 번째부터는 생기지 않았습니다. 확대 중 레이아웃이 바뀌어 화면이 끊겨 보였습니다. `clientWidth/clientHeight`는 확대에 따라 바뀌지 않습니다.
+- **확인 방법**: `node --test tests/stableViewport.test.js`. 브라우저 375×812에서 입력칸 포커스 후 `vp-portrait` 유지, 812×375로 돌리면 `vp-landscape` 확인. 실제 확인은 iPhone에서 비밀번호 재설정 링크 → 입력칸 첫 터치.
+- **배포·설정 필요 사항**: 없음(화면 코드만, Edge Function 배포 불필요).
+- **영향 범위 / 위험**: 세로/가로 판단을 쓰는 모든 화면. 실제 회전과 키보드 처리 방식은 그대로입니다. 되돌리려면 커밋 revert.
+
+---
+
 ## 2026-12-05 — 보안 검토(2026-12-04) 남은 항목: 비밀번호 변경 확인, 이메일 링크 페이지, 종료 매장 리뷰
 
 - **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge

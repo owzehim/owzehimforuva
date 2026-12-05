@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CheckCircle, EnvelopeSimple, Eye, EyeSlash } from '@phosphor-icons/react'
+import { CheckCircle, EnvelopeSimple, Eye, EyeSlash, SpinnerGap, XCircle } from '@phosphor-icons/react'
 import { sendPasswordResetReturnSignal, updatePasswordFromRecovery } from '../api/authRepository'
 import { supabase } from '../lib/supabase'
 import { passwordRecoverySupabase } from '../lib/passwordRecoverySupabase'
 import { isEmailLinkSession } from '../domain/auth/recoverySession'
+import { useFeedback } from '../components/feedback/feedbackContext.js'
+import { shakeElement, INVALID_FIELD_CLASS } from '../lib/fieldShake'
+import { isSamePasswordError, SAME_PASSWORD_MESSAGE } from '../domain/auth/authRules'
 
 // Let a long address wrap after the @ before breaking inside a word.
 function formatEmailForWrapping(email) {
@@ -72,8 +75,24 @@ export default function ResetPasswordPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+  // Other errors appear as toasts at the top (swipe up to close).
+  const { toast } = useFeedback()
+  // Mismatch (새 비밀번호 확인) and same-as-old (새 비밀번호) show under their box,
+  // which turns red and shakes; `key` restarts the shake for a repeated error.
+  const [fieldError, setFieldError] = useState({ field: '', text: '', key: 0 })
+  const newFieldRef = useRef(null)
+  const confirmFieldRef = useRef(null)
+  const showFieldError = (field, text) => setFieldError((current) => ({ field, text, key: current.key + 1 }))
+  const clearFieldError = (field) => setFieldError((current) => (
+    current.field === field || (field === 'both' && current.field) ? { field: '', text: '', key: current.key } : current
+  ))
+  useEffect(() => {
+    if (fieldError.field === 'new') shakeElement(newFieldRef.current)
+    if (fieldError.field === 'confirm') shakeElement(confirmFieldRef.current)
+  }, [fieldError.field, fieldError.key])
   const [recoveryReady, setRecoveryReady] = useState(false)
+  // The link is checked once on arrival; until then show neither the form nor the expired screen.
+  const [checkingLink, setCheckingLink] = useState(true)
   const [resetCompleted, setResetCompleted] = useState(false)
   const [recoveryEmail, setRecoveryEmail] = useState('')
   const returnTokenRef = useRef('')
@@ -159,6 +178,8 @@ export default function ResetPasswordPage() {
       } catch (error) {
         console.error('Password recovery session check failed:', error?.message || 'unknown error')
         if (active) setRecoveryReady(false)
+      } finally {
+        if (active) setCheckingLink(false)
       }
     }
     void verifyRecoverySession()
@@ -179,20 +200,19 @@ export default function ResetPasswordPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setError('')
 
     if (!recoveryReady) {
-      setError('재설정 링크가 만료되었거나 유효하지 않습니다. 새 링크를 요청해주세요.')
+      toast.error('재설정 링크가 만료되었거나 유효하지 않습니다. 새 링크를 요청해주세요.')
       return
     }
 
     if (password.length < 8) {
-      setError('비밀번호는 최소 8자 이상이어야 합니다.')
+      toast.error('비밀번호는 최소 8자 이상이어야 합니다.')
       return
     }
 
     if (password !== confirmPassword) {
-      setError('비밀번호가 일치하지 않습니다.')
+      showFieldError('confirm', '비밀번호가 일치하지 않습니다.')
       return
     }
 
@@ -233,7 +253,8 @@ export default function ResetPasswordPage() {
         navigate('/public', { replace: true })
       }, 5000)
     } catch (err) {
-      setError(err.message || '비밀번호 변경 중 오류가 발생했습니다.')
+      if (isSamePasswordError(err?.message)) showFieldError('new', SAME_PASSWORD_MESSAGE)
+      else toast.error(err.message || '비밀번호 변경 중 오류가 발생했습니다.')
     } finally {
       setLoading(false)
     }
@@ -272,6 +293,37 @@ export default function ResetPasswordPage() {
     )
   }
 
+  if (checkingLink) {
+    return (
+      <main className="phone-app-shell flex min-h-[100dvh] items-center justify-center bg-white px-4 dark:bg-[#121212]" aria-busy="true">
+        <SpinnerGap size={54} weight="bold" color="#f97316" style={{ animation: 'spin 0.8s linear infinite' }} />
+      </main>
+    )
+  }
+
+  // Expired, already used or invalid link. While a change is being saved the
+  // recovery session is signed out on purpose, so not during `loading`.
+  if (!recoveryReady && !loading) {
+    return (
+      <main className="phone-app-shell reset-password-expired flex min-h-[100dvh] items-center justify-center bg-white px-4 text-gray-900 dark:bg-[#121212] dark:text-white">
+        <div className="w-full max-w-sm px-2 text-center">
+          <XCircle size={56} weight="fill" color="#ef4444" className="mx-auto mb-4" />
+          <h1 className="text-2xl font-semibold">링크가 만료되었습니다</h1>
+          <p className="mt-3 break-keep text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+            재설정 링크가 만료되었거나 이미 사용되었습니다. 새 링크를 요청해 주세요.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate('/login', { replace: true, state: { step: 'forgot' } })}
+            className="mt-8 w-full rounded-full bg-orange-500 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-orange-600"
+          >
+            새 링크 전송
+          </button>
+        </div>
+      </main>
+    )
+  }
+
   return (
     <div className="phone-app-shell reset-password-page flex min-h-[100dvh] items-start justify-center overflow-hidden bg-white px-4 pt-[16vh]">
       <div className="reset-password-content w-full max-w-sm px-2">
@@ -295,12 +347,16 @@ export default function ResetPasswordPage() {
           </div>
 
           <form onSubmit={handleSubmit} className="reset-password-form space-y-4">
-            <div className="relative">
-              <ResetField label="새 비밀번호">
+            <div>
+            <div ref={newFieldRef} className="relative">
+              <ResetField label="새 비밀번호" invalid={fieldError.field === 'new'}>
                 <input
                   type={showPassword ? 'text' : 'password'}
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value)
+                    clearFieldError('both')
+                  }}
                   className={`${inputClass} pr-9`}
                   required
                 />
@@ -314,13 +370,21 @@ export default function ResetPasswordPage() {
                 {showPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
               </button>
             </div>
+            {fieldError.field === 'new' && (
+              <p role="alert" className="field-error-text">{fieldError.text}</p>
+            )}
+            </div>
 
-            <div className="relative">
-              <ResetField label="새 비밀번호 확인">
+            <div>
+            <div ref={confirmFieldRef} className="relative">
+              <ResetField label="새 비밀번호 확인" invalid={fieldError.field === 'confirm'}>
                 <input
                   type={showConfirmPassword ? 'text' : 'password'}
                   value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  onChange={(e) => {
+                    setConfirmPassword(e.target.value)
+                    clearFieldError('confirm')
+                  }}
                   className={`${inputClass} pr-9`}
                   required
                 />
@@ -334,8 +398,10 @@ export default function ResetPasswordPage() {
                 {showConfirmPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
               </button>
             </div>
-
-            {error && <p className="text-sm text-red-500">{error}</p>}
+            {fieldError.field === 'confirm' && (
+              <p role="alert" className="field-error-text">{fieldError.text}</p>
+            )}
+            </div>
 
             <button
               type="submit"
@@ -351,9 +417,9 @@ export default function ResetPasswordPage() {
   )
 }
 
-function ResetField({ label, children }) {
+function ResetField({ label, children, invalid = false }) {
   return (
-    <label className="flex h-[54px] cursor-text flex-col justify-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-2 focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600">
+    <label className={`${invalid ? `${INVALID_FIELD_CLASS} ` : ''}flex h-[54px] cursor-text flex-col justify-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-2 focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600`}>
       <span className="text-xs font-normal leading-none text-gray-500">{label}</span>
       {children}
     </label>

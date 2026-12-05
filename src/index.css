@@ -2390,6 +2390,11 @@ html:not(.dark) .text-gray-400 {
     margin: 0 !important;
     transform: none !important;
   }
+
+  /* Room for "비밀번호가 일치하지 않습니다" under 비밀번호 확인 while it shows. */
+  .registration-account-step.registration-password-mismatch .registration-account-consents {
+    top: calc(204px + 54px + 6px + 54px + 6px + 54px + 16px + 20px) !important;
+  }
 }
 
 /* Keep event details and photos clear of the bottom tab bar on short phones. */
@@ -3037,4 +3042,25 @@ select {
 
 .admin-edit-popup .admin-edit-actions > button {
   min-height: 44px;
+}
+
+/* A form box with an error (wrong or mismatched password): red outline, also
+   while focused, overriding the blue focus outline above. src/lib/fieldShake.js */
+/* Same thickness as the blue focus outline (border + 2px ring), selected or not. */
+#root :is(label, div).field-invalid.field-invalid {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 0 2px #ef4444 !important;
+}
+
+#root :is(label, div).field-invalid.field-invalid:focus-within {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 0 2px #ef4444 !important;
+}
+
+.field-error-text {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #ef4444;
+  word-break: keep-all;
 }
