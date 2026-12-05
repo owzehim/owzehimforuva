@@ -12,9 +12,16 @@
 //   vp-landscape | vp-portrait          stable orientation
 //   vp-h600, vp-h639, vp-h640,          stable height <= that many CSS px
 //   vp-h660, vp-h700, vp-h760
+//   vp-desktop                          desktop browser window (mouse, not installed)
+//
+// A desktop browser window that is wider than tall uses the landscape layout
+// (the one phones use on their side), whatever its height: its layout height
+// counts as at most DESKTOP_LANDSCAPE_HEIGHT. Touch screens and the installed
+// app keep the real height.
 
 export const VIEWPORT_CHANGE_EVENT = 'uvain:viewportchange'
 const HEIGHT_STEPS = [600, 639, 640, 660, 700, 760]
+export const DESKTOP_LANDSCAPE_HEIGHT = 600
 // A keyboard takes far more than this; browser toolbars that hide and show take less.
 const KEYBOARD_MIN_HEIGHT_PX = 120
 const TEXT_INPUT_TYPES = new Set(['email', 'number', 'password', 'search', 'tel', 'text', 'url', 'date', 'time', 'datetime-local', 'month', 'week'])
@@ -53,15 +60,28 @@ export function isKeyboardResize(previous, next, textEntryFocused) {
     next.height < previous.height - KEYBOARD_MIN_HEIGHT_PX
 }
 
-export function viewportClasses({ width, height }) {
+/** Mouse-driven browser tab, not the installed app and not a touch screen. */
+export function isDesktopBrowser(win = typeof window === 'undefined' ? undefined : window) {
+  const matches = (query) => Boolean(win?.matchMedia?.(query).matches)
+  return matches('(pointer: fine)') && matches('(hover: hover)') && matches('(display-mode: browser)')
+}
+
+/** Height the layout rules use: a landscape desktop window counts as a short screen. */
+export function layoutHeight({ width, height }, desktop = false) {
+  return desktop && width > height ? Math.min(height, DESKTOP_LANDSCAPE_HEIGHT) : height
+}
+
+export function viewportClasses({ width, height }, { desktop = false } = {}) {
   const classes = [width > height ? 'vp-landscape' : 'vp-portrait']
-  for (const step of HEIGHT_STEPS) if (height <= step) classes.push(`vp-h${step}`)
+  const ruleHeight = layoutHeight({ width, height }, desktop)
+  for (const step of HEIGHT_STEPS) if (ruleHeight <= step) classes.push(`vp-h${step}`)
+  if (desktop) classes.push('vp-desktop')
   return classes
 }
 
 function apply() {
   const root = document.documentElement
-  const next = viewportClasses(stable)
+  const next = viewportClasses(stable, { desktop: isDesktopBrowser() })
   const managed = [...root.classList].filter((name) => name.startsWith('vp-'))
   if (managed.length === next.length && next.every((name) => root.classList.contains(name))) return
   root.classList.remove(...managed)
@@ -89,7 +109,7 @@ export function viewportMatches({ orientation, maxHeight, maxWidth, pointer } = 
   const { width, height } = getStableViewport()
   if (orientation === 'landscape' && !(width > height)) return false
   if (orientation === 'portrait' && width > height) return false
-  if (maxHeight != null && height > maxHeight) return false
+  if (maxHeight != null && layoutHeight({ width, height }, isDesktopBrowser()) > maxHeight) return false
   if (maxWidth != null && width > maxWidth) return false
   if (pointer && typeof window !== 'undefined' && !window.matchMedia(`(pointer: ${pointer})`).matches) return false
   return true
