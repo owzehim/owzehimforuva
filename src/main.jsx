@@ -9,17 +9,36 @@ import AppErrorBoundary from './components/AppErrorBoundary.jsx'
 import FeedbackProvider from './components/feedback/FeedbackProvider.jsx'
 import { initErrorMonitoring } from './lib/errorMonitoring.js'
 import { markUpdateReady, registerUpdateCheck } from './lib/appUpdate.js'
+import { createStartupUpdateWindow, switchToWaitingVersionOnStart } from './lib/startupUpdate.js'
 
-if ('serviceWorker' in navigator) {
-  // Download updates quietly. The waiting version activates when every app
-  // window closes, or earlier when the member taps 업데이트 (OPS-17). Active
-  // work is never reloaded without that tap.
-  // OPS-17: when a new version is waiting, offer it in the UpdatePrompt card.
-  // It is only activated when the member taps 업데이트 (updateSW(true)).
+function renderApp() {
+  createRoot(document.getElementById('root')).render(
+    <StrictMode>
+      <AppErrorBoundary>
+        <FeedbackProvider>
+          <App />
+        </FeedbackProvider>
+      </AppErrorBoundary>
+    </StrictMode>,
+  )
+
+  // OPS-05: Sentry loads in the background on deployed previews (and on
+  // production once approved); it never loads in local development.
+  initErrorMonitoring()
+}
+
+function startServiceWorker() {
+  // Updates download quietly. A start of the app (opened again or reloaded)
+  // switches to the newest version (src/lib/startupUpdate.js). Later in a
+  // session the UpdatePrompt card (OPS-17) asks first: a member who is busy
+  // is never reloaded without tapping 업데이트.
+  const applyIfStillStarting = createStartupUpdateWindow()
   const updateSW = registerSW({
     immediate: true,
     onNeedRefresh() {
-      if (typeof markUpdateReady === 'function') markUpdateReady(() => updateSW(true))
+      const apply = () => updateSW(true)
+      if (applyIfStillStarting(apply)) return
+      if (typeof markUpdateReady === 'function') markUpdateReady(apply)
     },
     onRegisteredSW(_swUrl, registration) {
       if (!registration) return
@@ -45,16 +64,13 @@ if ('serviceWorker' in navigator) {
   })
 }
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <AppErrorBoundary>
-      <FeedbackProvider>
-        <App />
-      </FeedbackProvider>
-    </AppErrorBoundary>
-  </StrictMode>,
-)
-
-// OPS-05: Sentry loads in the background on deployed previews (and on
-// production once approved); it never loads in local development.
-initErrorMonitoring()
+if ('serviceWorker' in navigator) {
+  // Before the first screen: a version that is already waiting takes over now.
+  switchToWaitingVersionOnStart().then((reloading) => {
+    if (reloading) return
+    startServiceWorker()
+    renderApp()
+  })
+} else {
+  renderApp()
+}
