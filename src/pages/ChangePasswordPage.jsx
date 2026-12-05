@@ -1,9 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CaretLeft, Eye, EyeSlash } from '@phosphor-icons/react'
 import { updatePassword } from '../api/authRepository'
 import CaptchaChallenge from '../components/CaptchaChallenge'
 import { isCaptchaEnabled } from '../lib/captcha'
+import { shakeElement, INVALID_FIELD_CLASS } from '../lib/fieldShake'
+import { isSamePasswordError, SAME_PASSWORD_MESSAGE } from '../domain/auth/authRules'
+
+// updatePassword (authRepository) throws this when the current password is wrong.
+const WRONG_CURRENT_PASSWORD = '현재 비밀번호가 올바르지 않습니다.'
 
 const copy = {
   back: '\uC124\uC815\uC73C\uB85C \uB3CC\uC544\uAC00\uAE30',
@@ -30,6 +35,22 @@ export default function ChangePasswordPage() {
   const [success, setSuccess] = useState('')
   const [captchaToken, setCaptchaToken] = useState('')
   const [captchaResetKey, setCaptchaResetKey] = useState(0)
+  // Wrong current password, same-as-old and mismatch show under their box,
+  // which turns red and shakes; other messages use the line under the button.
+  const [fieldError, setFieldError] = useState({ field: '', text: '', key: 0 })
+  const currentFieldRef = useRef(null)
+  const newFieldRef = useRef(null)
+  const confirmFieldRef = useRef(null)
+  const showFieldError = (field, text) => setFieldError((state) => ({ field, text, key: state.key + 1 }))
+  const clearFieldError = (...fields) => setFieldError((state) => (
+    fields.includes(state.field) ? { field: '', text: '', key: state.key } : state
+  ))
+  const shakeTarget = fieldError.field
+  useEffect(() => {
+    if (shakeTarget === 'current') shakeElement(currentFieldRef.current)
+    if (shakeTarget === 'new') shakeElement(newFieldRef.current)
+    if (shakeTarget === 'confirm') shakeElement(confirmFieldRef.current)
+  }, [shakeTarget, fieldError.key])
   const resetCaptcha = () => {
     setCaptchaToken('')
     setCaptchaResetKey((key) => key + 1)
@@ -39,13 +60,14 @@ export default function ChangePasswordPage() {
     event.preventDefault()
     setError('')
     setSuccess('')
+    clearFieldError('current', 'new', 'confirm')
 
     if (newPassword.length < 8) {
       setError(copy.tooShort)
       return
     }
     if (newPassword !== confirmPassword) {
-      setError(copy.mismatch)
+      showFieldError('confirm', copy.mismatch)
       return
     }
 
@@ -57,7 +79,9 @@ export default function ChangePasswordPage() {
       setCurrentPassword('')
       setConfirmPassword('')
     } catch (err) {
-      setError(err.message || copy.error)
+      if (err?.message === WRONG_CURRENT_PASSWORD) showFieldError('current', WRONG_CURRENT_PASSWORD)
+      else if (isSamePasswordError(err?.message)) showFieldError('new', SAME_PASSWORD_MESSAGE)
+      else setError(err.message || copy.error)
     } finally {
       setLoading(false)
       if (isCaptchaEnabled) resetCaptcha()
@@ -84,9 +108,28 @@ export default function ChangePasswordPage() {
           </div>
 
           <div className="settings-password-fields relative -translate-y-9 space-y-4">
-            <PasswordField label={copy.currentPassword} value={currentPassword} onChange={setCurrentPassword} autoComplete="current-password" />
-            <PasswordField label={copy.newPassword} value={newPassword} onChange={setNewPassword} />
-            <PasswordField label={copy.confirmPassword} value={confirmPassword} onChange={setConfirmPassword} />
+            <PasswordField
+              label={copy.currentPassword}
+              value={currentPassword}
+              onChange={(value) => { setCurrentPassword(value); clearFieldError('current') }}
+              autoComplete="current-password"
+              fieldRef={currentFieldRef}
+              error={fieldError.field === 'current' ? fieldError.text : ''}
+            />
+            <PasswordField
+              label={copy.newPassword}
+              value={newPassword}
+              onChange={(value) => { setNewPassword(value); clearFieldError('new', 'confirm') }}
+              fieldRef={newFieldRef}
+              error={fieldError.field === 'new' ? fieldError.text : ''}
+            />
+            <PasswordField
+              label={copy.confirmPassword}
+              value={confirmPassword}
+              onChange={(value) => { setConfirmPassword(value); clearFieldError('confirm') }}
+              fieldRef={confirmFieldRef}
+              error={fieldError.field === 'confirm' ? fieldError.text : ''}
+            />
 
             <CaptchaChallenge onVerify={setCaptchaToken} resetKey={captchaResetKey} />
 
@@ -113,12 +156,13 @@ export default function ChangePasswordPage() {
   )
 }
 
-function PasswordField({ label, value, onChange, autoComplete = 'new-password' }) {
+function PasswordField({ label, value, onChange, autoComplete = 'new-password', fieldRef, error = '' }) {
   const [visible, setVisible] = useState(false)
   const isSecret = autoComplete !== 'one-time-code'
 
   return (
-    <div className="flex h-[54px] items-center rounded-lg border border-gray-300 bg-white px-3 py-2 focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600 dark:border-[#2c2c2e] dark:bg-[#111111]">
+    <div>
+    <div ref={fieldRef} className={`${error ? `${INVALID_FIELD_CLASS} ` : ''}flex h-[54px] items-center rounded-lg border border-gray-300 bg-white px-3 py-2 focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600 dark:border-[#2c2c2e] dark:bg-[#111111]`}>
       <label className="flex min-w-0 flex-1 cursor-text flex-col justify-center gap-1">
         <span className="text-xs font-normal leading-none text-gray-500 dark:text-gray-400">{label}</span>
         <input
@@ -140,6 +184,8 @@ function PasswordField({ label, value, onChange, autoComplete = 'new-password' }
           {visible ? <EyeSlash size={18} /> : <Eye size={18} />}
         </button>
       )}
+    </div>
+    {error && <p role="alert" className="field-error-text">{error}</p>}
     </div>
   )
 }

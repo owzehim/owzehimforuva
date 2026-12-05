@@ -6,6 +6,8 @@ import { supabase } from '../lib/supabase'
 import { passwordRecoverySupabase } from '../lib/passwordRecoverySupabase'
 import { isEmailLinkSession } from '../domain/auth/recoverySession'
 import { useFeedback } from '../components/feedback/feedbackContext.js'
+import { shakeElement, INVALID_FIELD_CLASS } from '../lib/fieldShake'
+import { isSamePasswordError, SAME_PASSWORD_MESSAGE } from '../domain/auth/authRules'
 
 // Let a long address wrap after the @ before breaking inside a word.
 function formatEmailForWrapping(email) {
@@ -73,8 +75,21 @@ export default function ResetPasswordPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [loading, setLoading] = useState(false)
-  // Errors appear as toasts at the top (swipe up to close), not inside the form.
+  // Other errors appear as toasts at the top (swipe up to close).
   const { toast } = useFeedback()
+  // Mismatch (새 비밀번호 확인) and same-as-old (새 비밀번호) show under their box,
+  // which turns red and shakes; `key` restarts the shake for a repeated error.
+  const [fieldError, setFieldError] = useState({ field: '', text: '', key: 0 })
+  const newFieldRef = useRef(null)
+  const confirmFieldRef = useRef(null)
+  const showFieldError = (field, text) => setFieldError((current) => ({ field, text, key: current.key + 1 }))
+  const clearFieldError = (field) => setFieldError((current) => (
+    current.field === field || (field === 'both' && current.field) ? { field: '', text: '', key: current.key } : current
+  ))
+  useEffect(() => {
+    if (fieldError.field === 'new') shakeElement(newFieldRef.current)
+    if (fieldError.field === 'confirm') shakeElement(confirmFieldRef.current)
+  }, [fieldError.field, fieldError.key])
   const [recoveryReady, setRecoveryReady] = useState(false)
   // The link is checked once on arrival; until then show neither the form nor the expired screen.
   const [checkingLink, setCheckingLink] = useState(true)
@@ -197,7 +212,7 @@ export default function ResetPasswordPage() {
     }
 
     if (password !== confirmPassword) {
-      toast.error('비밀번호가 일치하지 않습니다.')
+      showFieldError('confirm', '비밀번호가 일치하지 않습니다.')
       return
     }
 
@@ -238,7 +253,8 @@ export default function ResetPasswordPage() {
         navigate('/public', { replace: true })
       }, 5000)
     } catch (err) {
-      toast.error(err.message || '비밀번호 변경 중 오류가 발생했습니다.')
+      if (isSamePasswordError(err?.message)) showFieldError('new', SAME_PASSWORD_MESSAGE)
+      else toast.error(err.message || '비밀번호 변경 중 오류가 발생했습니다.')
     } finally {
       setLoading(false)
     }
@@ -331,12 +347,16 @@ export default function ResetPasswordPage() {
           </div>
 
           <form onSubmit={handleSubmit} className="reset-password-form space-y-4">
-            <div className="relative">
-              <ResetField label="새 비밀번호">
+            <div>
+            <div ref={newFieldRef} className="relative">
+              <ResetField label="새 비밀번호" invalid={fieldError.field === 'new'}>
                 <input
                   type={showPassword ? 'text' : 'password'}
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value)
+                    clearFieldError('both')
+                  }}
                   className={`${inputClass} pr-9`}
                   required
                 />
@@ -350,13 +370,21 @@ export default function ResetPasswordPage() {
                 {showPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
               </button>
             </div>
+            {fieldError.field === 'new' && (
+              <p role="alert" className="field-error-text">{fieldError.text}</p>
+            )}
+            </div>
 
-            <div className="relative">
-              <ResetField label="새 비밀번호 확인">
+            <div>
+            <div ref={confirmFieldRef} className="relative">
+              <ResetField label="새 비밀번호 확인" invalid={fieldError.field === 'confirm'}>
                 <input
                   type={showConfirmPassword ? 'text' : 'password'}
                   value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  onChange={(e) => {
+                    setConfirmPassword(e.target.value)
+                    clearFieldError('confirm')
+                  }}
                   className={`${inputClass} pr-9`}
                   required
                 />
@@ -369,6 +397,10 @@ export default function ResetPasswordPage() {
               >
                 {showConfirmPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
               </button>
+            </div>
+            {fieldError.field === 'confirm' && (
+              <p role="alert" className="field-error-text">{fieldError.text}</p>
+            )}
             </div>
 
             <button
@@ -385,9 +417,9 @@ export default function ResetPasswordPage() {
   )
 }
 
-function ResetField({ label, children }) {
+function ResetField({ label, children, invalid = false }) {
   return (
-    <label className="flex h-[54px] cursor-text flex-col justify-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-2 focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600">
+    <label className={`${invalid ? `${INVALID_FIELD_CLASS} ` : ''}flex h-[54px] cursor-text flex-col justify-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-2 focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600`}>
       <span className="text-xs font-normal leading-none text-gray-500">{label}</span>
       {children}
     </label>

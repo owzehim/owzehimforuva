@@ -25,7 +25,7 @@ test('the same error twice still shows a toast each time', () => {
   assert.match(hook, /setErrorState\(\(current\) => \(\{ text, key: current\.key \+ 1 \}\)\)/)
 })
 
-test('the 새 비밀번호 설정 page shows its errors as toasts', () => {
+test('the 새 비밀번호 설정 page shows its other errors as toasts', () => {
   assert.doesNotMatch(reset, /setError\(|\{error && <p/)
-  assert.match(reset, /toast\.error\('비밀번호가 일치하지 않습니다\.'\)/)
+  assert.match(reset, /toast\.error\('비밀번호는 최소 8자 이상이어야 합니다\.'\)/)
 })

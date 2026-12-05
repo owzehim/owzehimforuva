@@ -82,6 +82,8 @@ function resetMemberEntryState() {
  * 'unconfirmed' — email not confirmed yet, show resend button
  * 'forgot'      — user requests a password reset email
  */
+const WRONG_CREDENTIALS_MESSAGE = '이메일 주소 또는 비밀번호를 다시 확인해 주세요.'
+
 export function useLogin() {
   const [pendingEmail] = useState(() => {
     const storedEmail = getOtpPendingEmail()
@@ -108,6 +110,9 @@ export function useLogin() {
   const error = errorState.text
   const errorKey = errorState.key
   const setError = useCallback((text) => setErrorState((current) => ({ text, key: current.key + 1 })), [])
+  // A wrong password is shown under the 비밀번호 box (red, shakes), not as a toast.
+  const [passwordErrorState, setPasswordErrorState] = useState({ text: '', key: 0 })
+  const setPasswordError = useCallback((text) => setPasswordErrorState((current) => ({ text, key: current.key + 1 })), [])
   const [resendSuccess, setResendSuccess] = useState(false)
   const [resetSuccess, setResetSuccess] = useState(false)
   const [resetReturnToken, setResetReturnToken] = useState(getPasswordResetReturnToken)
@@ -156,6 +161,7 @@ export function useLogin() {
   const handleCredentialsSubmit = async (e, captchaToken) => {
     e.preventDefault()
     setError('')
+    setPasswordError('')
     setLoading(true)
 
     try {
@@ -184,6 +190,8 @@ export function useLogin() {
       if (mapped === 'EMAIL_NOT_CONFIRMED') {
         // Email exists but not confirmed yet
         setStep('unconfirmed')
+      } else if (mapped === WRONG_CREDENTIALS_MESSAGE) {
+        setPasswordError(mapped)
       } else {
         setError(mapped)
       }
@@ -341,6 +349,9 @@ export function useLogin() {
     loading,
     error,
     errorKey,
+    passwordError: passwordErrorState.text,
+    passwordErrorKey: passwordErrorState.key,
+    clearPasswordError: () => { if (passwordErrorState.text) setPasswordError('') },
     resendSuccess,
     resetSuccess,
     // Actions

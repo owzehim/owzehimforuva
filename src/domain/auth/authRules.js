@@ -78,3 +78,11 @@ export function mapAuthError(supabaseMessage) {
 
   return supabaseMessage
 }
+
+/** Supabase Auth refuses a new password equal to the current one (error_code same_password). */
+export function isSamePasswordError(message) {
+  const msg = String(message || '').toLowerCase()
+  return msg.includes('same_password') || msg.includes('different from the old password')
+}
+
+export const SAME_PASSWORD_MESSAGE = '새 비밀번호는 현재 비밀번호와 다르게 설정해 주세요.'

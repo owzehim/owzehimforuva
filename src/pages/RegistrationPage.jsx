@@ -5,6 +5,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { viewportMatches } from '../lib/stableViewport';
+import { shakeElement, INVALID_FIELD_CLASS } from '../lib/fieldShake';
 import { useNavigate } from 'react-router-dom';
 import { Camera, CaretDown, CaretLeft, CheckCircle, EnvelopeSimple, Eye, EyeSlash, UserCircle, XCircle } from '@phosphor-icons/react';
 import Cropper from 'react-easy-crop';
@@ -1172,7 +1173,7 @@ export default function RegistrationPage() {
 
   return (
     <div
-      className={`phone-app-shell viewport-height-shell registration-page-enter ${visibleStep === 'about' ? 'registration-about-step' : ''} ${visibleStep === 'academic' ? 'registration-academic-step' : ''} ${visibleStep === 'account' ? 'registration-account-step' : ''}`}
+      className={`phone-app-shell viewport-height-shell registration-page-enter ${visibleStep === 'about' ? 'registration-about-step' : ''} ${visibleStep === 'academic' ? 'registration-academic-step' : ''} ${visibleStep === 'account' ? 'registration-account-step' : ''} ${formData.password && formData.confirmPassword && formData.password !== formData.confirmPassword ? 'registration-password-mismatch' : ''}`}
       onDragStart={(event) => event.preventDefault()}
       style={{
         ...s.page,
@@ -1720,7 +1721,11 @@ function AccountStep({
                 </button>
               </div>
             </Field>
-            <Field label={t.confirmPassword} id="confirmPassword">
+            <Field
+              label={t.confirmPassword}
+              id="confirmPassword"
+              className={formData.password && formData.confirmPassword && formData.password !== formData.confirmPassword ? INVALID_FIELD_CLASS : ''}
+            >
               <div style={s.passwordInputRow}>
                 <input
                   id="confirmPassword"
@@ -1728,6 +1733,13 @@ function AccountStep({
                   name="confirmPassword"
                   value={formData.confirmPassword}
                   onChange={handleChange}
+                  onBlur={(event) => {
+                    // Shake once when leaving the box with a mismatch (not while typing,
+                    // and not when the tap went to this box's own show/hide button).
+                    const box = event.currentTarget.closest('.registration-field')
+                    if (box && box.contains(event.relatedTarget)) return
+                    if (formData.password && formData.confirmPassword && formData.password !== formData.confirmPassword) shakeElement(box)
+                  }}
                   minLength={8}
                   style={{ ...s.input, paddingRight: '44px' }}
                   autoComplete="new-password"
