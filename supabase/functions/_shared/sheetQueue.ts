@@ -8,7 +8,7 @@ export const SHEET_RETRY_ALERT_ATTEMPTS = REWARD_CLAIM_ALERT_ATTEMPTS
 export const SHEET_QUEUE_TABLE = 'sheet_queue'
 export type SheetQueueKind = 'checkin' | 'review' | 'reward_claim'
 
-type QueueRow = { id: number, attempts: number }
+type QueueRow = { id: number, attempts: number, redemption_id?: number | string, target?: string }
 
 // FUNC-16: a new row is sent right away by the request that queued it. The
 // retry job may pick it up only after this delay, so the direct send and a
@@ -20,12 +20,29 @@ export function firstRetryAt(now = Date.now()) {
   return new Date(now + FIRST_RETRY_DELAY_MS).toISOString()
 }
 
+/**
+ * A review or stamp-claim update whose check-in row is not in the Sheet. If the
+ * check-in row is no longer waiting to be written, an admin deleted it on
+ * purpose: give up instead of retrying every day. The app never writes it back.
+ * If the check-in row is still queued, keep retrying until it is written.
+ */
+async function sheetRowWasDeleted(admin: any, table: string, row: QueueRow, result: SheetSendResult) {
+  if (result.errorCode !== 'row_missing' || row.redemption_id == null || !row.target) return false
+  const { count, error } = await admin
+    .from(table)
+    .select('id', { count: 'exact', head: true })
+    .eq('kind', 'checkin')
+    .eq('redemption_id', row.redemption_id)
+    .eq('target', row.target)
+  return !error && count === 0
+}
+
 /** Remove a row once the Sheet confirmed it (or it must not be sent); otherwise back off. */
 export async function settleSheetQueueRow(admin: any, table: string, row: QueueRow, result: SheetSendResult) {
-  if (result.ok || result.skipped || result.drop) {
+  if (result.ok || result.skipped || result.drop || await sheetRowWasDeleted(admin, table, row, result)) {
     const { error } = await admin.from(table).delete().eq('id', row.id)
     if (error) console.error(`${table} row could not be cleared`)
-    return
+    return true
   }
   const attempts = (row.attempts || 0) + 1
   const { error } = await admin.from(table).update({
@@ -34,6 +51,7 @@ export async function settleSheetQueueRow(admin: any, table: string, row: QueueR
     last_error: String(result.errorCode || 'unknown').slice(0, 60),
   }).eq('id', row.id)
   if (error) console.error(`${table} row could not be updated`)
+  return false
 }
 
 /** Send every row of this batch, never throwing; failures stay queued. */
@@ -76,8 +94,8 @@ export async function retryDueSheetQueueRows<T extends QueueRow>(
     // Stay inside the caller's time budget; the rest waits for the next run.
     if (Date.now() >= deadline) break
     const result: SheetSendResult = await send(row).catch(() => ({ ok: false, errorCode: 'unexpected' }))
-    await settleSheetQueueRow(admin, table, row, result)
-    if (result.ok || result.skipped || result.drop) synced += 1
+    const cleared = await settleSheetQueueRow(admin, table, row, result)
+    if (cleared) synced += 1
     else failed += 1
   }
 

@@ -42,7 +42,11 @@ export async function postToAppsScript(
     // HTTP 200 alone does not prove Apps Script applied the Sheet update.
     if (!result || typeof result !== 'object' || Array.isArray(result) || result.success !== true) {
       const message = typeof result?.error === 'string' ? result.error.toLowerCase() : ''
-      const errorCode = message === 'unauthorized'
+      // The Sheet row this update belongs to is not there (an admin deleted it).
+      // The queue decides whether to give up (see sheetQueue.ts).
+      const errorCode = message.includes('row not found')
+        ? 'row_missing'
+        : message === 'unauthorized'
         ? 'auth_rejected'
         : message.includes('partnership_id')
           ? 'partnership_mismatch'

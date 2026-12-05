@@ -17,6 +17,18 @@
 
 ---
 
+## 2026-12-05 — 시트에서 지운 체크인 행은 다시 시도하지 않음
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `supabase/functions/_shared/appsScriptPost.ts`, `supabase/functions/_shared/sheetQueue.ts`, `tests/sheetRowDeleted.test.js`(새로), `docs/review-log.md`(이 기록)
+- **무엇을**: 관리자가 Google Sheet에서 체크인 행을 지운 뒤 그 방문에 리뷰나 스탬프 사용이 생기면, Apps Script가 "row not found"로 답합니다. 이제 그 업데이트는 재시도 목록(`sheet_queue`)에서 지워지고 다시 보내지 않습니다. 시트에 행을 다시 만들지도 않습니다. 단, 그 체크인 행이 아직 시트에 쓰이기를 기다리는 중(재시도 목록에 있음)이면 지금처럼 계속 재시도합니다.
+- **왜**: 전에는 지운 행에 대한 업데이트가 하루 한 번씩 끝없이 재시도되고, 8번 뒤에는 "stuck"으로 집계됐습니다. 사용자는 시트에서 지운 행이 돌아오지 않기를 원합니다(앱은 시트 전체를 다시 맞추지 않고 행마다 한 번씩만 씁니다).
+- **확인 방법**: `node --test tests/sheetRowDeleted.test.js`.
+- **배포·설정 필요 사항**: merge 후 Edge Function 배포 `./scripts/deploy-functions.ps1 -Project dev`, 그 다음 `-Project production` (공용 파일이 바뀌어 시트에 쓰는 함수들이 다시 배포됩니다). DB·Apps Script 변경 없음.
+- **영향 범위 / 위험**: 시트 재시도 처리만. 되돌리려면 커밋 revert 후 함수 재배포.
+
+---
+
 ## 2026-12-05 — 만료된 재설정 링크 화면 버튼 위치·크기
 
 - **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
