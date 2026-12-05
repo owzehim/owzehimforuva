@@ -17,6 +17,22 @@
 
 ---
 
+## 2026-12-05 — 보안 검토(2026-12-04) 남은 항목: 비밀번호 변경 확인, 이메일 링크 페이지, 종료 매장 리뷰
+
+- **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge
+- **바꾼 파일**: `supabase/migrations/20261205120000_reviews_block_archived_store.sql`, `supabase/migrations/20261205130000_password_change_guard.sql`, `supabase/functions/allow-password-change/`(새 함수), `supabase/config.toml`, `src/api/authRepository.js`, `src/lib/supabase.js`, `src/lib/emailLinkSupabase.js`(새 파일), `src/pages/EmailConfirmedPage.jsx`, `docs/security-setup-sec59-sec64-sec65.md`, 테스트 3개(`tests/passwordChangeGuard`, `emailConfirmedSeparateClient`, `reviewsArchivedStore`), `docs/review-log.md`(이 기록)
+- **무엇을**:
+  1. 비밀번호 변경은 이메일 확인을 거친 세션만 가능합니다(U1-password-only-session-password-change-lockout). Supabase Auth가 비밀번호를 바꿀 때 `auth.users` 트리거가 1회용 허가(`password_change_grants`, 2분)를 확인하고 지웁니다. 허가는 새 함수 `allow-password-change`가 (a) 이메일 코드로 로그인한 현재 기기 세션(설정 화면) 또는 (b) 지난 1시간 안에 요청한 비밀번호 재설정 링크 세션(재설정 화면)에만 줍니다. 비밀번호만으로 만든 세션은 허가를 받을 수 없습니다. 앱의 두 비밀번호 변경 경로가 바꾸기 직전에 허가를 받습니다. 실패 시 문구는 기존 문구를 그대로 씁니다.
+  2. `/email-confirmed`는 별도 클라이언트(메모리 전용, 저장 키 `uvain-email-link-auth`)로 링크의 세션을 읽습니다. 앱의 기본 클라이언트는 이제 URL에서 세션을 읽지 않아, 링크를 열어도 저장된 로그인이 바뀌거나 로그아웃되지 않습니다(U3). 같은 브라우저에서 이메일 변경을 확인할 때 로그아웃되던 부작용도 없어집니다.
+  3. 리뷰 트리거가 종료(보관)된 매장의 새 리뷰를 거부합니다. 연결된 장소가 모두 보관된 경우만 해당합니다(C-review-archived-partner-server-gap).
+  4. 로그인 코드 요청 주소로 가입 여부를 알 수 있는 점은 수용한 위험으로 기록했습니다. 호스팅 Supabase에서 끌 수 없고, CAPTCHA가 DEV·운영 모두 켜져 있습니다(`docs/security-setup-sec59-sec64-sec65.md`).
+- **왜**: 2026-12-04 보안 검토 결과의 남은 항목.
+- **확인 방법**: `node --test tests/passwordChangeGuard.test.js tests/emailConfirmedSeparateClient.test.js tests/reviewsArchivedStore.test.js`. 두 마이그레이션은 DEV에서 되돌리는 트랜잭션으로 검사함: 허가 없음·만료·재사용 시 비밀번호 변경 거부, 유효한 허가는 1회 허용 후 삭제, 비밀번호 외 변경은 영향 없음; 보관 매장 리뷰 거부, 열린 매장은 이 규칙에 막히지 않음. DEV 배포 후 직접 확인: 설정 → 비밀번호 바꾸기, 비밀번호 재설정 메일 링크, 회원가입 확인 링크.
+- **배포·설정 필요 사항**: 마이그레이션 2개를 DEV → 운영 순서로, 파일 하나와 ledger 한 줄씩. **마이그레이션과 함수 배포를 함께** 내야 합니다(트리거만 먼저 들어가면 비밀번호 변경이 실패). `config.toml`이 바뀌어 배포 스크립트는 모든 함수를 배포합니다: `./scripts/deploy-functions.ps1 -Project dev|production`. Supabase 대시보드에서 회원 비밀번호를 직접 바꿀 때는 먼저 `password_change_grants`에 허가 한 줄을 넣어야 합니다(마이그레이션 주석 참고).
+- **영향 범위 / 위험**: 회원 화면 변화 없음. 되돌리려면 커밋 revert, `DROP TRIGGER guard_password_change ON auth.users`, 리뷰 함수는 `20261113` 본문으로 다시 적용.
+
+---
+
 ## 2026-12-05 — 보안 검토(2026-12-04) 후속 수정 묶음
 
 - **브랜치 / PR**: `dev`에 커밋 → `main`에 `dev`를 merge

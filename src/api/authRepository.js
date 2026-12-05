@@ -266,8 +266,26 @@ export async function sendPasswordResetReturnSignal(action, token, recoveryAcces
   return data?.completed === true
 }
 
+/**
+ * Ask the server for a one-time permission to change the password (security
+ * audit 2026-12-04, U1). Supabase Auth refuses a password change without it,
+ * so a session made with the password alone cannot lock the member out.
+ */
+async function allowPasswordChange(accessToken, failureMessage) {
+  if (!accessToken) throw new Error(failureMessage)
+  const { data, error } = await supabase.functions.invoke('allow-password-change', {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  })
+  if (error || data?.allowed !== true) throw new Error(failureMessage)
+}
+
 /** Change a password using only a verified PKCE recovery session. */
 export async function updatePasswordFromRecovery(password) {
+  const { data: { session } } = await passwordRecoverySupabase.auth.getSession()
+  await allowPasswordChange(
+    session?.access_token,
+    '재설정 링크가 만료되었거나 유효하지 않습니다. 새 링크를 요청해주세요.',
+  )
   const { error } = await passwordRecoverySupabase.auth.updateUser({ password })
   if (error) throw new Error(error.message)
 }
@@ -292,6 +310,13 @@ export async function updatePassword(password, currentPassword, captchaToken) {
       options: getCaptchaOptions(captchaToken),
     })
     if (proofError) throw new Error('현재 비밀번호가 올바르지 않습니다.')
+
+    // The permission comes from the app session (email code + this device).
+    const { data: { session: appSession } } = await supabase.auth.getSession()
+    await allowPasswordChange(
+      appSession?.access_token,
+      '로그인 정보를 확인하지 못했습니다. 다시 로그인해주세요.',
+    )
 
     const { error } = await verifier.auth.updateUser({
       password,

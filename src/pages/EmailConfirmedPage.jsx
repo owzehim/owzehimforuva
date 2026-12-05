@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CheckCircle, XCircle, SpinnerGap } from '@phosphor-icons/react'
-import { supabase } from '../lib/supabase'
+import { emailLinkSupabase } from '../lib/emailLinkSupabase'
 import { resendConfirmationEmail, sendEmailConfirmationReturnSignal } from '../api/authRepository'
 import { CONFIRMATION_EVENT_KEY } from '../domain/auth/emailConfirmationReturn'
 import CaptchaChallenge from '../components/CaptchaChallenge'
@@ -68,9 +68,9 @@ export default function EmailConfirmedPage() {
         const params = new URLSearchParams(window.location.search)
         const cameFromVerifiedLink = params.has('code')
 
-        // Supabase's URL detection processes the existing PKCE link during
-        // client startup. Read its session instead of exchanging the code twice.
-        const result = await supabase.auth.getSession()
+        // emailLinkSupabase reads the link's session from the URL when it
+        // starts (in memory only; the stored app login is never touched).
+        const result = await emailLinkSupabase.auth.getSession()
         if (result.error && !cameFromVerifiedLink) throw result.error
         const session = result.data?.session || null
 
@@ -97,32 +97,32 @@ export default function EmailConfirmedPage() {
         }
         if (session.user?.user_metadata?.registration) {
           const { data: registrationResult, error: registrationError } =
-            await supabase.functions.invoke('complete-member-registration')
+            await emailLinkSupabase.functions.invoke('complete-member-registration')
 
           if (registrationError || !registrationResult?.success) {
             console.error(
               'Email was confirmed, but member registration could not be completed:',
               registrationError || registrationResult?.message,
             )
-            await supabase.auth.signOut({ scope: 'local' })
+            await emailLinkSupabase.auth.signOut({ scope: 'local' })
             if (!cancelled) finish('registration_error')
             return
           }
         } else {
           const { data: emailChangeResult, error: emailChangeError } =
-            await supabase.functions.invoke('finalize-pending-email')
+            await emailLinkSupabase.functions.invoke('finalize-pending-email')
           if (emailChangeError || !emailChangeResult?.success) {
             console.error(
               'Email was confirmed, but the pending email change could not be finalized:',
               emailChangeError || emailChangeResult?.message,
             )
-            await supabase.auth.signOut({ scope: 'local' })
+            await emailLinkSupabase.auth.signOut({ scope: 'local' })
             if (!cancelled) finish('email_change_error')
             return
           }
         }
 
-        await supabase.auth.signOut({ scope: 'local' })
+        await emailLinkSupabase.auth.signOut({ scope: 'local' })
         if (!cancelled) finish('success')
       } catch {
         if (!cancelled) finish('error')
