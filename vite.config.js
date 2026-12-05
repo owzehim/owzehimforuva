@@ -25,7 +25,6 @@ export default defineConfig({
       // "prompt" keeps the new worker waiting. The UpdatePrompt card (OPS-17)
       // offers it; only a tap on 업데이트 asks it to skip waiting and reload.
       registerType: 'prompt',
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png'],
       workbox: {
         skipWaiting: false,
         clientsClaim: false,
@@ -47,13 +46,17 @@ export default defineConfig({
         name: 'UvA-IN 멤버십',
         short_name: 'UvA-IN',
         description: 'UvA-IN 회원용 멤버십 앱',
-        theme_color: '#2563eb',
+        // Same as <meta name="theme-color"> in index.html (white app bars).
+        theme_color: '#ffffff',
         background_color: '#ffffff',
         display: 'fullscreen',
         display_override: ['fullscreen', 'standalone'],
         // LEG-10: landscape layouts are supported, so the installed app follows
         // the device rotation instead of being locked to portrait.
         orientation: 'any',
+        // The installed app's permanent identity. '/' is what browsers already
+        // derive from start_url, so existing installs stay the same app.
+        id: '/',
         scope: '/',
         start_url: '/',
         icons: [
@@ -67,11 +70,19 @@ export default defineConfig({
             sizes: '512x512',
             type: 'image/png',
           },
+          // Android adaptive icons: white background, logo inside the central
+          // 80% safe zone, so round and squircle launcher masks never clip it.
           {
-            src: 'icon-512.png',
+            src: 'icon-maskable-192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+          {
+            src: 'icon-maskable-512.png',
             sizes: '512x512',
             type: 'image/png',
-            purpose: 'any maskable',
+            purpose: 'maskable',
           },
         ],
       },
