@@ -10,7 +10,7 @@ import { useNavigate } from 'react-router-dom';
 import { Camera, CaretDown, CaretLeft, CheckCircle, EnvelopeSimple, Eye, EyeSlash, UserCircle, XCircle } from '@phosphor-icons/react';
 import Cropper from 'react-easy-crop';
 import { useRegisterMember } from '../hooks/useRegisterMember';
-import { getYearOptions } from '../domain/member/memberRegistration';
+import { FACULTY_LABELS, REGION_LABELS } from '../domain/member/memberDemographics';
 import { LEGAL_DOCUMENT_VERSION, legalDocuments } from '../content/legalDocuments';
 import { isProductionEnv } from '../lib/appEnv';
 import { getPastelColor } from '../lib/avatarColor';
@@ -42,291 +42,14 @@ function isCompactPortraitViewport() {
   return layoutHeight <= 760;
 }
 
-const COUNTRIES = [
-  'Afghanistan', 'Albania', 'Algeria', 'Andorra', 'Angola', 'Argentina', 'Armenia', 'Australia', 'Austria', 'Azerbaijan',
-  'Bahamas', 'Bahrain', 'Bangladesh', 'Barbados', 'Belarus', 'Belgium', 'Belize', 'Benin', 'Bhutan', 'Bolivia',
-  'Bosnia and Herzegovina', 'Botswana', 'Brazil', 'Brunei', 'Bulgaria', 'Burkina Faso', 'Burundi', 'Cambodia', 'Cameroon', 'Canada',
-  'Cape Verde', 'Central African Republic', 'Chad', 'Chile', 'China', 'Colombia', 'Comoros', 'Congo', 'Costa Rica', 'Croatia',
-  'Cuba', 'Cyprus', 'Czech Republic', 'Czechia', 'Denmark', 'Djibouti', 'Dominica', 'Dominican Republic', 'Ecuador', 'Egypt',
-  'El Salvador', 'Equatorial Guinea', 'Eritrea', 'Estonia', 'Eswatini', 'Ethiopia', 'Fiji', 'Finland', 'France', 'Gabon',
-  'Gambia', 'Georgia', 'Germany', 'Ghana', 'Greece', 'Grenada', 'Guatemala', 'Guinea', 'Guinea-Bissau', 'Guyana',
-  'Haiti', 'Honduras', 'Hungary', 'Iceland', 'India', 'Indonesia', 'Iran', 'Iraq', 'Ireland', 'Israel',
-  'Italy', 'Jamaica', 'Japan', 'Jordan', 'Kazakhstan', 'Kenya', 'Kiribati', 'Kosovo', 'Kuwait', 'Kyrgyzstan',
-  'Laos', 'Latvia', 'Lebanon', 'Lesotho', 'Liberia', 'Libya', 'Liechtenstein', 'Lithuania', 'Luxembourg', 'Madagascar',
-  'Malawi', 'Malaysia', 'Maldives', 'Mali', 'Malta', 'Marshall Islands', 'Mauritania', 'Mauritius', 'Mexico', 'Micronesia',
-  'Moldova', 'Monaco', 'Mongolia', 'Montenegro', 'Morocco', 'Mozambique', 'Myanmar', 'Namibia', 'Nauru', 'Nepal',
-  'Netherlands', 'New Zealand', 'Nicaragua', 'Niger', 'Nigeria', 'North Korea', 'North Macedonia', 'Norway', 'Oman', 'Pakistan',
-  'Palau', 'Palestine', 'Panama', 'Papua New Guinea', 'Paraguay', 'Peru', 'Philippines', 'Poland', 'Portugal', 'Qatar',
-  'Romania', 'Russia', 'Rwanda', 'Saint Kitts and Nevis', 'Saint Lucia', 'Saint Vincent and the Grenadines', 'Samoa', 'San Marino',
-  'Sao Tome and Principe', 'Saudi Arabia', 'Senegal', 'Serbia', 'Seychelles', 'Sierra Leone', 'Singapore', 'Slovakia', 'Slovenia',
-  'Solomon Islands', 'Somalia', 'South Africa', 'South Korea', 'South Sudan', 'Spain', 'Sri Lanka', 'Sudan', 'Suriname', 'Sweden',
-  'Switzerland', 'Syria', 'Taiwan', 'Tajikistan', 'Tanzania', 'Thailand', 'Timor-Leste', 'Togo', 'Tonga', 'Trinidad and Tobago',
-  'Tunisia', 'Turkey', 'Turkmenistan', 'Tuvalu', 'Uganda', 'Ukraine', 'United Arab Emirates', 'United Kingdom', 'United States',
-  'Uruguay', 'Uzbekistan', 'Vanuatu', 'Vatican City', 'Venezuela', 'Vietnam', 'Yemen', 'Zambia', 'Zimbabwe',
-];
-
 const GENDERS = ['female', 'male', 'non-binary', 'prefer not to say'];
 const GENDERS_KO = ['여성', '남성', '논바이너리', '응답 거절'];
 const CUSTOM_TYPE_OPTION = 'Other (please specify)';
 const UNIVERSITY_OPTIONS = ['University of Amsterdam (UvA)'];
-const MAJOR_OPTIONS = [
-  'Aardrijkskunde',
-  'Accountancy',
-  'Accountancy and Control',
-  'Actuarial Science',
-  'Actuarial Science and Mathematical Finance',
-  'Advanced Matter and Energy Physics',
-  'Algemene economie',
-  'Analytical Sciences',
-  'Ancient Studies',
-  'Arabisch',
-  'Arabische taal en cultuur',
-  'Archaeology',
-  'Archaeology and Heritage',
-  'Archival and Information Studies',
-  'Artificial Intelligence',
-  'Arts and Culture',
-  'Arts and Culture (Research)',
-  'Art and Performance Research Studies',
-  'Asset Management',
-  'Astronomy and Astrophysics',
-  'Banking and Regulation',
-  'Behavioral Data Science',
-  'Behavioral Economics and Game Theory',
-  'Bedrijfseconomie',
-  'Biologie',
-  'Biological Sciences',
-  'Biology',
-  'Bioinformatics and Systems Biology',
-  'Biomedical Sciences',
-  'Biophysics and Biophotonics',
-  'Boekwetenschap',
-  'Brain & Cognition in Society',
-  'Brain and Cognitive Sciences',
-  'Brain and Cognitive Sciences (Research)',
-  'Business',
-  'Business Administration',
-  'Business Analytics',
-  'Business Economics',
-  'Business Information Technology Management',
-  'Bèta-gamma',
-  'Chemistry',
-  'Chemistry of Life',
-  'Child Development and Education (Research)',
-  'Classics and Ancient Civilizations',
-  'Coaching & Vitality in Organisations',
-  'Cognition Language and Communication',
-  'Communication and Information',
-  'Communication Science',
-  'Communication Science (Research)',
-  'Comparative Cultural Analysis',
-  'Comparative Literature',
-  'Complex Systems and Policy',
-  'Computational Science',
-  'Computational Social Science',
-  'Computer Science',
-  'Conflict Resolution and Governance',
-  'Conservation and Restoration of Cultural Heritage',
-  'Consultancy & Organisational Development',
-  'Consumer Marketing',
-  'Corporate Finance',
-  'Cultural Analysis',
-  'Cultural Anthropology and Development Sociology',
-  'Cultural and Social Anthropology',
-  'Cultural Data & AI',
-  'Cultural Psychology',
-  'Curating Art and Cultures',
-  'Data Science',
-  'Data Science and Business Analytics',
-  'Development Economics',
-  'Digital Marketing',
-  'Documentary and Fiction',
-  'Duits',
-  'Duitslandstudies',
-  'Earth Sciences',
-  'Econometrics',
-  'Econometrics and Data Science',
-  'Economics',
-  'Economics and Business Economics',
-  'Engels',
-  'English Language and Culture',
-  'English Literature and Culture',
-  'Entrepreneurship',
-  'Environmental Economics',
-  'European Competition Law and Regulation',
-  'European Politics and External Relations',
-  'European Studies',
-  'European Union Law',
-  'Film Studies',
-  'Finance',
-  'Financial Econometrics',
-  'Financial Management',
-  'Fiscaal Recht',
-  'Fiscale Economie',
-  'Filosofie',
-  'Forensic Science',
-  'Frans',
-  'Franse taal en cultuur',
-  'Future Planet Studies',
-  'Gender and Sexuality',
-  'Geneeskunde',
-  'Geneeskunde (Medicine)',
-  'General Linguistics',
-  'Geschiedenis',
-  'Gezondheidsrecht',
-  'Gezondheidszorgpsychologie',
-  'Global Arts Culture and Politics',
-  'Global Arts, Culture and Politics',
-  'Global Communication Science',
-  'Global Cross-Media Cultures',
-  'Godsdienst en levensbeschouwing',
-  'Griekse en Latijnse taal en cultuur',
-  'Health Promotion & Behaviour Change',
-  'Hebreeuwse taal en cultuur',
-  'Hebreeuws',
-  'Heritage and Memory Studies',
-  'Heritage Studies',
-  'History (Research)',
-  'Holocaust and Genocide Studies',
-  'Human Geography',
-  'Human Geography and Planning',
-  'Human Resource & Career Management',
-  'Human-Computer Interaction',
-  'Informatica',
-  'Information Studies',
-  'Informatierecht',
-  'Interdisciplinaire sociale wetenschap',
-  'International and European Law',
-  'International and Transnational Criminal Law',
-  'International Business',
-  'International Criminal Law (LLM)',
-  'International Development Studies',
-  'International Development Studies (Research)',
-  'International Dramaturgy',
-  'International Finance and Trade',
-  'International Relations',
-  'International Tax Law (Advanced LLM)',
-  'International Trade and Investment Law',
-  'Italiaans',
-  'Italië studies',
-  'Jewish Studies',
-  'Journalism and Media',
-  'Journalism Media and Globalisation',
-  'Kunstgeschiedenis',
-  'Language and Society',
-  'Language Literature and Education',
-  'Latin American Studies',
-  'Latijnse taal en cultuur',
-  'Law & Finance (LLM)',
-  'Leadership and Management',
-  'Liberal Arts and Sciences (AUC)',
-  'Linguistics',
-  'Linguistics and Communication',
-  'Literary and Cultural Analysis',
-  'Literary Studies',
-  'Literary Studies (Research)',
-  'Literature Culture and Society',
-  'Logic',
-  'Maatschappijleer',
-  'Management of International Business and Trade',
-  'Managerial Economics and Strategy',
-  'Master’s Qualifying Programme (MQP) – OnCampus Amsterdam',
-  'Mathematics',
-  'Media and Culture',
-  'Media and Information',
-  'Media Studies',
-  'Media Studies (Research)',
-  'Medical Anthropology and Sociology',
-  'Medical Informatics',
-  'Medische informatiekunde',
-  'Middle Eastern Studies',
-  'Molecular Sciences',
-  'Monetary Policy and Banking',
-  'Museum Studies',
-  'Music Studies',
-  'Muziekwetenschap',
-  'Natuurkunde',
-  'Nederlandse taal en cultuur',
-  'Nederlands',
-  'Nederlands als tweede taal en meertaligheid',
-  'Neuroeconomics',
-  'New Media and Digital Culture',
-  'Nieuwgriekse taal en cultuur',
-  'Onderwijswetenschappen',
-  'Orthopedagogiek',
-  'Pedagogical Sciences',
-  'Pedagogische wetenschappen',
-  'Persuasive Communication',
-  'Philosophy',
-  'Philosophy (Research)',
-  'Physics and Astronomy',
-  'Plus education/communication combinations',
-  'Political Communication',
-  'Political Economy',
-  'Political Geography',
-  'Political Science',
-  'Political Theory',
-  'Politics Psychology Law and Economics (PPLE)',
-  'Pre-Master\'s Programmes (UvA Bridging)',
-  'Preservation and Presentation of the Moving Image',
-  'Privaatrecht',
-  'Psychology',
-  'Psychology (Research)',
-  'Public Policy',
-  'Public Policy and Governance',
-  'Publiekrecht',
-  'Quantum Computer Science',
-  'Quantitative Finance',
-  'Real Estate Finance',
-  'Rechtsgeleerdheid',
-  'Redacteur/Editor',
-  'Religiewetenschappen',
-  'Religious Studies',
-  'Russisch',
-  'Scandinavië studies',
-  'Scheikunde',
-  'Science Technology & Innovation',
-  'Science for Energy and Sustainability',
-  'Security and Network Engineering',
-  'Sign Language Linguistics',
-  'Slavische talen en culturen',
-  'Social Influence',
-  'Social Sciences (Research)',
-  'Sociology',
-  'Software Engineering',
-  'Spaans',
-  'Spaanse en Latijns-Amerikaanse studies',
-  'Spatial Analysis',
-  'Spatial Sustainability Studies',
-  'Sport and Performance Psychology',
-  'Stochastics and Financial Mathematics',
-  'Strafrecht',
-  'Strategy',
-  'Strategy and AI Transformation',
-  'Sustainability',
-  'Tandheelkunde',
-  'Tandheelkunde (Dentistry)',
-  'Technology Governance (Advanced LLM)',
-  'Theaterwetenschap',
-  'Theatre Studies',
-  'Theology and Religious Studies',
-  'Training & Development',
-  'Translation Studies',
-  'Transnational and European Private Law',
-  'Universitaire Pabo van Amsterdam',
-  'Urban and Regional Planning',
-  'Urban Geography',
-  'Urban Studies (Research)',
-  'Visual Anthropology',
-  'Wiskunde',
-  'Youth at Risk',
-];
 
-const SORTED_COUNTRIES = [...COUNTRIES].sort((a, b) => a.localeCompare(b));
 const SORTED_GENDERS = [...GENDERS].sort((a, b) => a.localeCompare(b));
 const SORTED_GENDERS_KO = [...GENDERS_KO].sort((a, b) => a.localeCompare(b, 'ko'));
 const SORTED_UNIVERSITIES = [...UNIVERSITY_OPTIONS].sort((a, b) => a.localeCompare(b)).concat(CUSTOM_TYPE_OPTION);
-const SORTED_MAJORS = [...new Set(MAJOR_OPTIONS)].sort((a, b) => a.localeCompare(b)).concat(CUSTOM_TYPE_OPTION);
 
 const filled = (value) => String(value || '').trim().length > 0;
 const isUnderSixteenByBirthYear = (value) => {
@@ -336,7 +59,7 @@ const isUnderSixteenByBirthYear = (value) => {
   return Number.isInteger(year) && year > new Date().getFullYear() - 16;
 };
 
-function getRegistrationStepComplete(step, formData, yearOptions = []) {
+function getRegistrationStepComplete(step, formData) {
   if (step === 'about' && isUnderSixteenByBirthYear(formData.yearOfBirth)) return false;
   if (!isProductionEnv) return true;
 
@@ -350,10 +73,9 @@ function getRegistrationStepComplete(step, formData, yearOptions = []) {
   if (step === 'academic') {
     return (
       filled(formData.university) &&
-      filled(formData.major) &&
+      filled(formData.faculty) &&
       filled(formData.studentNumber) &&
-      filled(formData.educationLevel) &&
-      (yearOptions.length === 0 || filled(formData.yearNumber))
+      filled(formData.educationLevel)
     );
   }
 
@@ -423,14 +145,14 @@ const translations = {
     firstNameKorean: 'First name (Korean, optional)',
     lastNameKorean: 'Last name (Korean, optional)',
     yearOfBirth: 'Year of birth (optional)',
+    yearOfBirthHint: 'We only keep a 4-year range (e.g. 2004–2007), not the exact year.',
     underSixteenByBirthYear: 'You must be at least 16 years old to register.',
     gender: 'Gender (optional)',
-    nationality: 'Nationality (optional)',
+    region: 'Region of origin (optional)',
     university: 'University *',
-    major: 'Major *',
+    faculty: 'Faculty *',
     studentNumber: 'Student number *',
     programme: 'Programme *',
-    academicYear: 'Academic year *',
     email: 'Email *',
     password: 'Password *',
     confirmPassword: 'Confirm password *',
@@ -449,11 +171,9 @@ const translations = {
     alreadyHaveAccount: 'Already have an account?',
     logIn: 'Log in',
     selectGender: 'Select gender',
-    selectNationality: 'Select nationality',
+    selectRegion: 'Select region',
     selectUniversity: 'Select university',
-    selectMajor: 'Select major',
-    selectYear: 'Select year',
-    year: 'Year',
+    selectFaculty: 'Select faculty',
     foundation: 'Foundation',
     bachelor: 'Bachelor',
     master: 'Masters',
@@ -470,14 +190,14 @@ const translations = {
     firstNameKorean: '이름 (한글, 선택사항)',
     lastNameKorean: '성 (한글, 선택사항)',
     yearOfBirth: '출생 연도 (선택사항)',
+    yearOfBirthHint: '정확한 연도가 아닌 4년 단위 구간(예: 2004–2007)만 저장합니다.',
     underSixteenByBirthYear: '만 16세 이상만 가입할 수 있습니다.',
     gender: '성별 (선택사항)',
-    nationality: '국적 (선택사항)',
+    region: '출신 지역 (선택사항)',
     university: '대학교 *',
-    major: '전공 *',
+    faculty: '단과대학 *',
     studentNumber: 'Student number *',
     programme: '프로그램 *',
-    academicYear: '학년 *',
     email: '이메일 *',
     password: '비밀번호 *',
     confirmPassword: '비밀번호 확인 *',
@@ -496,11 +216,9 @@ const translations = {
     alreadyHaveAccount: '이미 계정이 있으신가요?',
     logIn: '로그인',
     selectGender: '성별 선택',
-    selectNationality: '국적 선택',
+    selectRegion: '지역 선택',
     selectUniversity: '대학교 선택',
-    selectMajor: '전공 선택',
-    selectYear: '학년 선택',
-    year: '학년',
+    selectFaculty: '단과대학 선택',
     foundation: 'Foundation',
     bachelor: 'Bachelor',
     master: 'Masters',
@@ -624,6 +342,22 @@ function TypeaheadSelect({ name, value, onChange, options, placeholder = '', all
 }
 
 // ?? Main component ????????????????????????????????????????????????????????????
+// Fixed choices stored as keys (faculty, region); the member sees the label in
+// the current language.
+function KeyedTypeaheadSelect({ name, value, onChange, labels }) {
+  const options = Object.values(labels);
+  const keyByLabel = Object.fromEntries(Object.entries(labels).map(([key, label]) => [label, key]));
+  return (
+    <TypeaheadSelect
+      name={name}
+      value={labels[value] || ''}
+      onChange={(e) => onChange({ target: { name, value: keyByLabel[e.target.value] || '' } })}
+      options={options}
+      placeholder=""
+    />
+  );
+}
+
 export default function RegistrationPage() {
   const navigate = useNavigate();
   const [language, setLanguage] = useState('ko');
@@ -732,7 +466,6 @@ export default function RegistrationPage() {
   const visibleStep = step;
   const visibleConfirmationResult = confirmationResult;
 
-  const yearOptions = getYearOptions(formData.educationLevel);
   const t = translations[language];
   const displayName =
     `${formData.lastNameKorean || ''}${formData.firstNameKorean || ''}`.trim() ||
@@ -965,8 +698,8 @@ export default function RegistrationPage() {
     }
     goBack();
   };
-  const aboutComplete = getRegistrationStepComplete('about', formData, yearOptions);
-  const academicComplete = getRegistrationStepComplete('academic', formData, yearOptions);
+  const aboutComplete = getRegistrationStepComplete('about', formData);
+  const academicComplete = getRegistrationStepComplete('academic', formData);
 
   // Final step: after successful registration, tell user to check email
   if (visibleStep === 'email') {
@@ -1234,7 +967,6 @@ export default function RegistrationPage() {
             formData={formData}
             handleChange={handleChange}
             handleEducationLevelChange={handleEducationLevelChange}
-            yearOptions={yearOptions}
             goNext={goNext}
             t={t}
             displayName={displayName}
@@ -1423,6 +1155,9 @@ function NameStep({ compactViewport, formData, handleChange, goNext, language, t
                     {t.underSixteenByBirthYear}
                   </p>
                 )}
+                {!isUnderSixteenByBirthYear(formData.yearOfBirth) && formData.yearOfBirth && (
+                  <p className="registration-birth-year-hint" style={s.helperText}>{t.yearOfBirthHint}</p>
+                )}
               </Field>
               <Field label={t.gender} id="gender">
                 <TypeaheadSelect
@@ -1435,13 +1170,12 @@ function NameStep({ compactViewport, formData, handleChange, goNext, language, t
               </Field>
             </Row>
 
-            <Field label={t.nationality} id="countryOfOrigin" className="registration-nationality-field">
-              <TypeaheadSelect
-                name="countryOfOrigin"
-                value={formData.countryOfOrigin}
+            <Field label={t.region} id="regionOfOrigin" className="registration-nationality-field">
+              <KeyedTypeaheadSelect
+                name="regionOfOrigin"
+                value={formData.regionOfOrigin}
                 onChange={handleChange}
-                options={SORTED_COUNTRIES}
-                placeholder=""
+                labels={REGION_LABELS[language] || REGION_LABELS.en}
               />
             </Field>
           </div>
@@ -1512,7 +1246,6 @@ function AcademicStep({
   formData,
   handleChange,
   handleEducationLevelChange,
-  yearOptions,
   goNext,
   t,
   language,
@@ -1524,7 +1257,7 @@ function AcademicStep({
       <div style={{ ...s.formContent, ...s.academicContent, ...s.promptFormContent }}>
         <h1 className="registration-academic-step-heading" style={s.registrationPrompt}>
           {language === 'ko'
-            ? '대학 및 전공 정보를 입력해 주세요'
+            ? '대학 및 단과대학 정보를 입력해 주세요'
             : 'Please enter your academic information'}
         </h1>
 
@@ -1553,14 +1286,12 @@ function AcademicStep({
 
             <div style={s.nameGroupGap} />
 
-            <Field label={t.major} id="major" className="registration-major-field">
-              <TypeaheadSelect
-                name="major"
-                value={formData.major}
+            <Field label={t.faculty} id="faculty" className="registration-major-field">
+              <KeyedTypeaheadSelect
+                name="faculty"
+                value={formData.faculty}
                 onChange={handleChange}
-                options={SORTED_MAJORS}
-                placeholder=""
-                allowCustom
+                labels={FACULTY_LABELS[language] || FACULTY_LABELS.en}
               />
             </Field>
           </div>
@@ -1591,25 +1322,6 @@ function AcademicStep({
                 </div>
               </Field>
 
-              {yearOptions.length > 0 && (
-                <Field label={t.academicYear} variant="group" className="registration-year-field" style={s.yearField}>
-                  <div className="registration-year-grid" style={s.yearGrid}>
-                    {yearOptions.map((y) => (
-                      <button
-                        key={y}
-                        type="button"
-                        onClick={() => handleChange({ target: { name: 'yearNumber', value: String(y) } })}
-                        style={{
-                          ...s.yearOption,
-                          ...(String(formData.yearNumber) === String(y) ? s.yearOptionActive : {}),
-                        }}
-                      >
-                        {y}
-                      </button>
-                    ))}
-                  </div>
-                </Field>
-              )}
             </div>
           </div>
         </div>

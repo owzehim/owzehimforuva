@@ -172,7 +172,7 @@ Deno.serve(async (req) => {
       admin
         .from('members')
         .select(
-          'first_name, last_name, first_name_korean, last_name_korean, University, student_number, major, education_level, year_number, year_of_birth, country_of_origin, gender, membership_valid_until, membership_ended_at, identity_anonymized_at, account_status, is_member, is_test_account',
+          'first_name, last_name, first_name_korean, last_name_korean, University, student_number, education_level, gender, membership_valid_until, membership_ended_at, identity_anonymized_at, account_status, is_member, is_test_account',
         )
         .eq('user_id', user.id)
         .single(),

@@ -5,6 +5,8 @@
 // ✅ Copy this file as-is into your future React Native project.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { isBirthYearGroup, isFaculty, isRegion } from './memberDemographics.js';
+
 /**
  * Validates the registration form data.
  * Returns an error string if invalid, or '' if valid.
@@ -19,7 +21,9 @@ export function validateRegistrationForm(fields) {
     email,
     studentNumber,
     educationLevel,
-    yearNumber,
+    faculty,
+    regionOfOrigin,
+    birthYearGroup,
   } = fields;
 
   if (!firstName?.trim()) return 'First name is required';
@@ -27,47 +31,12 @@ export function validateRegistrationForm(fields) {
   if (!email?.trim()) return 'Email is required';
   if (!email.includes('@')) return 'Please enter a valid email';
   if (!studentNumber?.trim()) return 'Student number is required';
+  if (!isFaculty(faculty)) return 'Faculty is required';
+  if (regionOfOrigin && !isRegion(regionOfOrigin)) return 'Please choose a region from the list';
+  if (birthYearGroup && !isBirthYearGroup(birthYearGroup)) return 'Please enter a valid year of birth';
   if (!educationLevel) return 'Programme is required';
 
-  // For foundation, bachelor, master we require a year
-  if (educationLevel !== 'alumni' && !yearNumber) {
-    return 'Year is required for Foundation, Bachelor and Master students';
-  }
-
   return '';
-}
-
-/**
- * Returns the allowed year options for a given education level.
- * Pure function — safe to reuse in React Native.
- *
- * @param {'foundation' | 'bachelor' | 'master' | 'alumni'} educationLevel
- * @returns {number[]}
- */
-export function getYearOptions(educationLevel) {
-  if (educationLevel === 'foundation') return [1];
-  if (educationLevel === 'bachelor') return [1, 2, 3, 4];
-  if (educationLevel === 'master') return [1, 2];
-  return []; // alumni has no year
-}
-
-/**
- * Formats a human-readable label for the programme + year.
- * e.g. formatProgrammeLabel('bachelor', 2) → 'Bachelor – Year 2'
- *
- * @param {string} educationLevel
- * @param {number|null} yearNumber
- * @returns {string}
- */
-export function formatProgrammeLabel(educationLevel, yearNumber) {
-  if (!educationLevel) return '';
-
-  const level =
-    educationLevel.charAt(0).toUpperCase() + educationLevel.slice(1);
-
-  if (educationLevel === 'alumni') return 'Alumni';
-  if (yearNumber) return `${level} – Year ${yearNumber}`;
-  return level;
 }
 
 /** Normalize optional gender values to the database enum; empty means unknown. */
