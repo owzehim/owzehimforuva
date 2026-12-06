@@ -1,6 +1,6 @@
 import { legalDocumentsKo } from './legalDocumentsKo.js'
 
-export const LEGAL_DOCUMENT_VERSION = '2026-12-06-03';
+export const LEGAL_DOCUMENT_VERSION = '2026-12-06-04';
 
 export const legalDocuments = {
   terms: {
@@ -148,7 +148,7 @@ When you report a note, we collect the reported text as it appeared when reporte
 
 The App stores authentication session information and limited app state in your browser's local or session storage (for example, your sign-in session, temporary sign-up state, progress markers for email confirmation and password reset, and display settings such as the theme and the last tab you opened). This supports sign-in and basic App operation. A service worker also keeps the App's own files on your device so that it opens quickly; this cache contains no personal information. The current App code does not use advertising cookies or collect push-notification device tokens.
 
-If you tap "my location" on the map, your device's location is used only on your device to show where you are on the map. UvA-IN does not store it and does not send it to UvA-IN or to partners.
+If you tap "my location" on the map, your device's location is used only on your device to show where you are on the map. UvA-IN does not store it and does not send it to UvA-IN or to partners. The map then loads the map images for the area around you from MapTiler, so MapTiler can see which map area was requested.
 
 To maintain platform security and reliability, we and our service providers may process internal account identifiers, IP address, browser/device request information, access and security logs, and error reports.
 

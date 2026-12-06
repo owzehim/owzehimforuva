@@ -17,6 +17,18 @@
 
 ---
 
+## 2026-12-06 — 개인정보처리방침: '내 위치' 사용 시 MapTiler가 지도 영역을 알 수 있음 (2026-12-06-04)
+
+- **브랜치 / PR**: `dev`
+- **바꾼 파일**: `src/content/{legalDocuments.js, legalDocumentsKo.js, legalArchiveIndex.js}`, `src/content/legal-archive/2026-12-06-03.json`(새 파일, 이전 버전 보관), `supabase/functions/_shared/legalConsent.js`, `tests/{sheetMinimisation, legalConsentVersion}.test.js`, `docs/review-log.md`(이 기록)
+- **무엇을**: '내 위치' 문단에 "지도가 현재 위치 주변의 지도 이미지를 MapTiler에서 불러오므로, MapTiler는 요청된 지도 영역을 알 수 있습니다"를 추가(영·한). 문서 버전 2026-12-06-04, 2026-12-06-03 보관.
+- **왜**: 위치 좌표는 기기 안에서만 쓰이고 서버로 가지 않지만(`src/components/MapView.jsx`), 지도가 현재 위치로 이동하면 그 주변 지도 이미지를 MapTiler에 요청함. 기존 문구만 읽으면 위치가 어디에도 전달되지 않는 것처럼 읽힐 수 있어 보강. 위치정보 수집 방식 자체는 바뀌지 않음.
+- **확인 방법**: `node --test`(368개 통과, 보관본에 이전 문구가 남고 현재 문구가 바뀌었는지 확인).
+- **배포·설정 필요 사항**: merge 후 Edge Functions 배포(`_shared/legalConsent.js` 변경). 화면은 Vercel이 자동 배포.
+- **영향 범위 / 위험**: 회원은 동의 화면을 한 번 더 봄. merge와 함수 배포 사이에는 재동의 "동의" 버튼이 버전 불일치로 거절되므로 merge 직후 바로 배포.
+
+---
+
 ## 2026-12-06 — 개인정보처리방침: 옛 가입 정보는 "삭제했다"로 정정 (2026-12-06-03)
 
 - **브랜치 / PR**: `dev`
