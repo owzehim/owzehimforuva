@@ -145,7 +145,7 @@ const translations = {
     firstNameKorean: 'First name (Korean, optional)',
     lastNameKorean: 'Last name (Korean, optional)',
     yearOfBirth: 'Year of birth (optional)',
-    yearOfBirthHint: 'We only keep a 4-year range (e.g. 2004–2007), not the exact year.',
+    yearOfBirthHint: 'To protect your privacy, only a 4-year birth year range (e.g., 2004–2007) is stored instead of your exact birth year.',
     underSixteenByBirthYear: 'You must be at least 16 years old to register.',
     gender: 'Gender (optional)',
     region: 'Region of origin (optional)',
@@ -190,12 +190,12 @@ const translations = {
     firstNameKorean: '이름 (한글, 선택사항)',
     lastNameKorean: '성 (한글, 선택사항)',
     yearOfBirth: '출생 연도 (선택사항)',
-    yearOfBirthHint: '정확한 연도가 아닌 4년 단위 구간(예: 2004–2007)만 저장합니다.',
+    yearOfBirthHint: '*개인정보 보호를 위해 정확한 출생 연도 대신 4년 단위 구간(예: 2004–2007)으로만 저장됩니다.',
     underSixteenByBirthYear: '만 16세 이상만 가입할 수 있습니다.',
     gender: '성별 (선택사항)',
-    region: '출신 지역 (선택사항)',
+    region: 'Region of origin (선택사항)',
     university: '대학교 *',
-    faculty: '단과대학 *',
+    faculty: 'Faculty *',
     studentNumber: 'Student number *',
     programme: '프로그램 *',
     email: '이메일 *',
@@ -216,9 +216,9 @@ const translations = {
     alreadyHaveAccount: '이미 계정이 있으신가요?',
     logIn: '로그인',
     selectGender: '성별 선택',
-    selectRegion: '지역 선택',
+    selectRegion: 'Select region',
     selectUniversity: '대학교 선택',
-    selectFaculty: '단과대학 선택',
+    selectFaculty: 'Select faculty',
     foundation: 'Foundation',
     bachelor: 'Bachelor',
     master: 'Masters',
@@ -1155,9 +1155,6 @@ function NameStep({ compactViewport, formData, handleChange, goNext, language, t
                     {t.underSixteenByBirthYear}
                   </p>
                 )}
-                {!isUnderSixteenByBirthYear(formData.yearOfBirth) && formData.yearOfBirth && (
-                  <p className="registration-birth-year-hint" style={s.helperText}>{t.yearOfBirthHint}</p>
-                )}
               </Field>
               <Field label={t.gender} id="gender">
                 <TypeaheadSelect
@@ -1169,13 +1166,16 @@ function NameStep({ compactViewport, formData, handleChange, goNext, language, t
                 />
               </Field>
             </Row>
+            {!isUnderSixteenByBirthYear(formData.yearOfBirth) && formData.yearOfBirth && (
+              <p className="registration-birth-year-hint" style={{ ...s.helperText, margin: '-4px 4px 0' }}>{t.yearOfBirthHint}</p>
+            )}
 
             <Field label={t.region} id="regionOfOrigin" className="registration-nationality-field">
               <KeyedTypeaheadSelect
                 name="regionOfOrigin"
                 value={formData.regionOfOrigin}
                 onChange={handleChange}
-                labels={REGION_LABELS[language] || REGION_LABELS.en}
+                labels={REGION_LABELS}
               />
             </Field>
           </div>
@@ -1291,7 +1291,7 @@ function AcademicStep({
                 name="faculty"
                 value={formData.faculty}
                 onChange={handleChange}
-                labels={FACULTY_LABELS[language] || FACULTY_LABELS.en}
+                labels={FACULTY_LABELS}
               />
             </Field>
           </div>

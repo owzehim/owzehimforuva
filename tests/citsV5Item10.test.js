@@ -28,9 +28,9 @@ test('Terms: the 3-locations-a-day limit (EN and KO)', () => {
 })
 
 test('New legal version: server and app agree, the replaced version is archived', () => {
-  assert.equal(LEGAL_DOCUMENT_VERSION, '2026-12-01-01')
-  assert.match(read('supabase/functions/_shared/legalConsent.js'), /CURRENT_LEGAL_DOCUMENT_VERSION = '2026-12-01-01'/)
-  assert.match(read('src/content/legalArchiveIndex.js'), /LEGAL_ARCHIVE = \[\s+\{ version: '2026-11-13-02', available: true \}/)
+  // 2026-12-01-01 was itself replaced by 2026-12-06-01 (see groupedDemographics.test.js).
+  assert.ok(LEGAL_DOCUMENT_VERSION > '2026-12-01-01')
+  assert.match(read('src/content/legalArchiveIndex.js'), /\{ version: '2026-11-13-02', available: true \}/)
   const archived = JSON.parse(read('src/content/legal-archive/2026-11-13-02.json'))
   assert.equal(archived.version, '2026-11-13-02')
   assert.match(archived.documents.privacy.body, /random account code/, 'archive keeps the old wording')

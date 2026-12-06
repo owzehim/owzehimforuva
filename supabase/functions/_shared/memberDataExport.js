@@ -9,7 +9,7 @@ export const MEMBER_EXPORT_SECTIONS = [
     table: 'members',
     filter: 'user_id',
     single: true,
-    columns: 'first_name, last_name, first_name_korean, last_name_korean, username, student_number, pending_student_number, University, education_level, year_number, major, year_of_birth, country_of_origin, gender, profile_image_url, is_member, membership_valid_until, membership_ended_at, account_status, identity_anonymized_at, privacy_policy_version, privacy_accepted_at, tutorial_completed_at, created_at',
+    columns: 'first_name, last_name, first_name_korean, last_name_korean, username, student_number, pending_student_number, University, education_level, year_number, major, year_of_birth, country_of_origin, gender, faculty, region_of_origin, birth_year_group, profile_image_url, is_member, membership_valid_until, membership_ended_at, account_status, identity_anonymized_at, privacy_policy_version, privacy_accepted_at, tutorial_completed_at, created_at',
   },
   { key: 'statistics_profile', table: 'member_analytics_profiles', filter: 'user_id', single: true, columns: 'university, region_of_origin, faculty_group, study_stage, age_group, gender, created_at, updated_at' },
   { key: 'legal_consents', table: 'legal_consent_receipts', filter: 'user_id', columns: 'document_key, document_version, accepted_at', order: 'accepted_at' },

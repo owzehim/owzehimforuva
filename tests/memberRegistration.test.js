@@ -47,10 +47,8 @@ test('a typed year of birth becomes a fixed 4-year range that never needs a year
   assert.equal(isBirthYearGroup('2028-2031', 2026), false)
 })
 
-test('every faculty and region has an English and Korean label; the Netherlands is not separate', () => {
-  for (const lang of ['en', 'ko']) {
-    assert.deepEqual(Object.keys(FACULTY_LABELS[lang]), FACULTY_VALUES)
-    assert.deepEqual(Object.keys(REGION_LABELS[lang]), REGION_VALUES)
-  }
+test('every faculty and region has a label; the Netherlands is not separate', () => {
+  assert.deepEqual(Object.keys(FACULTY_LABELS), FACULTY_VALUES)
+  assert.deepEqual(Object.keys(REGION_LABELS), REGION_VALUES)
   assert.equal(REGION_VALUES.includes('netherlands'), false)
 })

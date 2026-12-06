@@ -17,6 +17,23 @@
 
 ---
 
+## 2026-12-06 — 회원가입 정보 최소화: 단과대학·출신 지역·출생 연도 구간 (학년 삭제)
+
+- **브랜치 / PR**: `dev-grouped-demographics` (DB 마이그레이션을 먼저 적용해야 해서 별도 브랜치. 아래 순서대로 적용한 뒤 `dev`로)
+- **바꾼 파일**: `src/pages/RegistrationPage.jsx`, `src/hooks/useRegisterMember.js`, `src/api/memberRepository.js`, `src/domain/member/memberRegistration.js`, `src/domain/member/memberDemographics.js`(새 파일), `src/pages/AdminPage.jsx`, `src/content/legalDocuments.js`, `src/content/legalDocumentsKo.js`, `src/content/legalArchiveIndex.js`, `src/content/legal-archive/2026-12-01-01.json`(새 파일, 이전 버전 보관), `supabase/functions/_shared/memberDemographics.js`(새 파일), `supabase/functions/_shared/legalConsent.js`, `supabase/functions/_shared/memberDataExport.js`, `supabase/functions/complete-member-registration/index.ts`, `supabase/functions/admin-create-member/index.ts`, `supabase/functions/admin-update-member/index.ts`, `supabase/functions/log-redemption/index.ts`, `supabase/migrations/20261206100000_grouped_member_demographics.sql`(새 파일), `tests/groupedDemographics.test.js`(새 파일), `tests/memberRegistration.test.js`, `tests/pendingEmailCleanup.test.js`, `tests/citsV5Item10.test.js`, `tests/gdpr07Leg10.test.js`, `tests/legalConsentVersion.test.js`, `docs/review-log.md`(이 기록)
+- **무엇을**:
+  - 회원가입: 전공(약 250개 목록) → Faculty(필수: UvA 7개 단과대학 + Interdisciplinary programme / Other UvA programme / Not a UvA student). 국적(195개국) → Region of origin(선택, 9개 지역, 네덜란드는 Europe에 포함). 선택지와 항목 이름은 한·영 모두 영어, 한국어 화면에서는 괄호 안만 "(선택사항)". 출생 연도는 그대로 입력하되 브라우저에서 2000년 기준 4년 구간(예: 2004-2007)으로 바꿔 구간만 전송, 입력란 아래 안내 문구 표시. 학년(Year 1–4) 삭제, 교육 과정(Foundation/Bachelor/Master/Alumni)은 유지. 입력한 연도로 만 16세 미만을 막는 확인은 그대로(기기 안에서만).
+  - 서버(`complete-member-registration`, 관리자 함수): 정해진 값만 받음. 이전 양식으로 가입하고 아직 이메일 인증 전인 계정(최대 7일)도 가입 완료됨.
+  - DB: `members.faculty`, `region_of_origin`, `birth_year_group` 추가(허용 값 CHECK). 기존 회원의 전공·국적·출생 연도를 새 열로 한 번 변환. 이전 양식 가입은 insert 때 트리거가 변환. 익명화되면 새 열도 비움. 이전 열(`major`, `country_of_origin`, `year_of_birth`, `year_number`)은 아직 남겨 둠(새 양식은 쓰지 않음).
+  - 관리자 회원 수정: 단과대학·지역·출생 연도 구간 선택 목록으로 변경, 학년 입력 삭제.
+  - 개인정보 처리방침 2026-12-06-01(영·한): 수집 항목과 처리 근거 문장 수정, 2026-12-01-01 보관.
+- **왜**: 데이터 최소화(GDPR 제5조 제1항 (c)호). 통계에 필요한 수준으로만 수집.
+- **확인 방법**: `npm test`(352개 통과), 바뀐 함수 `deno check`·`deno lint`, 로컬 Postgres 16에서 마이그레이션 실행(변환·트리거·CHECK 확인), 회원가입 화면 한/영 스크린숏(390×844).
+- **배포·설정 필요 사항**: 순서대로 ① 백업 ② 마이그레이션 `20261206100000_grouped_member_demographics.sql`(DEV 먼저, 파일 하나 + 원장 행) ③ Edge Functions 배포(`_shared` 변경이라 전체 배포됨) ④ 프런트엔드(`dev` push / merge). 마이그레이션은 아무것도 지우지 않아 ②~④ 사이에도 현재 앱이 동작.
+- **영향 범위 / 위험**: 법률 문서 버전이 바뀌어 기존 회원에게 동의 화면이 다시 나옴. 목록에 없는 전공을 직접 입력했던 기존 회원은 단과대학이 비어 있을 수 있음(관리자가 지정). 이전 열 삭제는 변환 확인 후 별도 마이그레이션. 되돌리기: 커밋 revert(새 열은 남아도 무해).
+
+---
+
 ## 2026-12-05 — 데스크톱 브라우저는 가로 화면 레이아웃 사용 (DEV 확인용)
 
 - **브랜치 / PR**: `dev`에 커밋 (DEV에서 사용자 확인 후 `main`으로)
