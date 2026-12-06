@@ -29,20 +29,13 @@ export function stampColumns(stampResult) {
   }
 }
 
-const safe = (value) => (value == null || value === '' ? '' : sheetText(value))
-
 // GDPR-14 (option A): the Master sheet sits in a Google account without a
 // data processing agreement, so it gets no names, student numbers, study
 // fields or demographics. The member is identified only by the account ID
 // (user_id, a random UUID), which the privacy jobs use to anonymize rows.
-// The identity columns are sent empty so a resync also clears old values.
-export const MASTER_IDENTITY_FIELDS = [
-  'first_name', 'last_name', 'first_name_korean', 'last_name_korean',
-  'university', 'student_number', 'education_level', 'year_number', 'major',
-  'gender', 'year_of_birth', 'country_of_origin',
-]
-
-export function buildCheckinMasterPayload({ storeId, partnership, redemptionId, redeemedAt, userId, member, stamp }) {
+// Master v13 (2026-12-06): no membership status or dates either; the sheet
+// deletes rows 12 months after the scan date instead.
+export function buildCheckinMasterPayload({ storeId, partnership, redemptionId, redeemedAt, userId, stamp }) {
   const date = redeemedAt.toLocaleDateString('en-GB', { timeZone: 'Europe/Amsterdam' })
   const time = redeemedAt.toLocaleTimeString('en-GB', {
     timeZone: 'Europe/Amsterdam', hour: '2-digit', minute: '2-digit',
@@ -50,16 +43,9 @@ export function buildCheckinMasterPayload({ storeId, partnership, redemptionId, 
   return {
     type: 'master', date, time, redemption_id: String(redemptionId),
     restaurant_id: storeId, place_name: sheetText(partnership?.name || storeId, 160), user_id: userId,
-    ...Object.fromEntries(MASTER_IDENTITY_FIELDS.map((field) => [field, ''])),
-    star_rating: '', great_food: '',
-    friendly_staff: '', nice_atmosphere: '', good_value: '', comment: '',
     stamp_status: stamp.stamp_status, stamp_progress: stamp.stamp_progress,
     stamp_card_progress: stamp.stamp_progress,
     stamp_card_claimed_after_scan: stamp.stamp_card_claimed_after_scan ? 'Yes' : 'No',
-    account_status: safe(member.account_status) || 'active',
-    membership_valid_until: safe(member.membership_valid_until),
-    membership_ended_at: safe(member.membership_ended_at),
-    identity_anonymized_at: safe(member.identity_anonymized_at),
   }
 }
 

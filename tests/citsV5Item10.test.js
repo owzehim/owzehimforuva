@@ -67,7 +67,9 @@ test('GDPR-27 code: 15-day rule gone, 90-day cleanup in the daily job, review ma
 
 test('GDPR-28 / GDPR-31 code', () => {
   const sync = read('supabase/functions/_shared/checkinSheetSync.ts')
-  assert.match(sync, /const MEMBER_COLUMNS = 'membership_valid_until, membership_ended_at, identity_anonymized_at, account_status'/)
+  // 2026-12-06 (Master v13): the Master row gets no member fields at all; the
+  // lookup only checks that the account still exists.
+  assert.match(sync, /const MEMBER_COLUMNS = 'id'/)
   const sentry = read('src/lib/errorMonitoring.js')
   assert.match(sentry, /integration\.name !== 'BrowserSession'/)
   assert.match(sentry, /sendClientReports: false/)

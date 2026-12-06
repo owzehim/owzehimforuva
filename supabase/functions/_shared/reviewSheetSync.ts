@@ -24,7 +24,7 @@ type QueueRow = {
 }
 
 async function sendQueueRow(admin: any, row: QueueRow): Promise<SheetSendResult> {
-  const [reviewResult, partnershipResult, integrationsResult, placeResult] = await Promise.all([
+  const [reviewResult, partnershipResult, integrationsResult, placeResult, redemptionResult] = await Promise.all([
     admin.from('reviews').select('rating, tags, created_at, store_id').eq('redemption_id', String(row.redemption_id)).maybeSingle(),
     admin.from('partnerships').select('name, sheet_name').eq('id', row.store_id).maybeSingle(),
     admin.from('partnership_private')
@@ -37,6 +37,8 @@ async function sendQueueRow(admin: any, row: QueueRow): Promise<SheetSendResult>
       .eq('partnership_id', row.store_id)
       .order('is_archived', { ascending: true })
       .limit(1),
+    // The visit date, for a partner row the review may have to create.
+    admin.from('redemptions').select('redeemed_at').eq('id', row.redemption_id).maybeSingle(),
   ])
   if (reviewResult.error || partnershipResult.error || integrationsResult.error) {
     return { ok: false, errorCode: 'config_lookup' }
@@ -51,6 +53,7 @@ async function sendQueueRow(admin: any, row: QueueRow): Promise<SheetSendResult>
     redemptionId: String(row.redemption_id),
     review,
     placeCriteria: placeResult.data?.[0]?.review_criteria ?? null,
+    redeemedAt: redemptionResult.error ? null : redemptionResult.data?.redeemed_at ?? null,
   })
   const integrations = integrationsResult.data
 

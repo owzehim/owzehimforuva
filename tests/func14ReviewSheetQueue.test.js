@@ -6,13 +6,14 @@ import { buildReviewSheetPayloads } from '../supabase/functions/_shared/reviewSh
 
 const read = (file) => readFileSync(file, 'utf8')
 
-test('review rows: no comment or identity, the review\'s own date, place criteria names', () => {
+test('review rows: no comment or identity, the review\'s own date (Master only), place criteria names', () => {
   const { master, partner } = buildReviewSheetPayloads({
     storeId: 'Cafe_1',
     partnership: { name: 'Cafe', sheet_name: '=Cafe' },
     redemptionId: 211,
     review: { rating: 4, tags: ['GREAT_FOOD', 'BOGUS', 'GOOD_VALUE'], created_at: '2026-11-13T15:27:22Z', comment: 'secret text', user_id: 'u1' },
     placeCriteria: null,
+    redeemedAt: '2026-11-12T22:30:00Z',
     now: new Date('2026-12-01T10:00:00Z'),
   })
   assert.equal(master.type, 'review')
@@ -23,9 +24,12 @@ test('review rows: no comment or identity, the review\'s own date, place criteri
   assert.equal(master.sheet_name, "'=Cafe", 'formula-looking text is escaped')
   // A retry keeps the date the review was written, not the retry time.
   assert.equal(master.review_submitted_at_date, '13/11/2026')
-  assert.equal(master.review_submitted_at_time, '16:27')
-  assert.equal(partner.review_submitted_at_date, '13/11/2026')
-  assert.equal(partner.review_submitted_at_time, undefined)
+  assert.equal(master.review_submitted_at_time, undefined, 'Master v13 keeps the date only')
+  // 2026-12-06: the partner never learns when the review was written; it gets
+  // the visit date (Amsterdam calendar day) for a row the review may create.
+  assert.equal(partner.review_submitted_at_date, undefined)
+  assert.equal(partner.date, '12/11/2026')
+  assert.ok(!JSON.stringify(partner).includes('13/11/2026'))
   for (const row of [master, partner]) {
     const text = JSON.stringify(row)
     assert.ok(!text.includes('secret text'))

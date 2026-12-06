@@ -11,10 +11,13 @@ function amsterdamDate(date) {
 }
 
 /**
- * review: { rating, tags, created_at }; placeCriteria: restaurants.review_criteria.
- * The submitted date/time is the review's own, so a retry does not change it.
+ * review: { rating, tags, created_at }; placeCriteria: restaurants.review_criteria;
+ * redeemedAt: the check-in's time (redemptions.redeemed_at).
+ * The Master sheet gets the review's own date, so a retry does not change it.
+ * The partner gets no review date (2026-12-06): only the visit date, used if
+ * the review arrives before the check-in row.
  */
-export function buildReviewSheetPayloads({ storeId, partnership, redemptionId, review, placeCriteria, now = new Date() }) {
+export function buildReviewSheetPayloads({ storeId, partnership, redemptionId, review, placeCriteria, redeemedAt = null, now = new Date() }) {
   const rating = Number(review.rating)
   const tags = Array.isArray(review.tags)
     ? review.tags.filter((tag) => typeof tag === 'string' && VALID_TAGS.has(tag)).slice(0, 4)
@@ -36,9 +39,6 @@ export function buildReviewSheetPayloads({ storeId, partnership, redemptionId, r
     // Sending it empty also clears a comment written by an older version.
     comment: '',
     review_submitted_at_date: amsterdamDate(submittedAt),
-    review_submitted_at_time: submittedAt.toLocaleTimeString('en-GB', {
-      timeZone: 'Europe/Amsterdam', hour: '2-digit', minute: '2-digit',
-    }),
   }
   // The partner's Operations tab: rating and tags for that visit only.
   const partner = {
@@ -49,7 +49,8 @@ export function buildReviewSheetPayloads({ storeId, partnership, redemptionId, r
     tags,
     criteria,
     tag_labels,
-    review_submitted_at_date: amsterdamDate(submittedAt),
   }
+  const visit = redeemedAt ? new Date(redeemedAt) : null
+  if (visit && !Number.isNaN(visit.getTime())) partner.date = amsterdamDate(visit)
   return { master, partner }
 }

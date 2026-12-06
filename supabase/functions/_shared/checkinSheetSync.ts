@@ -17,7 +17,9 @@ const QUEUE_COLUMNS = 'id, redemption_id, target, store_id, stamp_status, stamp_
 const SHEET_TARGETS: SheetTarget[] = ['master', 'partner']
 // GDPR-28: only the membership status columns the Master row uses; names,
 // student numbers and profile fields are not read for the Sheets.
-const MEMBER_COLUMNS = 'membership_valid_until, membership_ended_at, identity_anonymized_at, account_status'
+// Only checks that the account still exists; the Master sheet gets no member
+// fields (v13).
+const MEMBER_COLUMNS = 'id'
 
 type QueueRow = {
   id: number
@@ -75,7 +77,7 @@ async function sendQueueRow(admin: any, row: QueueRow): Promise<SheetSendResult>
   return postToAppsScript(
     integrations?.master_apps_script_url,
     'master',
-    buildCheckinMasterPayload({ ...base, userId: redemption.user_id, member }),
+    buildCheckinMasterPayload({ ...base, userId: redemption.user_id }),
   )
 }
 

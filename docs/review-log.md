@@ -17,6 +17,22 @@
 
 ---
 
+## 2026-12-06 — Google 시트 최소화: 파트너 리뷰 날짜 삭제, Master v13 (12개월 보관)
+
+- **브랜치 / PR**: `dev`
+- **바꾼 파일**: `scripts/apps-script/partner-owner.gs`(v13), `scripts/apps-script/master-sheet.gs`(v13), `scripts/apps-script/README.md`, `supabase/functions/_shared/{checkinSheetPayload.js, checkinSheetSync.ts, reviewSheetPayload.js, reviewSheetSync.ts, rewardClaimPayload.js, legalConsent.js}`, `src/content/{legalDocuments.js, legalDocumentsKo.js, legalArchiveIndex.js}`, `src/content/legal-archive/2026-12-06-01.json`(새 파일, 이전 버전 보관), `tests/sheetMinimisation.test.js`(새 파일), `tests/{appsScriptReviewItems, func16MasterSheetLock, func14ReviewSheetQueue, perf04RewardClaimQueue, citsV5Item10, groupedDemographics, legalConsentVersion}.test.js`, `docs/review-log.md`(이 기록)
+- **무엇을**:
+  - 파트너 시트(12열): 리뷰 작성일(M), Created At·Updated At(O:P) 삭제. 행·별점·리뷰 항목 4개는 유지. 체크인 행보다 먼저 온 리뷰는 앱이 보낸 방문일로 행을 만듦(이전에는 리뷰 작성일을 Scan Date 칸에 넣었음). 서버도 파트너에게 리뷰 날짜를 보내지 않음.
+  - Master 시트(18열): 회원 상태·유효기간·종료일·익명화일, 리뷰 태그 4열과 항목 이름, 보상·리뷰·생성·수정 시각 삭제. Scan Time은 부정 사용 점검용으로 유지. 보관 규칙을 "멤버십 종료 후 12개월 익명화"에서 "스캔일로부터 12개월이 지나면 행 삭제"로 변경. 서버는 회원 상태·날짜와 시각 값을 더 보내지 않음. 스캔 재전송이 기존 별점·리뷰 항목·보상 날짜를 지우던 문제도 함께 고침.
+  - 두 스크립트 모두 배포 후 첫 요청 때 스스로 새 배치로 옮김(Master는 v11→v13 열 이동, 파트너는 끝 4열 삭제).
+  - 이용약관·개인정보처리방침 2026-12-06-02(영·한): 파트너가 받는 정보에서 리뷰 날짜 삭제, 내부 기록에서 회원 자격 상태 삭제, Master 기록 12개월 보관 명시. 2026-12-06-01 보관.
+- **왜**: 데이터 최소화. "그 데이터가 없으면 못 하는 기능이 있는가" 기준으로, 기능이 없는 열을 지움. 파트너 시트의 리뷰 작성일과 수정일은 회원이 언제 리뷰를 썼는지 알려 줄 뿐 쓰는 기능이 없었음.
+- **확인 방법**: `node --test`(360개 통과, `tests/sheetMinimisation.test.js`와 Apps Script 동작 테스트 포함). DEV 시트에 v13 스크립트를 배포한 뒤 체크인·리뷰·보상 사용을 한 번씩 해서 열 배치와 값 확인.
+- **배포·설정 필요 사항**: Edge Functions 배포(`_shared` 변경이라 전체) → 각 시트 Apps Script에 v13 붙여 넣고 기존 배포를 새 버전으로 수정(URL 유지). DEV 먼저. 절차는 `scripts/apps-script/README.md` "v13".
+- **영향 범위 / 위험**: 함수와 스크립트 배포 사이에도 구버전 스크립트는 동작함. 다만 구버전 파트너 스크립트는 리뷰가 도착한 날짜를 예전 날짜 칸에 계속 쓰므로, 함수 배포 뒤 바로 스크립트를 교체해야 함. 지운 값은 각 파일의 Google 버전 기록에 남음(날짜 정보라 파일 복사는 하지 않음). 약관 버전이 바뀌어 회원은 동의 화면을 한 번 더 봄. 되돌리려면 커밋 revert 후 v12 스크립트 재배포(지운 열 값은 복구되지 않음).
+
+---
+
 ## 2026-12-06 — 운영 반영: 마이그레이션 `20261206100000` (AI 도구로 적용한 예외)
 
 - **브랜치 / PR**: `dev` (기록만 추가). 코드 변경은 [owzehim/owzehimforuva#115](https://github.com/owzehim/owzehimforuva/pull/115)

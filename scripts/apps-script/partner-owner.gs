@@ -23,12 +23,14 @@
 // E=5  Stamp Card Status
 // F=6  Claimed At [Date]
 // G=7  empty gap
-// H:M store individual star/tag reviews, matched by redemption ID.
+// H:L store individual star/tag reviews, matched by redemption ID.
 //      I:L are the place's 4 멤버 평가 criteria; their header names are
 //      filled in from the app (e.g. "Great food" or a cafe's "커피 맛").
-// N=14 empty gap
-// O=15 Created At [Date]
-// P=16 Updated At [Date]
+//
+// v13 (data minimisation, 2026-12-06): the review date (old M) and the
+// Created At / Updated At audit dates (old O:P) are no longer kept. They told
+// the partner when a member wrote a review. The first request after this
+// version is deployed deletes those columns (see ensureLayoutV13).
 // ------------------------------------------------------------
 
 // CHANGE THIS VALUE ONLY.
@@ -36,8 +38,8 @@
 const PARTNERSHIP_ID = 'REPLACE_WITH_PARTNERSHIP_ID';
 
 const SHEET_NAME = 'Operations';
-const SCRIPT_VERSION = 'uvain-partner-owner-sheet-v12-place-review-criteria';
-const COLUMN_COUNT = 16;
+const SCRIPT_VERSION = 'uvain-partner-owner-sheet-v13-no-review-dates';
+const COLUMN_COUNT = 12;
 const RETENTION_MONTHS = 12;
 const RETENTION_TIME_ZONE = 'Europe/Amsterdam';
 const RETENTION_TRIGGER_HANDLER = 'purgeExpiredPartnerRecords';
@@ -53,9 +55,6 @@ const COL = {
   friendly_staff: 10,
   nice_atmosphere: 11,
   good_value: 12,
-  review_submitted_at_date: 13,
-  created_at_date: 15,
-  updated_at_date: 16,
 };
 
 const DEFAULT_HEADERS = [
@@ -71,10 +70,6 @@ const DEFAULT_HEADERS = [
   '',
   '',
   '',
-  '',
-  '',
-  'Created At [Date]',
-  'Updated At [Date]',
 ];
 
 function doGet() {
@@ -116,6 +111,7 @@ function doPost(e) {
 
     lock.waitLock(30000);
     const sheet = getOperationsSheet();
+    ensureLayoutV13(sheet);
     ensureMinimumHeader(sheet);
 
     if (data.type === 'store' || data.type === 'partner' || data.type === 'scan') {
@@ -157,40 +153,14 @@ function setupPartnerSheetAndClearRows() {
   setupPartnerSheetHeaders();
 }
 
-// Run once after updating this script. It moves rows from the old A:U layout into
-// the screenshot's A:P layout and permanently clears the old exact-time fields.
-function applyScreenshotColumnLayout() {
-  const sheet = getOperationsSheet();
-  const lastRow = sheet.getLastRow();
-  if (lastRow < 1) {
-    setupPartnerSheetHeaders();
-    return;
-  }
-
-  const existing = sheet.getRange(1, 1, lastRow, 21).getValues();
-  const migrated = existing.slice(1).map(row => {
-    const legacyLayout = Boolean(row[2] || row[17] || row[18] || row[19] || row[20]);
-
-    if (legacyLayout) {
-      return [
-        row[0], row[2], '', row[4], row[5], row[6], '',
-        row[9], row[10], row[11], row[12], row[13], row[14], '',
-        row[17], row[19],
-      ];
-    }
-
-    return [
-      row[0], row[1], '', row[3], row[4], row[5], '',
-      row[7], row[8], row[9], row[10], row[11], row[12], '',
-      row[14], row[15],
-    ];
-  });
-
-  sheet.getRange(1, 1, lastRow, 21).clearContent();
-  setupPartnerSheetHeaders();
-  if (migrated.length > 0) {
-    sheet.getRange(2, 1, migrated.length, COLUMN_COUNT).setValues(migrated);
-  }
+// v13: deletes the old review-date and audit-date columns (M:P) once. A
+// sheet that already has 12 columns is left alone, so this is safe to run on
+// every request and on a copied file. Callers hold the script lock.
+function ensureLayoutV13(sheet) {
+  const extra = sheet.getMaxColumns() - COLUMN_COUNT;
+  if (extra <= 0) return;
+  sheet.deleteColumns(COLUMN_COUNT + 1, extra);
+  console.log(JSON.stringify({ action: 'partner_layout_v13', columns_deleted: extra }));
 }
 
 // Run once as the sheet owner. Re-running replaces this script's existing
@@ -218,6 +188,7 @@ function purgeExpiredPartnerRecords() {
   try {
     const sheet = getOperationsSheet();
     const lastRow = sheet.getLastRow();
+    ensureLayoutV13(sheet);
     if (lastRow < 2) return { deleted_rows: 0, skipped_rows: 0 };
 
     const today = new Date();
@@ -350,7 +321,6 @@ function buildScanRow(data, now) {
   if (isClaimed(data.stamp_card_claimed_after_scan)) {
     row[COL.claimed_at_date - 1] = formatDate(now);
   }
-  setAuditValues(row, now, now);
 
   return row;
 }
@@ -362,11 +332,10 @@ function upsertScan(sheet, row) {
 
   if (existingRow !== -1) {
     const current = sheet.getRange(targetRow, 1, 1, COLUMN_COUNT).getValues()[0];
-    // A scan resync must not erase the individual review fields already stored
-    // in Operations columns H:M.
-    row.splice(7, 6, ...current.slice(7, 13));
-    row[COL.created_at_date - 1] = current[COL.created_at_date - 1];
-    setUpdatedValues(row, new Date());
+    // A scan resync must not erase the review fields already stored in H:L,
+    // or a reward-claim date written after the scan.
+    row.splice(COL.review_rating - 1, 5, ...current.slice(COL.review_rating - 1, COL.good_value));
+    if (!row[COL.claimed_at_date - 1]) row[COL.claimed_at_date - 1] = current[COL.claimed_at_date - 1];
   }
 
   sheet.getRange(targetRow, 1, 1, COLUMN_COUNT).setValues([row]);
@@ -397,13 +366,11 @@ function updateStampClaim(sheet, data) {
   }
   sheet.getRange(row, COL.stamp_card_status).setValue(value(data.stamp_status) || 'claimed');
   sheet.getRange(row, COL.claimed_at_date).setValue(value(data.claimed_at_date) || formatDate(now));
-  setUpdatedRange(sheet, row, now);
 }
 
 function updateReview(sheet, data) {
   if (!data.redemption_id) throw new Error('Missing redemption_id');
 
-  const now = new Date();
   const tags = Array.isArray(data.tags) ? data.tags : [];
   const rating = Number(data.rating);
   if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
@@ -415,18 +382,18 @@ function updateReview(sheet, data) {
     tags.indexOf('FRIENDLY_STAFF') >= 0 ? 1 : '',
     tags.indexOf('NICE_ATMOSPHERE') >= 0 ? 1 : '',
     tags.indexOf('GOOD_VALUE') >= 0 ? 1 : '',
-    value(data.review_submitted_at_date) || formatDate(now),
   ];
 
   labelReviewCriteriaColumns(sheet, data.criteria);
 
   let rowNumber = findRowByRedemptionId(sheet, data.redemption_id);
   if (rowNumber === -1) {
+    // The check-in row is still on its way (or failed and is being retried).
+    // Create the row with the visit's own date, never the review's date.
+    if (!value(data.date)) throw new Error('review row not found for redemption_id: ' + data.redemption_id);
     const row = blankRow();
-    row[COL.date - 1] = value(data.review_submitted_at_date) || formatDate(now);
+    row[COL.date - 1] = value(data.date);
     row[COL.redemption_id - 1] = String(data.redemption_id);
-    row[COL.created_at_date - 1] = formatDate(now);
-    row[COL.updated_at_date - 1] = formatDate(now);
     row.splice(COL.review_rating - 1, reviewValues.length, ...reviewValues);
     rowNumber = Math.max(sheet.getLastRow() + 1, 2);
     sheet.getRange(rowNumber, 1, 1, COLUMN_COUNT).setValues([row]);
@@ -434,7 +401,6 @@ function updateReview(sheet, data) {
   }
 
   sheet.getRange(rowNumber, COL.review_rating, 1, reviewValues.length).setValues([reviewValues]);
-  setUpdatedRange(sheet, rowNumber, now);
 }
 
 // The 4 tag columns (I:L) are this place's 멤버 평가 criteria. The app sends
@@ -449,19 +415,6 @@ function labelReviewCriteriaColumns(sheet, criteria) {
   const range = sheet.getRange(1, COL.great_food, 1, 4);
   const current = range.getValues()[0];
   if (current.join('\u0000') !== labels.join('\u0000')) range.setValues([labels]);
-}
-
-function setAuditValues(rowValues, createdAt, updatedAt) {
-  rowValues[COL.created_at_date - 1] = formatDate(createdAt);
-  setUpdatedValues(rowValues, updatedAt);
-}
-
-function setUpdatedValues(rowValues, updatedAt) {
-  rowValues[COL.updated_at_date - 1] = formatDate(updatedAt);
-}
-
-function setUpdatedRange(sheet, row, updatedAt) {
-  sheet.getRange(row, COL.updated_at_date).setValue(formatDate(updatedAt));
 }
 
 function getOperationsSheet() {
