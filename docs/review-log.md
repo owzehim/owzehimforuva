@@ -17,6 +17,18 @@
 
 ---
 
+## 2026-12-06 — 개인정보처리방침: 옛 가입 정보는 "삭제했다"로 정정 (2026-12-06-03)
+
+- **브랜치 / PR**: `dev`
+- **바꾼 파일**: `src/content/{legalDocuments.js, legalDocumentsKo.js, legalArchiveIndex.js}`, `src/content/legal-archive/2026-12-06-02.json`(새 파일, 이전 버전 보관), `supabase/functions/_shared/legalConsent.js`, `tests/{sheetMinimisation, legalConsentVersion}.test.js`, `docs/review-log.md`(이 기록)
+- **무엇을**: 개인정보처리방침의 "2026년 12월 6일 이전 가입 회원은 전공·학년·출신 국가·출생 연도가 남아 있을 수 있으며 … 삭제합니다"를 "… 바꾼 뒤 원래 값을 삭제했습니다"로 정정(영·한). 문서 버전 2026-12-06-03, 2026-12-06-02 보관.
+- **왜**: 마이그레이션 `20261206110000`으로 원본 열이 운영에서 삭제되어 "남아 있을 수 있다"가 사실과 달라짐. 운영자 요청으로 다음 약관 변경을 기다리지 않고 바로 정정.
+- **확인 방법**: `node --test`(367개 통과, 보관본에 이전 문구가 남고 현재 문구가 바뀌었는지 확인).
+- **배포·설정 필요 사항**: merge 후 Edge Functions 배포(`_shared/legalConsent.js` 변경). 화면은 Vercel이 자동 배포.
+- **영향 범위 / 위험**: 회원은 동의 화면을 한 번 더 봄(오늘 두 번째). merge와 함수 배포 사이에는 재동의 "동의" 버튼이 버전 불일치로 거절되므로 merge 직후 바로 배포.
+
+---
+
 ## 2026-12-06 — 운영 반영: 마이그레이션 `20261206110000` (AI 도구로 적용한 예외)
 
 - **브랜치 / PR**: `dev` (기록만 추가). 코드 변경은 [owzehim/owzehimforuva#118](https://github.com/owzehim/owzehimforuva/pull/118)

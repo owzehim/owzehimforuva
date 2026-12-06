@@ -1,6 +1,6 @@
 import { legalDocumentsKo } from './legalDocumentsKo.js'
 
-export const LEGAL_DOCUMENT_VERSION = '2026-12-06-02';
+export const LEGAL_DOCUMENT_VERSION = '2026-12-06-03';
 
 export const legalDocuments = {
   terms: {
@@ -138,7 +138,7 @@ Privacy contact: uvaksa16@gmail.com
 
 2. Information We Collect
 
-When creating an account, we collect your email address, first and last name, student number, university, education level (foundation, bachelor, master or alumni) and faculty; these are required to register. We may also collect your Korean name, username, profile photo, and, optionally, a birth-year range (for example 2004–2007), your region of origin (for example East Asia) and your gender. If you type your year of birth, the App turns it into the 4-year range on your device; the exact year is not sent to us or stored. Members who registered before 6 December 2026 may still have their major, year of study, country of origin and year of birth on record from the earlier sign-up form; we convert these into faculty, region and birth-year range and then delete the original values. Authentication credentials are managed by Supabase Auth, which stores your password only in hashed form. UvA-IN does not store your password. A few account actions (changing your email address during sign-up, or an administrator creating an account for you) pass the password through our server functions only to complete that action; it is not saved or logged.
+When creating an account, we collect your email address, first and last name, student number, university, education level (foundation, bachelor, master or alumni) and faculty; these are required to register. We may also collect your Korean name, username, profile photo, and, optionally, a birth-year range (for example 2004–2007), your region of origin (for example East Asia) and your gender. If you type your year of birth, the App turns it into the 4-year range on your device; the exact year is not sent to us or stored. For members who registered before 6 December 2026, the major, year of study, country of origin and year of birth from the earlier sign-up form were converted into faculty, region and birth-year range, and the original values were then deleted. Authentication credentials are managed by Supabase Auth, which stores your password only in hashed form. UvA-IN does not store your password. A few account actions (changing your email address during sign-up, or an administrator creating an account for you) pass the password through our server functions only to complete that action; it is not saved or logged.
 
 To operate your membership, we may collect membership validity period, membership status, student verification status, and membership history.
 
