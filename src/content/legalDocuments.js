@@ -1,6 +1,6 @@
 import { legalDocumentsKo } from './legalDocumentsKo.js'
 
-export const LEGAL_DOCUMENT_VERSION = '2026-12-01-01';
+export const LEGAL_DOCUMENT_VERSION = '2026-12-06-01';
 
 export const legalDocuments = {
   terms: {
@@ -115,10 +115,10 @@ By creating an account, you confirm that you have read and understood these Term
   },
   privacy: {
     title: 'Privacy Policy',
-    effectiveDate: '1 December 2026',
+    effectiveDate: '6 December 2026',
     body: `UvA-IN Privacy Policy
 
-Effective Date: 1 December 2026
+Effective Date: 6 December 2026
 
 This document is available in English and Korean. The English version is the original and prevails if the versions differ.
 
@@ -138,7 +138,7 @@ Privacy contact: uvaksa16@gmail.com
 
 2. Information We Collect
 
-When creating an account, we collect your email address, first and last name, student number, university, education level, year of study (where your programme has one) and major; these are required to register. We may also collect your Korean name, username, profile photo, and optional year of birth, country of origin, and gender. Authentication credentials are managed by Supabase Auth, which stores your password only in hashed form. UvA-IN does not store your password. A few account actions (changing your email address during sign-up, or an administrator creating an account for you) pass the password through our server functions only to complete that action; it is not saved or logged.
+When creating an account, we collect your email address, first and last name, student number, university, education level (foundation, bachelor, master or alumni) and faculty; these are required to register. We may also collect your Korean name, username, profile photo, and, optionally, a birth-year range (for example 2004–2007), your region of origin (for example East Asia) and your gender. If you type your year of birth, the App turns it into the 4-year range on your device; the exact year is not sent to us or stored. Members who registered before 6 December 2026 may still have their major, year of study, country of origin and year of birth on record from the earlier sign-up form; we convert these into faculty, region and birth-year range and then delete the original values. Authentication credentials are managed by Supabase Auth, which stores your password only in hashed form. UvA-IN does not store your password. A few account actions (changing your email address during sign-up, or an administrator creating an account for you) pass the password through our server functions only to complete that action; it is not saved or logged.
 
 To operate your membership, we may collect membership validity period, membership status, student verification status, and membership history.
 
@@ -160,9 +160,9 @@ Legal bases: We process the information needed to register and operate your memb
 
 Purpose and legal basis by type of information:
 
-• Account and identity information (email address, first and last name, student number, university, education level, year of study and major): to check that you are eligible, create and run your membership, show your name, student number, university and membership validity on the check-in screen so staff can verify you, and keep the association's member records. Legal basis: performance of our agreement with you (Article 6(1)(b) GDPR).
+• Account and identity information (email address, first and last name, student number, university, education level and faculty): to check that you are eligible, create and run your membership, show your name, student number, university and membership validity on the check-in screen so staff can verify you, and keep the association's member records. Legal basis: performance of our agreement with you (Article 6(1)(b) GDPR).
 • Optional profile information (Korean name, username and profile photo): to show the name and photo you choose where you use those App features. Legal basis: Article 6(1)(b) GDPR. You can change your username and remove your photo in Settings.
-• Optional year of birth, country of origin and gender: if you give your year of birth, it is also used to confirm the minimum age of 16. Otherwise these fields are used only to produce combined statistics about the membership (for example age groups or regions); they are not shown to other members or to partners for individual members, and they are not copied to our internal administrative sheets. Legal basis: our legitimate interest in confirming the minimum age and in understanding our membership as a whole (Article 6(1)(f) GDPR). These fields are optional and you can ask us to remove them at any time.
+• Optional birth-year range, region of origin and gender: used only to produce combined statistics about the membership (for example age groups or regions); they are not shown to other members or to partners for individual members, and they are not copied to our internal administrative sheets. If you type your year of birth, the App also uses it on your device to check the minimum age of 16 before turning it into the range; the exact year is not sent or stored. Legal basis: our legitimate interest in understanding our membership as a whole (Article 6(1)(f) GDPR). These fields are optional and you can ask us to remove them at any time.
 • Membership records (validity period, status, verification and history): to run your membership and apply its end and retention dates. Legal basis: Article 6(1)(b) GDPR.
 • Check-ins, visits, stamps and rewards: to provide check-ins, stamp cards and rewards (Article 6(1)(b) GDPR) and to verify reward claims and prevent misuse (Article 6(1)(f) GDPR).
 • Check-in limits and misuse checks: you can check in at up to 3 different locations per day (a location you already visited that day still works). To protect partners against misuse, authorised UvA-IN administrators review check-in patterns of the last 30 days that the App marks automatically — two different locations within 10 minutes, or 3 locations on one day — together with the member's name and student number. Nothing is decided automatically: an administrator looks at the pattern, and any action follows the Terms. A record that an administrator reviewed your check-ins is kept for 90 days. Legal basis: Article 6(1)(f) GDPR (preventing misuse of partner rewards). You can object at any time (see Section 10).

@@ -5,18 +5,18 @@ import { getSupabaseServiceKey } from '../_shared/serviceKey.ts'
 import { apiKeyOnlyFetch } from '../_shared/apiKeyOnlyFetch.js'
 import { hasVerifiedAppLogin, hasActiveDeviceSession } from '../_shared/requireVerifiedLogin.ts'
 import { AUDIT_UNAVAILABLE_MESSAGE, recordAdminAction, recordAdminActionFailure } from '../_shared/adminAudit.ts'
+import { isBirthYearGroup, isFaculty, isRegion } from '../_shared/memberDemographics.js'
 
 const allowedFields = new Set([
   'first_name',
   'last_name',
   'student_number',
-  'major',
-  'year_of_birth',
+  'faculty',
+  'birth_year_group',
   'gender',
-  'country_of_origin',
+  'region_of_origin',
   'University',
   'education_level',
-  'year_number',
   'is_member',
   'membership_valid_until',
 ])
@@ -54,23 +54,17 @@ function validateUpdates(value: unknown): value is Record<string, unknown> {
     !['male', 'female', 'non_binary', 'prefer_not_to_say'].includes(String(updates.gender))
   ) return false
 
-  for (const field of ['year_of_birth', 'year_number']) {
-    if (!(field in updates)) continue
-    const fieldValue = updates[field]
-    if (
-      fieldValue !== null &&
-      !(typeof fieldValue === 'number' && Number.isInteger(fieldValue)) &&
-      !(typeof fieldValue === 'string' && /^\d+$/.test(fieldValue))
-    ) return false
-  }
+  // Grouped fields only (data minimisation): the exact major, country and
+  // year of birth can no longer be written.
+  if ('faculty' in updates && !isFaculty(updates.faculty)) return false
+  if ('region_of_origin' in updates && updates.region_of_origin !== null && !isRegion(updates.region_of_origin)) return false
+  if ('birth_year_group' in updates && updates.birth_year_group !== null && !isBirthYearGroup(updates.birth_year_group)) return false
 
   for (const field of [
     'first_name',
     'last_name',
     'student_number',
-    'major',
     'gender',
-    'country_of_origin',
     'University',
     'education_level',
   ]) {

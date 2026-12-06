@@ -10,7 +10,7 @@ test('the privacy policy lists purpose and legal basis per type of information',
   const ko = legalDocuments.privacy.ko.body
   assert.ok(en.includes('Purpose and legal basis by type of information:'))
   assert.ok(ko.includes('정보 유형별 이용 목적과 법적 근거:'))
-  for (const topic of ['Account and identity information', 'Optional profile information', 'Optional year of birth, country of origin and gender', 'Check-ins, visits, stamps and rewards', 'Reports about content', 'Security, technical and error information']) {
+  for (const topic of ['Account and identity information', 'Optional profile information', 'Optional birth-year range, region of origin and gender', 'Check-ins, visits, stamps and rewards', 'Reports about content', 'Security, technical and error information']) {
     assert.ok(en.includes(topic), topic)
   }
   assert.equal((en.match(/Article 6\(1\)\([bcf]\)/g) || []).length >= 10, true)

@@ -6,6 +6,7 @@ import vm from 'node:vm'
 import { finalizePendingEmail, retryPendingEmailCleanup } from '../supabase/functions/_shared/finalizePendingEmail.js'
 import { getConsentAcceptedAt, getConsentReceiptRows } from '../supabase/functions/_shared/legalConsent.js'
 import { getStudentNumberRegistrationFields } from '../supabase/functions/_shared/memberStudentNumber.js'
+import { isBirthYearGroup, isFaculty, isRegion } from '../supabase/functions/_shared/memberDemographics.js'
 
 const registration = {
   age_16_plus_confirmed: true, first_name: 'Test', last_name: 'Member',
@@ -18,8 +19,10 @@ const user = {
 }
 const originalCreatedAt = '2026-10-28T12:34:56Z'
 
-function fixture({ failures = 0, existing = false, race = false, missingOld = false, noMapping = false, noMatch = false, state = 'transferred', registered = false } = {}) {
+function fixture({ failures = 0, existing = false, race = false, missingOld = false, noMapping = false, noMatch = false, state = 'transferred', registered = false, registrationData = null } = {}) {
   const events = []
+  const signupUser = registrationData ? { ...user, user_metadata: { registration: registrationData } } : user
+  let insertedRow
   let oldExists = !missingOld
   let mappingExists = !noMapping
   let deleteAttempts = 0
@@ -32,9 +35,9 @@ function fixture({ failures = 0, existing = false, race = false, missingOld = fa
       events.push('transfer')
       return { data: mappingExists && !noMatch ? [{ old_user_id: 'old-account', state }] : [], error: null }
     },
-    auth: { getUser: async () => ({ data: { user }, error: null }), admin: {
+    auth: { getUser: async () => ({ data: { user: signupUser }, error: null }), admin: {
       getUserById: async id => {
-        if (id === user.id) return { data: { user: registered ? { ...user, user_metadata: {} } : user }, error: null }
+        if (id === user.id) return { data: { user: registered ? { ...user, user_metadata: {} } : signupUser }, error: null }
         assert.equal(id, 'old-account')
         return oldExists ? { data: { user: { id } }, error: null } : { data: { user: null }, error: { status: 404 } }
       },
@@ -56,7 +59,7 @@ function fixture({ failures = 0, existing = false, race = false, missingOld = fa
         maybeSingle: async () => ({ data: table === 'pending_email_changes'
           ? (mappingExists ? { original_created_at: originalCreatedAt } : null)
           : ((existing || (race && memberLookups++ > 0)) ? { id: 'member' } : null), error: null }),
-        insert: async () => { events.push('insert-member'); return { error: race ? { code: '23505' } : null } },
+        insert: async row => { insertedRow = row; events.push('insert-member'); return { error: race ? { code: '23505' } : null } },
         upsert: async rows => { events.push('receipts'); receipts = rows; return { error: null } },
         then: resolve => {
           if (deleting) { events.push('clear-mapping'); mappingExists = false }
@@ -66,7 +69,7 @@ function fixture({ failures = 0, existing = false, race = false, missingOld = fa
       return q
     },
   }
-  return { admin, events, get mappingExists() { return mappingExists }, get receipts() { return receipts } }
+  return { admin, events, get mappingExists() { return mappingExists }, get receipts() { return receipts }, get insertedRow() { return insertedRow } }
 }
 
 test('cleanup uses the verified server association and automatically retries transient deletion failures', async () => {
@@ -99,6 +102,7 @@ async function runRegistration(f, body = {}) {
     getSupabaseServiceKey: () => 'synthetic', apiKeyOnlyFetch: () => undefined,
     finalizePendingEmail: (admin, verifiedUser) => finalizePendingEmail(admin, verifiedUser, async () => {}),
     CURRENT_LEGAL_DOCUMENT_VERSION: 'test-version', getConsentAcceptedAt, getConsentReceiptRows, getStudentNumberRegistrationFields,
+    isBirthYearGroup, isFaculty, isRegion,
     Response, Date, console: { error() {} },
   })
   const response = await handler(new Request('https://example.invalid', {
@@ -170,4 +174,43 @@ test('scheduled cleanup removes a completed signup mapping only after the old ac
   assert.deepEqual(await retryPendingEmailCleanup(f.admin), { completed: 1, failed: 0 })
   assert.ok(f.events.indexOf('delete-old') < f.events.indexOf('clear-mapping'))
   assert.equal(f.mappingExists, false)
+})
+
+const groupedRegistration = {
+  age_16_plus_confirmed: true, first_name: 'Test', last_name: 'Member',
+  student_number: '12345678', university: 'UvA', education_level: 'bachelor',
+  privacy_policy_version: 'test-version',
+  faculty: 'law', region_of_origin: 'east_asia', birth_year_group: '2004-2007',
+}
+
+test('grouped sign-up stores faculty, region and birth-year range, never the exact values', async () => {
+  const f = fixture({ noMapping: true, registrationData: groupedRegistration })
+  const result = await runRegistration(f)
+  assert.equal(result.status, 200)
+  assert.equal(f.insertedRow.faculty, 'law')
+  assert.equal(f.insertedRow.region_of_origin, 'east_asia')
+  assert.equal(f.insertedRow.birth_year_group, '2004-2007')
+  for (const field of ['major', 'country_of_origin', 'year_of_birth', 'year_number']) {
+    assert.equal(field in f.insertedRow, false, field)
+  }
+})
+
+test('grouped sign-up rejects values outside the fixed lists and requires a faculty', async () => {
+  for (const change of [
+    { faculty: 'Law' }, { faculty: '' }, { region_of_origin: 'South Korea' },
+    { birth_year_group: '2005' }, { birth_year_group: '2005-2008' },
+  ]) {
+    const f = fixture({ noMapping: true, registrationData: { ...groupedRegistration, ...change } })
+    assert.equal((await runRegistration(f)).status, 400, JSON.stringify(change))
+  }
+  const optional = fixture({ noMapping: true, registrationData: { ...groupedRegistration, region_of_origin: null, birth_year_group: null } })
+  assert.equal((await runRegistration(optional)).status, 200)
+})
+
+test('a sign-up started before the change (major, country, year) still completes', async () => {
+  const f = fixture({ noMapping: true, registrationData: { ...registration, country_of_origin: 'Japan', year_of_birth: 2003, year_number: 2 } })
+  assert.equal((await runRegistration(f)).status, 200)
+  assert.equal(f.insertedRow.major, 'Testing')
+  assert.equal(f.insertedRow.year_of_birth, 2003)
+  assert.equal('faculty' in f.insertedRow, false)
 })

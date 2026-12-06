@@ -26,6 +26,7 @@ import { criteriaEqual, normalizeReviewCriteria } from '../domain/reviewCriteria
 import ScrapBoardEditor from '../components/scrap/ScrapBoardEditor.jsx'
 import ScrapBoardViewer from '../components/scrap/ScrapBoardViewer.jsx'
 import { buildReportNotice, noticeNeedsFacts } from '../domain/reportNotice'
+import { FACULTY_VALUES, REGION_VALUES, birthYearToGroup, facultyLabel, regionLabel } from '../domain/member/memberDemographics'
 import {
   REVIEW_BOX_TYPES,
   REVIEW_BOX_TYPE_OPTIONS,
@@ -1129,17 +1130,29 @@ function ImageUploadPanel({
 
 // ─── MembersTab ───────────────────────────────────────────────────────────────
 
+// Birth-year ranges an administrator can pick: 4-year blocks from 1960 up to
+// the block that contains the current year.
+const BIRTH_YEAR_GROUP_OPTIONS = (() => {
+  const newest = birthYearToGroup(new Date().getFullYear())
+  const groups = []
+  for (let start = 1960; ; start += 4) {
+    const group = birthYearToGroup(start)
+    groups.unshift(group)
+    if (group === newest) break
+  }
+  return groups
+})()
+
 const memberEditFields = [
   'first_name',
   'last_name',
   'student_number',
-  'major',
-  'year_of_birth',
+  'faculty',
+  'birth_year_group',
   'gender',
-  'country_of_origin',
+  'region_of_origin',
   'University',
   'education_level',
-  'year_number',
   'is_member',
   'membership_valid_until',
 ]
@@ -1148,11 +1161,6 @@ function normalizeMemberEditValue(field, value) {
   if (field === 'is_member') return value === true
   if (field === 'membership_valid_until') {
     return value ? String(value).slice(0, 10) : null
-  }
-  if (field === 'year_of_birth' || field === 'year_number') {
-    if (value === '' || value == null) return null
-    const number = Number(value)
-    return Number.isInteger(number) ? number : value
   }
   if (field === 'student_number') {
     return typeof value === 'string' && value.trim() ? value.trim() : null
@@ -1295,13 +1303,12 @@ function MembersTab() {
       first_name: member.first_name || '',
       last_name: member.last_name || '',
       student_number: member.student_number || '',
-      major: member.major || '',
-      year_of_birth: member.year_of_birth || '',
+      faculty: member.faculty || '',
+      birth_year_group: member.birth_year_group || '',
       gender: member.gender || '',
-      country_of_origin: member.country_of_origin || '',
+      region_of_origin: member.region_of_origin || '',
       University: member.University || '',
       education_level: member.education_level || '',
-      year_number: member.year_number || '',
       is_member: member.is_member,
       membership_valid_until: member.membership_valid_until
         ? String(member.membership_valid_until).slice(0, 10)
@@ -1359,7 +1366,7 @@ function MembersTab() {
                       {member.first_name} {member.last_name}
                     </p>
                     <p className="text-xs text-gray-500">
-                      학번: {member.student_number || '미확정'} · 제출: {member.pending_student_number || '없음'} · {member.major}
+                      학번: {member.student_number || '미확정'} · 제출: {member.pending_student_number || '없음'} · {facultyLabel(member.faculty) || '단과대학 미지정'}
                     </p>
                     <p className="text-xs text-gray-400">
                       유효기간:{' '}
@@ -1448,34 +1455,43 @@ function MembersTab() {
                     </div>
                     <div>
                       <label className="text-sm text-gray-700 block mb-1">
-                        전공 *
+                        단과대학 *
                       </label>
-                      <input
-                        value={form.major}
+                      <select
+                        value={form.faculty}
                         onChange={(e) =>
-                          setForm({ ...form, major: e.target.value })
+                          setForm({ ...form, faculty: e.target.value })
                         }
-                        className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm"
-                      />
+                        className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white"
+                      >
+                        <option value="" disabled>선택해 주세요</option>
+                        {FACULTY_VALUES.map((value) => (
+                          <option key={value} value={value}>{facultyLabel(value)}</option>
+                        ))}
+                      </select>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <label className="text-sm text-gray-700 block mb-1">
-                        Birth year
+                        출생 연도 구간
                       </label>
-                      <input
-                        value={form.year_of_birth}
+                      <select
+                        value={form.birth_year_group}
                         onChange={(e) =>
                           setForm({
                             ...form,
-                            year_of_birth: e.target.value,
+                            birth_year_group: e.target.value,
                           })
                         }
-                        placeholder="2004"
-                        className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm"
-                      />
+                        className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white"
+                      >
+                        <option value="">미입력</option>
+                        {BIRTH_YEAR_GROUP_OPTIONS.map((group) => (
+                          <option key={group} value={group}>{group.replace('-', '–')}</option>
+                        ))}
+                      </select>
                     </div>
                     <div>
                       <label className="text-sm text-gray-700 block mb-1">
@@ -1494,18 +1510,23 @@ function MembersTab() {
 
                   <div>
                     <label className="text-sm text-gray-700 block mb-1">
-                      Country of origin
+                      출신 지역
                     </label>
-                    <input
-                      value={form.country_of_origin}
+                    <select
+                      value={form.region_of_origin}
                       onChange={(e) =>
                         setForm({
                           ...form,
-                          country_of_origin: e.target.value,
+                          region_of_origin: e.target.value,
                         })
                       }
-                      className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm"
-                    />
+                      className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white"
+                    >
+                      <option value="">미입력</option>
+                      {REGION_VALUES.map((value) => (
+                        <option key={value} value={value}>{regionLabel(value)}</option>
+                      ))}
+                    </select>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
@@ -1540,23 +1561,6 @@ function MembersTab() {
                         className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm"
                       />
                     </div>
-                  </div>
-
-                  <div>
-                    <label className="text-sm text-gray-700 block mb-1">
-                      Year number
-                    </label>
-                    <input
-                      value={form.year_number}
-                      onChange={(e) =>
-                        setForm({
-                          ...form,
-                          year_number: e.target.value,
-                        })
-                      }
-                      placeholder="1, 2, 3..."
-                      className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm"
-                    />
                   </div>
 
                   <div className="flex items-center gap-2">

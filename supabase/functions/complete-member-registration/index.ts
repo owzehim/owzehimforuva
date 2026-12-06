@@ -10,6 +10,7 @@ import {
 } from '../_shared/legalConsent.js'
 import { getStudentNumberRegistrationFields } from '../_shared/memberStudentNumber.js'
 import { finalizePendingEmail } from '../_shared/finalizePendingEmail.js'
+import { isBirthYearGroup, isFaculty, isRegion } from '../_shared/memberDemographics.js'
 
 function text(value: unknown, maxLength = 200) {
   return typeof value === 'string' && value.trim().length > 0 && value.trim().length <= maxLength
@@ -45,31 +46,70 @@ function clearRegistrationMetadata(metadata: Record<string, unknown> | null | un
   return nextMetadata
 }
 
+const isBlank = (value: unknown) => value === null || value === undefined || value === ''
+
+// Sign-ups started before the grouped fields (2026-12-06) still carry major,
+// country_of_origin, year_of_birth and year_number. They are accepted for the
+// 7 days such a sign-up can stay unconfirmed; the members_derive_grouped_fields
+// trigger turns them into faculty / region / birth-year range on insert.
+function isLegacyRegistration(profile: Record<string, unknown>) {
+  return isBlank(profile.faculty) && !isBlank(profile.major)
+}
+
+function hasValidGroupedFields(profile: Record<string, unknown>) {
+  if (isLegacyRegistration(profile)) {
+    const yearOfBirth = integerOrNull(profile.year_of_birth)
+    const yearNumber = integerOrNull(profile.year_number)
+    return Boolean(
+      text(profile.major, 160) &&
+      (isBlank(profile.country_of_origin) || text(profile.country_of_origin, 100) !== null) &&
+      (yearOfBirth === null || (
+        yearOfBirth !== undefined &&
+        yearOfBirth >= 1900 &&
+        yearOfBirth <= new Date().getFullYear() - 16
+      )) &&
+      (yearNumber === null || (yearNumber !== undefined && yearNumber >= 1 && yearNumber <= 20))
+    )
+  }
+  return (
+    isFaculty(profile.faculty) &&
+    (isBlank(profile.region_of_origin) || isRegion(profile.region_of_origin)) &&
+    (isBlank(profile.birth_year_group) || isBirthYearGroup(profile.birth_year_group))
+  )
+}
+
+function groupedFieldsRow(registration: Record<string, unknown>) {
+  if (isLegacyRegistration(registration)) {
+    const yearNumber = integerOrNull(registration.year_number)
+    return {
+      major: text(registration.major, 160),
+      country_of_origin: optionalText(registration.country_of_origin, 100),
+      year_of_birth: integerOrNull(registration.year_of_birth),
+      year_number: registration.education_level === 'alumni' ? null : yearNumber,
+    }
+  }
+  return {
+    faculty: registration.faculty,
+    region_of_origin: isBlank(registration.region_of_origin) ? null : registration.region_of_origin,
+    birth_year_group: isBlank(registration.birth_year_group) ? null : registration.birth_year_group,
+  }
+}
+
 function isValidRegistration(value: unknown) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false
   const profile = value as Record<string, unknown>
-  const yearOfBirth = integerOrNull(profile.year_of_birth)
-  const yearNumber = integerOrNull(profile.year_number)
 
   return Boolean(
     profile.age_16_plus_confirmed === true &&
     text(profile.first_name, 100) &&
     text(profile.last_name, 100) &&
     getStudentNumberRegistrationFields(profile.student_number) !== null &&
-    text(profile.major, 160) &&
+    hasValidGroupedFields(profile) &&
     (profile.gender === null || profile.gender === undefined || profile.gender === '' ||
       ['male', 'female', 'non_binary', 'prefer_not_to_say'].includes(String(profile.gender))) &&
-    (profile.country_of_origin === null || profile.country_of_origin === undefined ||
-      profile.country_of_origin === '' || text(profile.country_of_origin, 100) !== null) &&
     text(profile.university, 160) &&
     typeof profile.education_level === 'string' &&
     ALLOWED_EDUCATION_LEVELS.has(profile.education_level) &&
-    (yearOfBirth === null || (
-      yearOfBirth !== undefined &&
-      yearOfBirth >= 1900 &&
-      yearOfBirth <= new Date().getFullYear() - 16
-    )) &&
-    (yearNumber === null || (yearNumber !== undefined && yearNumber >= 1 && yearNumber <= 20)) &&
     typeof profile.privacy_policy_version === 'string' &&
     profile.privacy_policy_version.length <= 80 &&
     getConsentReceiptRows('pending-user', profile, 'pending-time') !== null
@@ -185,8 +225,6 @@ Deno.serve(async (req) => {
       return json({ success: false, message: '회원가입 정보를 찾을 수 없습니다. 가입을 시작한 기기에서 다시 시도하거나 지원팀에 문의해주세요.' }, 400)
     }
 
-    const yearOfBirth = integerOrNull(registration.year_of_birth)
-    const yearNumber = integerOrNull(registration.year_number)
     const row = {
       user_id: user.id,
       first_name: text(registration.first_name, 100),
@@ -194,13 +232,10 @@ Deno.serve(async (req) => {
       first_name_korean: optionalText(registration.first_name_korean, 100),
       last_name_korean: optionalText(registration.last_name_korean, 100),
       ...getStudentNumberRegistrationFields(registration.student_number),
-      year_of_birth: yearOfBirth,
       gender: optionalText(registration.gender, 40),
-      country_of_origin: optionalText(registration.country_of_origin, 100),
       University: text(registration.university, 160),
-      major: text(registration.major, 160),
+      ...groupedFieldsRow(registration),
       education_level: text(registration.education_level, 40),
-      year_number: registration.education_level === 'alumni' ? null : yearNumber,
       // Profile photos are uploaded later through the private owner-scoped
       // Storage flow. Never persist a client-supplied external image URL.
       profile_image_url: null,

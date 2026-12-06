@@ -10,8 +10,9 @@ const EDGE = 8
 // pressing Escape or scrolling closes it. The bubble is rendered at the page
 // level so card containers with overflow cannot clip it, and it stays within
 // the left and right edges of the nearest [data-info-tip-bounds] element (the
-// review box), or of the screen when there is none.
-export default function InfoTip({ label, children }) {
+// review box), or of the screen when there is none. placement="top" opens the
+// bubble above the "?" (e.g. inside a form field near the keyboard).
+export default function InfoTip({ label, children, placement = 'bottom', ariaLabel }) {
   const [open, setOpen] = useState(false)
   const [position, setPosition] = useState(null)
   const buttonRef = useRef(null)
@@ -31,8 +32,8 @@ export default function InfoTip({ label, children }) {
     const left = Math.min(Math.max(anchorX - width / 2, minLeft), maxRight - width)
     // The tail points at the "?" but never leaves the bubble's rounded edge.
     const arrowLeft = Math.min(Math.max(anchorX - left, 12), width - 12)
-    setPosition({ top: rect.bottom + 6, left, width, arrowLeft })
-  }, [open])
+    setPosition({ top: placement === 'top' ? rect.top - 6 : rect.bottom + 6, left, width, arrowLeft })
+  }, [open, placement])
 
   useEffect(() => {
     if (!open) return undefined
@@ -66,7 +67,7 @@ export default function InfoTip({ label, children }) {
       <button
         ref={buttonRef}
         type="button"
-        aria-label={`${label} 안내`}
+        aria-label={ariaLabel || `${label} 안내`}
         aria-expanded={open}
         aria-describedby={open ? bubbleId : undefined}
         onClick={(event) => {
@@ -89,11 +90,16 @@ export default function InfoTip({ label, children }) {
           onTouchStart={stop}
           onClick={stop}
           className="info-tip-bubble fixed z-[1000] rounded-lg bg-gray-900 px-3 py-2 text-left text-[11px] font-normal leading-snug text-white shadow-lg dark:bg-gray-100 dark:text-gray-900"
-          style={{ top: position.top, left: position.left, width: position.width }}
+          style={{
+            top: position.top,
+            left: position.left,
+            width: position.width,
+            transform: placement === 'top' ? 'translateY(-100%)' : undefined,
+          }}
         >
           <span
             aria-hidden="true"
-            className="absolute -top-1 h-2 w-2 rotate-45 bg-gray-900 dark:bg-gray-100"
+            className={`absolute ${placement === 'top' ? '-bottom-1' : '-top-1'} h-2 w-2 rotate-45 bg-gray-900 dark:bg-gray-100`}
             style={{ left: position.arrowLeft - 4 }}
           />
           <span className="relative">{children}</span>

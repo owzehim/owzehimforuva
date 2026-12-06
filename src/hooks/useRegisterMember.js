@@ -6,6 +6,7 @@
 
 import { useState } from 'react';
 import { normalizeGenderForDb, validateRegistrationForm } from '../domain/member/memberRegistration';
+import { birthYearToGroup } from '../domain/member/memberDemographics';
 import { changeUnconfirmedRegistrationEmail, registerMember } from '../api/memberRepository';
 
 const INITIAL_FORM = {
@@ -17,13 +18,13 @@ const INITIAL_FORM = {
   password: '',
   confirmPassword: '',
   studentNumber: '',
+  // Typed in the form only; converted to a 4-year range before sending.
   yearOfBirth: '',
   gender: '',
-  countryOfOrigin: '',
+  regionOfOrigin: '',
   university: '',
-  major: '',
+  faculty: '',
   educationLevel: '',
-  yearNumber: '',
 };
 
 export function useRegisterMember() {
@@ -42,14 +43,9 @@ export function useRegisterMember() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  // ── Reset year when education level changes ─────────────────────────────
   const handleEducationLevelChange = (e) => {
     const level = e.target.value;
-    setFormData((prev) => ({
-      ...prev,
-      educationLevel: level,
-      yearNumber: '',
-    }));
+    setFormData((prev) => ({ ...prev, educationLevel: level }));
   };
 
   // ── Step navigation ─────────────────────────────────────────────────────
@@ -98,6 +94,12 @@ export function useRegisterMember() {
     }
 
     const genderForDb = normalizeGenderForDb(formData.gender);
+    // Data minimisation: only the range leaves the browser, never the year.
+    const birthYearGroup = formData.yearOfBirth ? birthYearToGroup(formData.yearOfBirth) : null;
+    if (formData.yearOfBirth && !birthYearGroup) {
+      setError('Please enter a valid year of birth');
+      return;
+    }
 
     const validationError = validateRegistrationForm({
       firstName: formData.firstName,
@@ -105,9 +107,10 @@ export function useRegisterMember() {
       email: formData.email,
       studentNumber: formData.studentNumber,
       gender: genderForDb,
-      countryOfOrigin: formData.countryOfOrigin,
+      regionOfOrigin: formData.regionOfOrigin,
+      birthYearGroup,
+      faculty: formData.faculty,
       educationLevel: formData.educationLevel,
-      yearNumber: formData.yearNumber || null,
     });
 
     if (validationError) {
@@ -144,17 +147,12 @@ export function useRegisterMember() {
         firstNameKorean: formData.firstNameKorean,
         lastNameKorean: formData.lastNameKorean,
         studentNumber: formData.studentNumber,
-        yearOfBirth: formData.yearOfBirth
-          ? Number(formData.yearOfBirth)
-          : null,
+        birthYearGroup,
         gender: genderForDb,
-        countryOfOrigin: formData.countryOfOrigin,
+        regionOfOrigin: formData.regionOfOrigin || null,
         university: formData.university,
-        major: formData.major,
+        faculty: formData.faculty,
         educationLevel: formData.educationLevel,
-        yearNumber: formData.yearNumber
-          ? Number(formData.yearNumber)
-          : null,
         legalDocumentsVersion: options.legalDocumentsVersion,
         ageConfirmed: options.ageConfirmed,
         captchaToken: options.captchaToken,

@@ -5,6 +5,7 @@ import { getSupabaseServiceKey } from '../_shared/serviceKey.ts'
 import { apiKeyOnlyFetch } from '../_shared/apiKeyOnlyFetch.js'
 import { hasVerifiedAppLogin, hasActiveDeviceSession } from '../_shared/requireVerifiedLogin.ts'
 import { AUDIT_UNAVAILABLE_MESSAGE, recordAdminAction } from '../_shared/adminAudit.ts'
+import { isFaculty } from '../_shared/memberDemographics.js'
 
 function isValidDate(value: unknown) {
   if (value === null) return true
@@ -40,7 +41,7 @@ Deno.serve(async (req) => {
     const firstName = typeof body?.first_name === 'string' ? body.first_name.trim() : ''
     const lastName = typeof body?.last_name === 'string' ? body.last_name.trim() : ''
     const studentNumber = typeof body?.student_number === 'string' ? body.student_number.trim() : ''
-    const major = typeof body?.major === 'string' ? body.major.trim() : ''
+    const faculty = typeof body?.faculty === 'string' ? body.faculty : ''
     const skipEmailConfirmation = email === 'test@uvain.nl'
     const isTestAccount = email === 'test@uvain.nl'
     const isMember = body?.is_member === true
@@ -53,7 +54,7 @@ Deno.serve(async (req) => {
       !firstName || firstName.length > 100 ||
       !lastName || lastName.length > 100 ||
       !studentNumber || studentNumber.length > 80 ||
-      !major || major.length > 160 ||
+      !isFaculty(faculty) ||
       typeof body?.is_member !== 'boolean' ||
       !isValidDate(membershipValidUntil)
     ) {
@@ -113,7 +114,7 @@ Deno.serve(async (req) => {
       first_name: firstName,
       last_name: lastName,
       student_number: studentNumber,
-      major,
+      faculty,
       is_member: isMember,
       membership_valid_until: membershipValidUntil,
       account_status: 'active',
