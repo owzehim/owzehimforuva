@@ -57,6 +57,15 @@ test('PERF-04 check-ins: queued stamp columns hold no personal data', () => {
   assert.equal(checkin.formatStampStatus({ enabled: true, rewardPending: true }), 'reward pending')
 })
 
+test('check-in Sheet rows show the stamps on the current card, not all visits', () => {
+  // Production row 216: 5th card of 5 stamps, first stamp; new_count was 21.
+  assert.equal(checkin.formatStampProgress({ enabled: true, newCount: 21, currentCount: 1, totalStamps: 5 }), '1/5')
+  assert.equal(checkin.formatStampProgress({ enabled: true, newCount: 3, totalStamps: 10 }), '3/10')
+  assert.equal(checkin.formatStampProgress({ enabled: true, newCount: 10, totalStamps: 5, cycleCompleted: true }), '5/5')
+  // Same-day scan right after a reward was used: a new, empty card.
+  assert.equal(checkin.formatStampProgress({ enabled: true, alreadyStamped: true, newCount: 20, currentCount: 0, totalStamps: 5 }), '0/5')
+})
+
 test('PERF-04 check-ins: rebuilt rows match the original Sheet format', () => {
   const base = {
     storeId: 'store-1',
