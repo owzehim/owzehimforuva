@@ -208,7 +208,8 @@ test('grouped sign-up rejects values outside the fixed lists and requires a facu
 })
 
 test('a sign-up from the old form (major, no faculty) is refused: the old columns are gone', async () => {
-  const { faculty: _faculty, ...oldForm } = registration
+  const oldForm = { ...registration }
+  delete oldForm.faculty
   const f = fixture({ noMapping: true, registrationData: { ...oldForm, major: 'Testing', country_of_origin: 'Japan', year_of_birth: 2003, year_number: 2 } })
   assert.equal((await runRegistration(f)).status, 400)
   assert.equal(f.insertedRow, undefined)
