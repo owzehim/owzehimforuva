@@ -17,6 +17,28 @@
 
 ---
 
+## 2026-12-06 — 가입 원본 정보(전공·국가·출생 연도·학년)와 통계 복사본 삭제
+
+- **브랜치 / PR**: `dev`
+- **바꾼 파일**: `supabase/migrations/20261206110000_drop_legacy_member_fields.sql`(새 파일), `supabase/functions/complete-member-registration/index.ts`, `supabase/functions/delete-my-account/index.ts`, `supabase/functions/_shared/memberDataExport.js`, `tests/dropLegacyMemberFields.test.js`(새 파일), `tests/{pendingEmailCleanup, gdpr04DataExport}.test.js`, `docs/review-log.md`(이 기록)
+- **무엇을**:
+  - `members.major`, `country_of_origin`, `year_of_birth`, `year_number` 열 삭제. `20261206100000`의 1회용 변환 함수(`private.legacy_*`)와 변환 트리거 삭제.
+  - `member_analytics_profiles` 테이블과 그 트리거·보조 함수(`major_to_faculty`, `study_stage`, `country_to_region`, `birth_year_to_age_group`) 삭제.
+  - 익명화·계정 삭제 DB 함수 4개(`anonymize_expired_members_for_sheets`, `queue_expired_member_anonymizations`, `complete_privacy_sheet_sync`, `finish_privacy_retention_database`)를 옛 열과 통계 테이블 없이 다시 만듦(그 외 내용·권한은 같음).
+  - 운영에만 있던 pg_cron 작업 `nightly-anonymize-expired-members`를 멈추고, 그 작업이 부르던 옛 함수 `anonymize_expired_members()` 삭제.
+  - 가입 완료 함수는 옛 폼 형식(전공 등) 가입을 더 이상 받지 않음. 내 정보 다운로드와 계정 삭제에서 삭제된 열·테이블을 뺌.
+- **왜**:
+  - 개인정보처리방침은 "변환 후 원래 값을 삭제한다"고 하는데 원본이 남아 있었음. 처음에는 옛 폼 가입자의 인증 대기(최대 7일)를 기다리려 했으나, 2026-12-06 기준 DEV·운영 모두 대기 중인 가입이 0건.
+  - `member_analytics_profiles`는 읽는 기능이 없었음(이를 쓰던 파트너 통계 뷰는 이미 없음). 운영에서 삭제된 계정 3명의 행이 남아 있었고, 새 폼 가입자는 전공이 없어 "Unknown"으로 기록됨.
+  - 옛 pg_cron 작업은 저장소에 없던 대시보드 설정. 시트 동기화·계정 삭제·테스트/관리자 예외 없이 익명화해서, 해당 회원이 생기면 정상 경로(privacy-retention-sync)를 건너뛰게 만들 수 있었음(아직 해당 회원 없음).
+- **확인 방법**:
+  - `node --test`(366개 통과, `tests/dropLegacyMemberFields.test.js` 추가).
+  - DEV에서 마이그레이션 전체를 실행한 뒤 같은 트랜잭션에서 되돌리는 점검: 다시 만든 함수 4개는 지운 줄 말고 기존 정의와 같고 권한도 같음, 옛 열 0개, 통계 테이블 없음, `members` 트리거 4개 남음. 실행 후 DEV는 그대로임을 확인.
+- **배포·설정 필요 사항**: 순서가 평소와 다름. 함수가 옛 열을 쓰지 않게 바뀐 버전이 먼저 나가야 함. DEV: 함수 배포 → 마이그레이션. 운영: PR merge → 함수 배포 → 백업 → 마이그레이션.
+- **영향 범위 / 위험**: 되돌릴 수 없음(삭제 값은 적용 전 백업에만 남음). 옛 앱 화면으로 가입하면 "가입 정보 오류"로 거절됨(새로고침 시 새 버전으로 바뀜). 화면 코드는 바뀌지 않음.
+
+---
+
 ## 2026-12-06 — 시트의 스탬프 진행 값이 전체 방문 수로 나오던 문제
 
 - **브랜치 / PR**: `dev`

@@ -178,13 +178,6 @@ Deno.serve(async (req) => {
       .eq('user_id', user.id)
     if (redemptionsError) throw new Error('Redemption cleanup failed')
 
-    stage = 'analytics_cleanup'
-    const { error: analyticsError } = await admin
-      .from('member_analytics_profiles')
-      .delete()
-      .eq('user_id', user.id)
-    if (analyticsError) throw new Error('Analytics cleanup failed')
-
     stage = 'pending_email_changes_cleanup'
     const { error: pendingChangesError } = await admin
       .from('pending_email_changes')

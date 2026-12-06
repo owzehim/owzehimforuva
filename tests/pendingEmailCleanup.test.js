@@ -10,7 +10,7 @@ import { isBirthYearGroup, isFaculty, isRegion } from '../supabase/functions/_sh
 
 const registration = {
   age_16_plus_confirmed: true, first_name: 'Test', last_name: 'Member',
-  student_number: '12345678', major: 'Testing', university: 'UvA',
+  student_number: '12345678', faculty: 'law', university: 'UvA',
   education_level: 'bachelor', privacy_policy_version: 'test-version',
 }
 const user = {
@@ -207,10 +207,10 @@ test('grouped sign-up rejects values outside the fixed lists and requires a facu
   assert.equal((await runRegistration(optional)).status, 200)
 })
 
-test('a sign-up started before the change (major, country, year) still completes', async () => {
-  const f = fixture({ noMapping: true, registrationData: { ...registration, country_of_origin: 'Japan', year_of_birth: 2003, year_number: 2 } })
-  assert.equal((await runRegistration(f)).status, 200)
-  assert.equal(f.insertedRow.major, 'Testing')
-  assert.equal(f.insertedRow.year_of_birth, 2003)
-  assert.equal('faculty' in f.insertedRow, false)
+test('a sign-up from the old form (major, no faculty) is refused: the old columns are gone', async () => {
+  const oldForm = { ...registration }
+  delete oldForm.faculty
+  const f = fixture({ noMapping: true, registrationData: { ...oldForm, major: 'Testing', country_of_origin: 'Japan', year_of_birth: 2003, year_number: 2 } })
+  assert.equal((await runRegistration(f)).status, 400)
+  assert.equal(f.insertedRow, undefined)
 })
