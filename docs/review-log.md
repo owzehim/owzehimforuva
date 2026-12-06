@@ -17,6 +17,19 @@
 
 ---
 
+## 2026-12-06 — 운영 반영: 마이그레이션 `20261206100000` (AI 도구로 적용한 예외)
+
+- **브랜치 / PR**: `dev` (기록만 추가). 코드 변경은 [owzehim/owzehimforuva#115](https://github.com/owzehim/owzehimforuva/pull/115)
+- **바꾼 파일**: `docs/review-log.md`(이 기록)
+- **무엇을**: 운영(`npvcghdzrtqrlliprtnw`)에 `20261206100000_grouped_member_demographics.sql`과 ledger 행을 한 트랜잭션으로 적용. 백업은 운영자가 먼저 완료.
+- **왜 예외인가**: README는 "운영 DB를 AI 도구로 바꾸지 않는다"고 정함. 이번에는 PR #115가 마이그레이션보다 먼저 merge되어, 운영 프론트엔드가 아직 없는 `faculty` 열과 새 함수에 의존하는 상태가 됨(새 가입 완료·관리자 수정 실패). 운영자가 규칙을 안내받은 뒤 "규칙 예외로 적용"을 지시해 Claude가 Supabase MCP로 적용함.
+- **안전장치**: 적용 블록 안에서 `md5(마이그레이션 본문) = be0cc28ce800642135c0504ac297ecbf`(저장소 파일·DEV ledger와 같은 값)을 확인하고, 다르거나 ledger에 이미 있으면 아무것도 바꾸지 않고 중단하도록 함. 적용 전 `private` 스키마는 비어 있었고 RLS 정책에서 쓰이지 않음을 확인.
+- **확인 결과**(적용 직후, 읽기 전용 조회): 회원 5명 모두 `faculty` 지정(관리자 수동 지정 필요 0명), 지역·출생 연도 구간은 원래 값이 있던 2명 변환. ledger 본문 md5가 파일과 일치. 트리거 2개 존재. `authenticated`는 변환 함수 실행 불가, `anon`은 `private` 스키마 접근 불가.
+- **배포·설정 필요 사항**: 운영 Edge Functions 배포(`./scripts/deploy-functions.ps1 -Project production`, `main`에서). 배포 전까지 새 양식 가입은 이메일 인증 후 완료 단계에서 실패하며, 배포 후 다시 시도하면 완료됨.
+- **영향 범위 / 위험**: 열 추가·변환만 하고 지운 것은 없음. 되돌리려면 새 열·CHECK·트리거·`private.legacy_*` 함수를 지우는 새 마이그레이션(또는 백업 복원).
+
+---
+
 ## 2026-12-06 — 출생 연도 안내 문구 앞 별표(*) 삭제
 
 - **브랜치 / PR**: `dev`
