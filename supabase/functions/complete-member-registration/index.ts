@@ -23,12 +23,6 @@ function optionalText(value: unknown, maxLength = 200) {
   return text(value, maxLength)
 }
 
-function integerOrNull(value: unknown) {
-  if (value === null || value === undefined || value === '') return null
-  const parsed = Number(value)
-  return Number.isInteger(parsed) ? parsed : undefined
-}
-
 const ALLOWED_EDUCATION_LEVELS = new Set(['foundation', 'bachelor', 'master', 'alumni'])
 const REGISTRATION_METADATA_KEYS = [
   'registration',
@@ -48,29 +42,10 @@ function clearRegistrationMetadata(metadata: Record<string, unknown> | null | un
 
 const isBlank = (value: unknown) => value === null || value === undefined || value === ''
 
-// Sign-ups started before the grouped fields (2026-12-06) still carry major,
-// country_of_origin, year_of_birth and year_number. They are accepted for the
-// 7 days such a sign-up can stay unconfirmed; the members_derive_grouped_fields
-// trigger turns them into faculty / region / birth-year range on insert.
-function isLegacyRegistration(profile: Record<string, unknown>) {
-  return isBlank(profile.faculty) && !isBlank(profile.major)
-}
-
+// Only the grouped fields are accepted. Sign-ups started on the form before
+// 2026-12-06 (major, country, year of birth, year of study) are no longer
+// accepted: the old columns were dropped once none was waiting (2026-12-06).
 function hasValidGroupedFields(profile: Record<string, unknown>) {
-  if (isLegacyRegistration(profile)) {
-    const yearOfBirth = integerOrNull(profile.year_of_birth)
-    const yearNumber = integerOrNull(profile.year_number)
-    return Boolean(
-      text(profile.major, 160) &&
-      (isBlank(profile.country_of_origin) || text(profile.country_of_origin, 100) !== null) &&
-      (yearOfBirth === null || (
-        yearOfBirth !== undefined &&
-        yearOfBirth >= 1900 &&
-        yearOfBirth <= new Date().getFullYear() - 16
-      )) &&
-      (yearNumber === null || (yearNumber !== undefined && yearNumber >= 1 && yearNumber <= 20))
-    )
-  }
   return (
     isFaculty(profile.faculty) &&
     (isBlank(profile.region_of_origin) || isRegion(profile.region_of_origin)) &&
@@ -79,15 +54,6 @@ function hasValidGroupedFields(profile: Record<string, unknown>) {
 }
 
 function groupedFieldsRow(registration: Record<string, unknown>) {
-  if (isLegacyRegistration(registration)) {
-    const yearNumber = integerOrNull(registration.year_number)
-    return {
-      major: text(registration.major, 160),
-      country_of_origin: optionalText(registration.country_of_origin, 100),
-      year_of_birth: integerOrNull(registration.year_of_birth),
-      year_number: registration.education_level === 'alumni' ? null : yearNumber,
-    }
-  }
   return {
     faculty: registration.faculty,
     region_of_origin: isBlank(registration.region_of_origin) ? null : registration.region_of_origin,

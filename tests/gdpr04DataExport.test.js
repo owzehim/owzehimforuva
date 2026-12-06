@@ -14,8 +14,14 @@ const USER = '11111111-1111-4111-8111-111111111111'
 
 test('the export covers the member data tables', () => {
   const tables = new Set(MEMBER_EXPORT_SECTIONS.map((section) => section.table))
-  for (const table of ['members', 'legal_consent_receipts', 'redemptions', 'stamp_card_visits', 'stamp_card_rewards', 'reviews', 'restaurant_notes', 'member_analytics_profiles']) {
+  for (const table of ['members', 'legal_consent_receipts', 'redemptions', 'stamp_card_visits', 'stamp_card_rewards', 'reviews', 'restaurant_notes']) {
     assert.ok(tables.has(table), table)
+  }
+  // 2026-12-06: the statistics copy and the exact sign-up fields are gone.
+  assert.ok(!tables.has('member_analytics_profiles'))
+  const profile = MEMBER_EXPORT_SECTIONS.find((section) => section.key === 'profile').columns
+  for (const removed of ['major', 'country_of_origin', 'year_of_birth', 'year_number']) {
+    assert.ok(!profile.split(',').map((c) => c.trim()).includes(removed), removed)
   }
 })
 
