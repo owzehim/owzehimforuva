@@ -10,10 +10,11 @@ import { CURRENT_LEGAL_DOCUMENT_VERSION } from '../supabase/functions/_shared/le
 
 const read = (path) => readFileSync(path, 'utf8')
 
-test('legal version 2026-12-06-02: server and app agree, 2026-12-06-01 is archived', () => {
-  assert.equal(LEGAL_DOCUMENT_VERSION, '2026-12-06-02')
-  assert.equal(CURRENT_LEGAL_DOCUMENT_VERSION, '2026-12-06-02')
-  assert.match(read('src/content/legalArchiveIndex.js'), /LEGAL_ARCHIVE = \[\s+\{ version: '2026-12-06-01', available: true \}/)
+test('legal version 2026-12-06-02 or later: server and app agree, 2026-12-06-01 is archived', () => {
+  // 2026-12-06-02 was itself replaced by 2026-12-06-03 (see legacyFieldsDeletedWording below).
+  assert.ok(LEGAL_DOCUMENT_VERSION >= '2026-12-06-02')
+  assert.equal(CURRENT_LEGAL_DOCUMENT_VERSION, LEGAL_DOCUMENT_VERSION)
+  assert.match(read('src/content/legalArchiveIndex.js'), /\{ version: '2026-12-06-01', available: true \}/)
   const archived = JSON.parse(read('src/content/legal-archive/2026-12-06-01.json'))
   assert.equal(archived.version, '2026-12-06-01')
   assert.match(archived.documents.privacy.body, /selected review tags, and review date for that visit/, 'archive keeps the old wording')
@@ -44,4 +45,18 @@ test('master script v13: 12-month retention by scan date, no membership columns'
   assert.match(gs, /const COLUMN_COUNT = 18;/)
   assert.match(gs, /const RETENTION_MONTHS = 12;/)
   assert.doesNotMatch(gs, /membership_valid_until|membership_ended_at|identity_anonymized_at|account_status|(claimed_at|submitted_at|created_at|updated_at)_time/)
+})
+
+test('legacyFieldsDeletedWording: 2026-12-06-03 says the old sign-up values were deleted, 2026-12-06-02 is archived', () => {
+  assert.equal(LEGAL_DOCUMENT_VERSION, '2026-12-06-03')
+  assert.match(read('src/content/legalArchiveIndex.js'), /LEGAL_ARCHIVE = \[\s+\{ version: '2026-12-06-02', available: true \}/)
+  const archived = JSON.parse(read('src/content/legal-archive/2026-12-06-02.json'))
+  assert.equal(archived.version, '2026-12-06-02')
+  assert.match(archived.documents.privacy.body, /may still have their major/, 'archive keeps the old wording')
+  const en = read('src/content/legalDocuments.js')
+  const ko = read('src/content/legalDocumentsKo.js')
+  assert.match(en, /and the original values were then deleted\./)
+  assert.doesNotMatch(en, /may still have their major/)
+  assert.match(ko, /원래 값을 삭제했습니다\./)
+  assert.doesNotMatch(ko, /출생 연도가 남아 있을 수 있으며/)
 })

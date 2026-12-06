@@ -17,6 +17,31 @@
 
 ---
 
+## 2026-12-06 — 개인정보처리방침: 옛 가입 정보는 "삭제했다"로 정정 (2026-12-06-03)
+
+- **브랜치 / PR**: `dev`
+- **바꾼 파일**: `src/content/{legalDocuments.js, legalDocumentsKo.js, legalArchiveIndex.js}`, `src/content/legal-archive/2026-12-06-02.json`(새 파일, 이전 버전 보관), `supabase/functions/_shared/legalConsent.js`, `tests/{sheetMinimisation, legalConsentVersion}.test.js`, `docs/review-log.md`(이 기록)
+- **무엇을**: 개인정보처리방침의 "2026년 12월 6일 이전 가입 회원은 전공·학년·출신 국가·출생 연도가 남아 있을 수 있으며 … 삭제합니다"를 "… 바꾼 뒤 원래 값을 삭제했습니다"로 정정(영·한). 문서 버전 2026-12-06-03, 2026-12-06-02 보관.
+- **왜**: 마이그레이션 `20261206110000`으로 원본 열이 운영에서 삭제되어 "남아 있을 수 있다"가 사실과 달라짐. 운영자 요청으로 다음 약관 변경을 기다리지 않고 바로 정정.
+- **확인 방법**: `node --test`(367개 통과, 보관본에 이전 문구가 남고 현재 문구가 바뀌었는지 확인).
+- **배포·설정 필요 사항**: merge 후 Edge Functions 배포(`_shared/legalConsent.js` 변경). 화면은 Vercel이 자동 배포.
+- **영향 범위 / 위험**: 회원은 동의 화면을 한 번 더 봄(오늘 두 번째). merge와 함수 배포 사이에는 재동의 "동의" 버튼이 버전 불일치로 거절되므로 merge 직후 바로 배포.
+
+---
+
+## 2026-12-06 — 운영 반영: 마이그레이션 `20261206110000` (AI 도구로 적용한 예외)
+
+- **브랜치 / PR**: `dev` (기록만 추가). 코드 변경은 [owzehim/owzehimforuva#118](https://github.com/owzehim/owzehimforuva/pull/118)
+- **바꾼 파일**: `docs/review-log.md`(이 기록)
+- **무엇을**: 운영(`npvcghdzrtqrlliprtnw`)에 `20261206110000_drop_legacy_member_fields.sql`과 ledger 행을 한 트랜잭션으로 적용.
+- **순서**: PR #118 merge → 운영 Edge Functions 배포(삭제 대상 열·테이블을 쓰지 않는 코드가 배포됐는지 함수 본문으로 확인) → GitHub Actions "Encrypted production database backup" 수동 실행(2026-12-06 04:41 UTC, 성공) → 적용. DEV에는 같은 파일을 먼저 적용.
+- **왜 예외인가**: README는 "운영 DB를 AI 도구로 바꾸지 않는다"고 정함. 운영자가 규칙을 안내받은 뒤 백업을 마치고 "규칙예외로 마이그레이션 적용"을 지시해 Claude가 Supabase MCP로 적용함.
+- **안전장치**: 적용 블록 안에서 `md5(마이그레이션 본문) = 240b1ac1824aac3117a94a40a3afcf91`(저장소 파일·`main`·DEV ledger와 같은 값)을 확인하고, 다르거나 ledger에 이미 있으면 아무것도 바꾸지 않고 중단하도록 함. 마이그레이션 안에 `CASCADE` 없음(숨은 의존이 있으면 실패하고 전체 취소).
+- **확인 결과**(적용 직후 조회): 옛 열 0개, `member_analytics_profiles` 없음, 옛 열·통계 테이블을 쓰는 DB 함수 0개, pg_cron 작업 0개, ledger md5 일치. 다시 만든 함수 4개의 실행 권한은 이전과 같음(`service_role`만). 회원 5명 모두 `faculty` 있음. `members` 트리거 4개. 회원 행 갱신과 `queue_expired_member_anonymizations()`를 트랜잭션 안에서 실행해 본 뒤 되돌림(정상).
+- **영향 범위 / 위험**: 되돌릴 수 없음. 지운 값은 04:41 UTC 암호화 백업(30일 보관)에만 남음.
+
+---
+
 ## 2026-12-06 — 가입 원본 정보(전공·국가·출생 연도·학년)와 통계 복사본 삭제
 
 - **브랜치 / PR**: `dev`
