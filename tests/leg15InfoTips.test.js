@@ -16,7 +16,7 @@ test('the three headings carry the approved bubble texts', () => {
 
 test('the bubble opens on tap and is reachable for screen readers', () => {
   const tip = read('src/components/InfoTip.jsx')
-  assert.match(tip, /aria-label=\{`\$\{label\} 안내`\}/)
+  assert.match(tip, /aria-label=\{ariaLabel \|\| `\$\{label\} 안내`\}/, 'default label unless the caller gives one')
   assert.match(tip, /aria-expanded=\{open\}/)
   assert.match(tip, /role="tooltip"/)
   assert.match(tip, /onClick=\{\(event\) => \{\s+event\.stopPropagation\(\)\s+setOpen\(\(current\) => !current\)/)
@@ -33,4 +33,11 @@ test('the "?" sits right after the title and the bubble stays inside the review 
   for (const file of ['src/components/SpotCard.jsx', 'src/components/GoodToKnowNotesPanel.jsx']) {
     assert.doesNotMatch(read(file), /flex items-center gap-1[^"]*text-xs font-semibold text-gray-500">\s+(멤버 평가|우슐랭|가본 사람 한마디)/, file)
   }
+})
+
+test('the sign-up birth-year "?" opens its bubble above the field', () => {
+  const tip = read('src/components/InfoTip.jsx')
+  assert.match(tip, /placement === 'top' \? rect\.top - 6 : rect\.bottom \+ 6/)
+  assert.match(tip, /translateY\(-100%\)/)
+  assert.match(read('src/pages/RegistrationPage.jsx'), /<InfoTip label=\{t\.yearOfBirth\} ariaLabel=\{t\.yearOfBirthInfo\} placement="top">/)
 })

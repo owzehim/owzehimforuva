@@ -15,6 +15,7 @@ import { LEGAL_DOCUMENT_VERSION, legalDocuments } from '../content/legalDocument
 import { isProductionEnv } from '../lib/appEnv';
 import { getPastelColor } from '../lib/avatarColor';
 import CaptchaChallenge from '../components/CaptchaChallenge';
+import InfoTip from '../components/InfoTip';
 import { isCaptchaEnabled } from '../lib/captcha';
 import { checkSignupEmailConfirmation, resendConfirmationEmail, sendEmailConfirmationReturnSignal } from '../api/authRepository';
 import { watchEmailConfirmation } from '../domain/auth/emailConfirmationReturn';
@@ -145,7 +146,8 @@ const translations = {
     firstNameKorean: 'First name (Korean, optional)',
     lastNameKorean: 'Last name (Korean, optional)',
     yearOfBirth: 'Year of birth (optional)',
-    yearOfBirthHint: 'To protect your privacy, only a 4-year birth year range (e.g., 2004–2007) is stored instead of your exact birth year.',
+    yearOfBirthInfo: 'About year of birth',
+    yearOfBirthHint: '*To protect your privacy, only a 4-year birth year range (e.g., 2004–2007) is stored instead of your exact birth year.',
     underSixteenByBirthYear: 'You must be at least 16 years old to register.',
     gender: 'Gender (optional)',
     region: 'Region of origin (optional)',
@@ -190,6 +192,7 @@ const translations = {
     firstNameKorean: '이름 (한글, 선택사항)',
     lastNameKorean: '성 (한글, 선택사항)',
     yearOfBirth: '출생 연도 (선택사항)',
+    yearOfBirthInfo: '출생 연도 안내',
     yearOfBirthHint: '*개인정보 보호를 위해 정확한 출생 연도 대신 4년 단위 구간(예: 2004–2007)으로만 저장됩니다.',
     underSixteenByBirthYear: '만 16세 이상만 가입할 수 있습니다.',
     gender: '성별 (선택사항)',
@@ -1138,7 +1141,12 @@ function NameStep({ compactViewport, formData, handleChange, goNext, language, t
 
           <div className="registration-demographic-fields">
             <Row columns="1fr 1fr">
-              <Field label={t.yearOfBirth} id="yearOfBirth">
+              <Field label={t.yearOfBirth} id="yearOfBirth" style={{ position: 'relative' }}>
+                <span className="registration-birth-year-info" style={s.fieldInfoTip}>
+                  <InfoTip label={t.yearOfBirth} ariaLabel={t.yearOfBirthInfo} placement="top">
+                    {t.yearOfBirthHint}
+                  </InfoTip>
+                </span>
                 <input
                   id="yearOfBirth"
                   type="number"
@@ -1166,9 +1174,6 @@ function NameStep({ compactViewport, formData, handleChange, goNext, language, t
                 />
               </Field>
             </Row>
-            {!isUnderSixteenByBirthYear(formData.yearOfBirth) && formData.yearOfBirth && (
-              <p className="registration-birth-year-hint" style={{ ...s.helperText, margin: '-4px 4px 0' }}>{t.yearOfBirthHint}</p>
-            )}
 
             <Field label={t.region} id="regionOfOrigin" className="registration-nationality-field">
               <KeyedTypeaheadSelect
@@ -2331,6 +2336,12 @@ const s = {
     fontSize: '11px',
     color: 'var(--reg-soft-muted)',
     textAlign: 'center',
+  },
+  fieldInfoTip: {
+    position: 'absolute',
+    top: '6px',
+    right: '8px',
+    display: 'inline-flex',
   },
   helperText: {
     fontSize: '12px',
