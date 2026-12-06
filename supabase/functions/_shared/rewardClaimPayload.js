@@ -15,9 +15,8 @@ export function nextAttemptDelayMs(attempts) {
 
 export function buildRewardClaimPayloads({ storeId, sheetName, redemptionId, claimedAt }) {
   const date = claimedAt.toLocaleDateString('en-GB', { timeZone: 'Europe/Amsterdam' })
-  const time = claimedAt.toLocaleTimeString('en-GB', {
-    timeZone: 'Europe/Amsterdam', hour: '2-digit', minute: '2-digit',
-  })
+  // Both sheets keep the claim date only (GDPR-20 for partners; Master v13
+  // dropped the time column on 2026-12-06).
   const master = {
     type: 'stamp_claim',
     partnership_id: storeId,
@@ -25,11 +24,7 @@ export function buildRewardClaimPayloads({ storeId, sheetName, redemptionId, cla
     redemption_id: String(redemptionId),
     stamp_status: 'claimed',
     claimed_at_date: date,
-    claimed_at_time: time,
   }
-  // GDPR-20: partners receive the claim date only; the time stays in the
-  // association's Master Sheet.
   const partner = { ...master }
-  delete partner.claimed_at_time
   return { master, partner }
 }

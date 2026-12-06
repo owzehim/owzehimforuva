@@ -89,3 +89,34 @@ after a dry run on the DEV sheet if you want to practise.
    This also removes the old script and its Web App.
 10. Re-share the copy with the people who need it, and update any bookmarks or reports that
     pointed at the old file.
+
+## v13: keep only what a feature needs (2026-12-06)
+
+Both scripts move an existing sheet to the new layout by themselves on the first request after
+the new version is deployed (under the script lock). Nothing to run by hand.
+
+**Partner (`partner-owner.gs` v13, 12 columns A:L).** The review date (old M) and Created At /
+Updated At (old O:P) are deleted: they told the partner when a member wrote a review. Rows,
+ratings and the 4 review items stay. A review that arrives before its check-in row now creates
+the row with the visit date sent by the app, never the review date. The one-time
+`applyScreenshotColumnLayout` (A:U to A:P, 2026) is removed.
+
+**Master (`master-sheet.gs` v13, 18 columns A:R).** Kept: Scan Date, Scan Time, Redemption ID,
+Restaurant ID, Place Name, User ID, Stamp Card Progress/Status, Claimed At [Date], Star Rating,
+Review Items, Review Submitted At [Date], Created At [Date], Updated At [Date]. Removed: Account
+Status, Membership Valid Until, Membership Ended At, Identity Anonymized At, the 4 review tag
+columns and Review Item Names, and the time of claims, reviews and audit stamps.
+Retention changes from "12 months after the membership ended" to **"12 months after the scan
+date: the row is deleted"**, run daily by the existing `runRetentionCleanup` trigger. Account
+deletion still replaces the User ID with `---` and clears the values that could link the row back.
+A sheet with more than 34 columns (pre-v11) is refused: deploy v12.1 first.
+
+**Order.** Deploy the Edge Functions first (they stop sending the removed fields and send the
+visit date with reviews), then each script: paste the file (put `MASTER_SPREADSHEET_ID` /
+`PARTNERSHIP_ID` back in), save, **Deploy → Manage deployments → edit the existing deployment →
+Version: New version → Deploy**. The Web App URL stays the same. Old v12 scripts keep working with
+the new functions in between, but a v12 partner script still writes the day a review arrives into
+its old review-date and Updated At cells, so replace every script soon after the functions. Do the
+DEV sheets first.
+Deleted values stay in each file's Google version history; for these dates that is acceptable (no
+copy-to-new-file as in GDPR-26 needed).

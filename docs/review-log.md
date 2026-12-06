@@ -17,6 +17,47 @@
 
 ---
 
+## 2026-12-06 — Master v13: 헤더만 있는 옛 시트도 받아들임
+
+- **브랜치 / PR**: `dev`
+- **바꾼 파일**: `scripts/apps-script/master-sheet.gs`, `tests/appsScriptReviewItems.test.js`, `docs/review-log.md`(이 기록)
+- **무엇을**: 데이터 행 없이 헤더만 있는 시트는 열 수와 상관없이 헤더를 지우고 v13 헤더(18열)로 다시 씀. 열이 34개보다 많은 옛 시트를 거부하는 규칙은 데이터 행이 있을 때만 적용.
+- **왜**: `[DEV] UvA-IN APP Master Log`가 v11로 옮겨진 적 없는 45열 헤더(이름·학번 등 옛 열 이름)만 있고 데이터는 없는 상태였음. 이전 v13 코드는 헤더도 "사용 중인 열"로 세어 이 시트를 거부했고, DEV의 Master 동기화가 계속 실패했을 것임. 운영 Master는 v11(34열)이라 영향 없음.
+- **확인 방법**: `node --test`(361개 통과, 45열 헤더만 있는 시트 테스트 추가).
+- **배포·설정 필요 사항**: DEV Master 스크립트를 이 버전으로 다시 붙여 넣고 기존 배포를 새 버전으로 수정. Edge Function 배포는 필요 없음.
+- **영향 범위 / 위험**: 데이터가 있는 시트의 동작은 그대로. 헤더만 있는 시트는 헤더 내용이 지워지지만 지워지는 데이터는 없음.
+
+---
+
+## 2026-12-06 — Google 시트 최소화: 파트너 리뷰 날짜 삭제, Master v13 (12개월 보관)
+
+- **브랜치 / PR**: `dev`
+- **바꾼 파일**: `scripts/apps-script/partner-owner.gs`(v13), `scripts/apps-script/master-sheet.gs`(v13), `scripts/apps-script/README.md`, `supabase/functions/_shared/{checkinSheetPayload.js, checkinSheetSync.ts, reviewSheetPayload.js, reviewSheetSync.ts, rewardClaimPayload.js, legalConsent.js}`, `src/content/{legalDocuments.js, legalDocumentsKo.js, legalArchiveIndex.js}`, `src/content/legal-archive/2026-12-06-01.json`(새 파일, 이전 버전 보관), `tests/sheetMinimisation.test.js`(새 파일), `tests/{appsScriptReviewItems, func16MasterSheetLock, func14ReviewSheetQueue, perf04RewardClaimQueue, citsV5Item10, groupedDemographics, legalConsentVersion}.test.js`, `docs/review-log.md`(이 기록)
+- **무엇을**:
+  - 파트너 시트(12열): 리뷰 작성일(M), Created At·Updated At(O:P) 삭제. 행·별점·리뷰 항목 4개는 유지. 체크인 행보다 먼저 온 리뷰는 앱이 보낸 방문일로 행을 만듦(이전에는 리뷰 작성일을 Scan Date 칸에 넣었음). 서버도 파트너에게 리뷰 날짜를 보내지 않음.
+  - Master 시트(18열): 회원 상태·유효기간·종료일·익명화일, 리뷰 태그 4열과 항목 이름, 보상·리뷰·생성·수정 시각 삭제. Scan Time은 부정 사용 점검용으로 유지. 보관 규칙을 "멤버십 종료 후 12개월 익명화"에서 "스캔일로부터 12개월이 지나면 행 삭제"로 변경. 서버는 회원 상태·날짜와 시각 값을 더 보내지 않음. 스캔 재전송이 기존 별점·리뷰 항목·보상 날짜를 지우던 문제도 함께 고침.
+  - 두 스크립트 모두 배포 후 첫 요청 때 스스로 새 배치로 옮김(Master는 v11→v13 열 이동, 파트너는 끝 4열 삭제).
+  - 이용약관·개인정보처리방침 2026-12-06-02(영·한): 파트너가 받는 정보에서 리뷰 날짜 삭제, 내부 기록에서 회원 자격 상태 삭제, Master 기록 12개월 보관 명시. 2026-12-06-01 보관.
+- **왜**: 데이터 최소화. "그 데이터가 없으면 못 하는 기능이 있는가" 기준으로, 기능이 없는 열을 지움. 파트너 시트의 리뷰 작성일과 수정일은 회원이 언제 리뷰를 썼는지 알려 줄 뿐 쓰는 기능이 없었음.
+- **확인 방법**: `node --test`(360개 통과, `tests/sheetMinimisation.test.js`와 Apps Script 동작 테스트 포함). DEV 시트에 v13 스크립트를 배포한 뒤 체크인·리뷰·보상 사용을 한 번씩 해서 열 배치와 값 확인.
+- **배포·설정 필요 사항**: Edge Functions 배포(`_shared` 변경이라 전체) → 각 시트 Apps Script에 v13 붙여 넣고 기존 배포를 새 버전으로 수정(URL 유지). DEV 먼저. 절차는 `scripts/apps-script/README.md` "v13".
+- **영향 범위 / 위험**: 함수와 스크립트 배포 사이에도 구버전 스크립트는 동작함. 다만 구버전 파트너 스크립트는 리뷰가 도착한 날짜를 예전 날짜 칸에 계속 쓰므로, 함수 배포 뒤 바로 스크립트를 교체해야 함. 지운 값은 각 파일의 Google 버전 기록에 남음(날짜 정보라 파일 복사는 하지 않음). 약관 버전이 바뀌어 회원은 동의 화면을 한 번 더 봄. 되돌리려면 커밋 revert 후 v12 스크립트 재배포(지운 열 값은 복구되지 않음).
+
+---
+
+## 2026-12-06 — 운영 반영: 마이그레이션 `20261206100000` (AI 도구로 적용한 예외)
+
+- **브랜치 / PR**: `dev` (기록만 추가). 코드 변경은 [owzehim/owzehimforuva#115](https://github.com/owzehim/owzehimforuva/pull/115)
+- **바꾼 파일**: `docs/review-log.md`(이 기록)
+- **무엇을**: 운영(`npvcghdzrtqrlliprtnw`)에 `20261206100000_grouped_member_demographics.sql`과 ledger 행을 한 트랜잭션으로 적용. 백업은 운영자가 먼저 완료.
+- **왜 예외인가**: README는 "운영 DB를 AI 도구로 바꾸지 않는다"고 정함. 이번에는 PR #115가 마이그레이션보다 먼저 merge되어, 운영 프론트엔드가 아직 없는 `faculty` 열과 새 함수에 의존하는 상태가 됨(새 가입 완료·관리자 수정 실패). 운영자가 규칙을 안내받은 뒤 "규칙 예외로 적용"을 지시해 Claude가 Supabase MCP로 적용함.
+- **안전장치**: 적용 블록 안에서 `md5(마이그레이션 본문) = be0cc28ce800642135c0504ac297ecbf`(저장소 파일·DEV ledger와 같은 값)을 확인하고, 다르거나 ledger에 이미 있으면 아무것도 바꾸지 않고 중단하도록 함. 적용 전 `private` 스키마는 비어 있었고 RLS 정책에서 쓰이지 않음을 확인.
+- **확인 결과**(적용 직후, 읽기 전용 조회): 회원 5명 모두 `faculty` 지정(관리자 수동 지정 필요 0명), 지역·출생 연도 구간은 원래 값이 있던 2명 변환. ledger 본문 md5가 파일과 일치. 트리거 2개 존재. `authenticated`는 변환 함수 실행 불가, `anon`은 `private` 스키마 접근 불가.
+- **배포·설정 필요 사항**: 운영 Edge Functions 배포(`./scripts/deploy-functions.ps1 -Project production`, `main`에서). 배포 전까지 새 양식 가입은 이메일 인증 후 완료 단계에서 실패하며, 배포 후 다시 시도하면 완료됨.
+- **영향 범위 / 위험**: 열 추가·변환만 하고 지운 것은 없음. 되돌리려면 새 열·CHECK·트리거·`private.legacy_*` 함수를 지우는 새 마이그레이션(또는 백업 복원).
+
+---
+
 ## 2026-12-06 — 출생 연도 안내 문구 앞 별표(*) 삭제
 
 - **브랜치 / PR**: `dev`

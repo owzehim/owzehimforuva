@@ -11,10 +11,11 @@ import { FACULTY_VALUES, REGION_VALUES } from '../supabase/functions/_shared/mem
 const read = path => readFileSync(path, 'utf8')
 const migration = read('supabase/migrations/20261206100000_grouped_member_demographics.sql')
 
-test('legal version 2026-12-06-01: server and app agree, 2026-12-01-01 is archived', () => {
-  assert.equal(LEGAL_DOCUMENT_VERSION, '2026-12-06-01')
-  assert.equal(CURRENT_LEGAL_DOCUMENT_VERSION, '2026-12-06-01')
-  assert.match(read('src/content/legalArchiveIndex.js'), /LEGAL_ARCHIVE = \[\s+\{ version: '2026-12-01-01', available: true \}/)
+test('legal version 2026-12-06-01 or later: server and app agree, 2026-12-01-01 is archived', () => {
+  // 2026-12-06-01 was itself replaced by 2026-12-06-02 (see sheetMinimisation.test.js).
+  assert.ok(LEGAL_DOCUMENT_VERSION >= '2026-12-06-01')
+  assert.equal(CURRENT_LEGAL_DOCUMENT_VERSION, LEGAL_DOCUMENT_VERSION)
+  assert.match(read('src/content/legalArchiveIndex.js'), /\{ version: '2026-12-01-01', available: true \}/)
   const archived = JSON.parse(read('src/content/legal-archive/2026-12-01-01.json'))
   assert.equal(archived.version, '2026-12-01-01')
   assert.match(archived.documents.privacy.body, /year of study \(where your programme has one\) and major/, 'archive keeps the old wording')

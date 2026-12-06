@@ -1,0 +1,47 @@
+// 2026-12-06: Google Sheets keep only what a feature needs.
+// Partner sheets: no review date and no audit dates. Master v13: no membership
+// status/dates, no exact claim/review/audit times, one Review Items column,
+// rows deleted 12 months after the scan date.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { legalDocuments, LEGAL_DOCUMENT_VERSION } from '../src/content/legalDocuments.js'
+import { CURRENT_LEGAL_DOCUMENT_VERSION } from '../supabase/functions/_shared/legalConsent.js'
+
+const read = (path) => readFileSync(path, 'utf8')
+
+test('legal version 2026-12-06-02: server and app agree, 2026-12-06-01 is archived', () => {
+  assert.equal(LEGAL_DOCUMENT_VERSION, '2026-12-06-02')
+  assert.equal(CURRENT_LEGAL_DOCUMENT_VERSION, '2026-12-06-02')
+  assert.match(read('src/content/legalArchiveIndex.js'), /LEGAL_ARCHIVE = \[\s+\{ version: '2026-12-06-01', available: true \}/)
+  const archived = JSON.parse(read('src/content/legal-archive/2026-12-06-01.json'))
+  assert.equal(archived.version, '2026-12-06-01')
+  assert.match(archived.documents.privacy.body, /selected review tags, and review date for that visit/, 'archive keeps the old wording')
+})
+
+test('terms and privacy no longer promise partners the review date (EN and KO)', () => {
+  for (const doc of [legalDocuments.terms, legalDocuments.privacy]) {
+    assert.doesNotMatch(doc.body, /and review date/)
+    assert.doesNotMatch(doc.ko.body, /리뷰 날짜/)
+  }
+  assert.match(legalDocuments.terms.body, /the partner is not told when the review was written/)
+  assert.match(legalDocuments.privacy.body, /It does not show when a review was written\./)
+  assert.match(legalDocuments.privacy.body, /visit, reward and rating records \(no membership status or membership dates\)/)
+  assert.match(legalDocuments.privacy.body, /internal Master records sent through Google services are deleted the same way, 12 months after the visit date/)
+  assert.match(legalDocuments.privacy.ko.body, /내부 Master 기록도 같은 방식으로 방문일로부터 12개월이 지나면 삭제됩니다/)
+  assert.equal(legalDocuments.terms.effectiveDate, '6 December 2026')
+})
+
+test('partner script v13 keeps no review or audit dates', () => {
+  const gs = read('scripts/apps-script/partner-owner.gs')
+  assert.match(gs, /const COLUMN_COUNT = 12;/)
+  assert.doesNotMatch(gs, /review_submitted_at|created_at_date|updated_at_date/)
+  assert.match(gs, /row\[COL\.date - 1\] = value\(data\.date\);/, 'a review-created row uses the visit date')
+})
+
+test('master script v13: 12-month retention by scan date, no membership columns', () => {
+  const gs = read('scripts/apps-script/master-sheet.gs')
+  assert.match(gs, /const COLUMN_COUNT = 18;/)
+  assert.match(gs, /const RETENTION_MONTHS = 12;/)
+  assert.doesNotMatch(gs, /membership_valid_until|membership_ended_at|identity_anonymized_at|account_status|(claimed_at|submitted_at|created_at|updated_at)_time/)
+})

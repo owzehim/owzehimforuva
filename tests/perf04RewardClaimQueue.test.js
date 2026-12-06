@@ -7,12 +7,12 @@ import {
   REWARD_CLAIM_ALERT_ATTEMPTS,
 } from '../supabase/functions/_shared/rewardClaimPayload.js'
 
-test('PERF-04: claim payloads keep the time in the Master Sheet only (GDPR-20)', () => {
+test('PERF-04: claim payloads carry the claim date only (GDPR-20, Master v13)', () => {
   const { master, partner } = buildRewardClaimPayloads({
     storeId: 'store-1', sheetName: 'Shop', redemptionId: 42, claimedAt: new Date('2026-11-10T11:05:00Z'),
   })
   assert.equal(master.claimed_at_date, '10/11/2026')
-  assert.equal(master.claimed_at_time, '12:05')
+  assert.equal(master.claimed_at_time, undefined)
   assert.equal(master.redemption_id, '42')
   assert.equal(partner.claimed_at_time, undefined)
   assert.equal(partner.claimed_at_date, '10/11/2026')
@@ -72,20 +72,23 @@ test('PERF-04 check-ins: rebuilt rows match the original Sheet format', () => {
   assert.equal(partner.stamp_card_claimed_after_scan, 'Yes')
   assert.equal(partner.first_name, undefined, 'partner rows carry no member identifiers')
   const member = {
-    first_name: 'Kim', last_name: 'Lee', student_number: '12345678', University: 'UvA', major: 'Law',
-    education_level: 'bachelor', year_number: 2, gender: 'female', year_of_birth: 2004,
-    country_of_origin: 'KR', account_status: null,
+    first_name: 'Kim', last_name: 'Lee', student_number: '12345678', University: 'UvA', faculty: 'law',
+    education_level: 'bachelor', gender: 'female', birth_year_group: '2004-2007',
+    region_of_origin: 'east_asia', account_status: 'active', membership_valid_until: '2027-08-31',
   }
   const master = checkin.buildCheckinMasterPayload({ ...base, userId: 'u1', member })
   assert.equal(master.type, 'master')
   assert.equal(master.time, '12:05')
   assert.equal(master.user_id, 'u1', 'rows are matched by the random account code')
-  // GDPR-14 (option A): no identity or demographics in the Master sheet.
-  for (const field of checkin.MASTER_IDENTITY_FIELDS) {
-    assert.equal(master[field], '', `${field} is sent empty`)
+  // GDPR-14 (option A) and Master v13: no identity, demographics or
+  // membership fields in the Master row, even if a member object is passed.
+  const text = JSON.stringify(master)
+  for (const leaked of ['12345678', 'Kim', 'law', '2004-2007', 'east_asia', '2027-08-31']) {
+    assert.ok(!text.includes(leaked), `${leaked} must not be sent`)
   }
-  assert.ok(!JSON.stringify(master).includes('12345678'))
-  assert.equal(master.account_status, 'active')
+  for (const field of ['account_status', 'membership_valid_until', 'membership_ended_at', 'identity_anonymized_at']) {
+    assert.equal(master[field], undefined, `${field} is not sent`)
+  }
   assert.equal(master.stamp_card_progress, '10/10')
 })
 
