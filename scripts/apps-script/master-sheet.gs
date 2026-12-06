@@ -251,7 +251,9 @@ function ensureLayoutV13(sheet) {
 
   const lastRow = sheet.getLastRow();
   const width = sheet.getMaxColumns();
-  const used = lastRow > 0 && width > COLUMN_COUNT
+  // A sheet with a header row only (any old layout) has nothing to move:
+  // it simply gets the v13 header. Only data rows decide the old layout.
+  const used = lastRow > 1 && width > COLUMN_COUNT
     ? usedWidth(sheet.getRange(1, 1, lastRow, width).getValues())
     : Math.min(width, COLUMN_COUNT);
 
@@ -277,6 +279,7 @@ function ensureLayoutV13(sheet) {
     console.log(JSON.stringify({ action: 'master_layout_v13', rows_moved: newRows.length }));
   } else if (lastRow <= 1) {
     ensureColumnCount(sheet);
+    sheet.getRange(1, 1, 1, sheet.getMaxColumns()).clearContent();
     sheet.getRange(1, 1, 1, COLUMN_COUNT).setValues([DEFAULT_HEADERS]);
     sheet.setFrozenRows(1);
   } else {

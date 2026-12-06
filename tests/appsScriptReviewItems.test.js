@@ -179,6 +179,19 @@ test('master sheet v13: refuses a pre-v11 (47-column) sheet instead of scramblin
   assert.equal(sheet.getMaxColumns(), 47)
 })
 
+test('master sheet v13: a header-only old sheet (45 columns, no data) is reset, not refused', async () => {
+  // The DEV Master still had the pre-v11 45-column header and no rows.
+  const header = Array.from({ length: 45 }, (_, i) => `Old ${i + 1}`)
+  header[7] = 'First Name'
+  const sheet = fakeSheet([header], 45)
+  const ctx = await loadScript('scripts/apps-script/master-sheet.gs', sheet)
+  assert.equal(post(ctx, { type: 'master', redemption_id: 'R4', user_id: 'u4' }).success, true)
+  assert.equal(sheet.getMaxColumns(), 18)
+  assert.equal(sheet.data[0][0], 'Scan Date')
+  assert.ok(!sheet.data[0].includes('First Name'), 'old header labels are gone')
+  assert.equal(sheet.data[1][2], 'R4')
+})
+
 test('master sheet v13: deletes rows 12 months after the scan date', async () => {
   const header = Array(18).fill('h')
   const old = Array(18).fill(''); old[0] = ddmmyyyy(monthsAgo(12, 1)); old[2] = 'OLD'
