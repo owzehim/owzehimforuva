@@ -14,9 +14,13 @@ export function formatStampStatus(stampResult) {
 export function formatStampProgress(stampResult) {
   if (!stampResult?.enabled) return ''
   const totalStamps = Math.max(1, Number(stampResult.totalStamps || 10))
+  // record_member_stamp_visit returns new_count as the member's visits at
+  // this place over all cards (e.g. 21 on the 5th card of 5 stamps). The
+  // Sheet shows the current card only, so take the remainder.
+  const total = Number(stampResult.newCount ?? stampResult.currentCount ?? 0)
   const count = stampResult.rewardPending || stampResult.cycleCompleted
     ? totalStamps
-    : Number(stampResult.newCount ?? stampResult.currentCount ?? 0)
+    : (Number.isFinite(total) ? total : 0) % totalStamps
   return `${Math.max(0, count)}/${totalStamps}`
 }
 
