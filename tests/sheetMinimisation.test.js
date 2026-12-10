@@ -62,12 +62,29 @@ test('legacyFieldsDeletedWording: 2026-12-06-03 says the old sign-up values were
   assert.doesNotMatch(ko, /출생 연도가 남아 있을 수 있으며/)
 })
 
-test('mapTilerLocationWording: 2026-12-06-04 says MapTiler sees the map area around "my location", 2026-12-06-03 is archived', () => {
-  assert.equal(LEGAL_DOCUMENT_VERSION, '2026-12-06-04')
-  assert.match(read('src/content/legalArchiveIndex.js'), /LEGAL_ARCHIVE = \[\s+\{ version: '2026-12-06-03', available: true \}/)
+test('mapTilerLocationWording: 2026-12-06-04 added the MapTiler sentence, 2026-12-06-03 is archived', () => {
+  // 2026-12-06-04 was itself replaced by 2026-12-09-01 (see profilePhotoGuidelines below).
+  assert.ok(LEGAL_DOCUMENT_VERSION >= '2026-12-06-04')
+  assert.match(read('src/content/legalArchiveIndex.js'), /\{ version: '2026-12-06-04', available: true \},\s+\{ version: '2026-12-06-03', available: true \}/)
   const archived = JSON.parse(read('src/content/legal-archive/2026-12-06-03.json'))
   assert.equal(archived.version, '2026-12-06-03')
   assert.doesNotMatch(archived.documents.privacy.body, /MapTiler can see which map area was requested/, 'archive keeps the old wording')
   assert.match(read('src/content/legalDocuments.js'), /so MapTiler can see which map area was requested\./)
   assert.match(read('src/content/legalDocumentsKo.js'), /MapTiler는 요청된 지도 영역을 알 수 있습니다\./)
+})
+
+test('profilePhotoGuidelines: 2026-12-09-01 says profile photos follow the content rules and how to report one, 2026-12-06-04 is archived', () => {
+  assert.equal(LEGAL_DOCUMENT_VERSION, '2026-12-09-01')
+  assert.match(read('src/content/legalArchiveIndex.js'), /LEGAL_ARCHIVE = \[\s+\{ version: '2026-12-06-04', available: true \}/)
+  const archived = JSON.parse(read('src/content/legal-archive/2026-12-06-04.json'))
+  assert.equal(archived.version, '2026-12-06-04')
+  assert.doesNotMatch(archived.documents.community.body, /profile photo/, 'archive keeps the old wording')
+  const en = read('src/content/legalDocuments.js')
+  const ko = read('src/content/legalDocumentsKo.js')
+  assert.match(en, /These rules also apply to your profile photo/)
+  assert.match(en, /UvA-IN may remove reviews or profile photos that violate these guidelines\./)
+  assert.match(en, /To report a profile photo, report a note it appears with/)
+  assert.match(ko, /이 규칙은 노트 옆에 다른 회원에게 표시되는 프로필 사진에도 적용됩니다\./)
+  assert.match(ko, /리뷰나 프로필 사진을 삭제할 수 있습니다\./)
+  assert.match(ko, /프로필 사진을 신고하려면 그 사진이 표시된 노트를 신고하고/)
 })

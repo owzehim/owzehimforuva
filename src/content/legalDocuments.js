@@ -1,6 +1,6 @@
 import { legalDocumentsKo } from './legalDocumentsKo.js'
 
-export const LEGAL_DOCUMENT_VERSION = '2026-12-06-04';
+export const LEGAL_DOCUMENT_VERSION = '2026-12-09-01';
 
 export const legalDocuments = {
   terms: {
@@ -243,10 +243,10 @@ Privacy contact: uvaksa16@gmail.com`,
   },
   community: {
     title: 'Community Guidelines',
-    effectiveDate: '13 November 2026',
+    effectiveDate: '9 December 2026',
     body: `UvA-IN Community Guidelines
 
-Effective Date: 13 November 2026
+Effective Date: 9 December 2026
 
 This document is available in English and Korean. The English version is the original and prevails if the versions differ.
 
@@ -290,11 +290,13 @@ Reviews should help improve both the student experience and partner services. Be
 
 Do not submit abusive language, discrimination or hate speech, threats, false accusations, spam, advertising, or another person's private information.
 
-UvA-IN may remove reviews that violate these guidelines.
+These rules also apply to your profile photo, which other members see next to your notes. Upload only photos and other content that you made yourself or have permission to use. Do not use a photo of another person without their consent, and do not use images that infringe someone else's copyright. You are responsible for the content you upload.
+
+UvA-IN may remove reviews or profile photos that violate these guidelines.
 
 7. Content Reports and Moderation
 
-Use the report control beside a note to tell us why you believe it is illegal or violates these Guidelines. Include enough detail for us to identify and assess the content. People who cannot use the App can report content by emailing uvaksa16@gmail.com with the content location, reason, explanation, name, and email address, and confirm that the report is made in good faith.
+Use the report control beside a note to tell us why you believe it is illegal or violates these Guidelines. Include enough detail for us to identify and assess the content. To report a profile photo, report a note it appears with and say in your explanation that the report is about the photo. People who cannot use the App can report content by emailing uvaksa16@gmail.com with the content location, reason, explanation, name, and email address, and confirm that the report is made in good faith.
 
 UvA-IN reviews reports manually and aims to handle them promptly. We may leave content available, hide it while we review it, or remove it when it violates the law or these Guidelines. Reports do not automatically remove content. If we restrict your content, we will email you the decision, the reason, and how to ask us to review it. We will also tell the reporter the outcome. Contact uvaksa16@gmail.com if you disagree with a decision or need to challenge it. Report records, including a copy of the reported text and the decision, are kept for up to 12 months after the decision; account links and direct email addresses are removed if the reporter or author deletes their account.
 

@@ -17,6 +17,16 @@
 
 ---
 
+## 2026-12-09 — 커뮤니티 가이드라인: 프로필 사진도 콘텐츠 규칙 적용, 신고 방법 안내 (2026-12-09-01)
+
+- **브랜치 / PR**: `dev`
+- **바꾼 파일**: `src/content/{legalDocuments.js, legalDocumentsKo.js, legalArchiveIndex.js}`, `src/content/legal-archive/2026-12-06-04.json`(새 파일, 이전 버전 보관), `supabase/functions/_shared/legalConsent.js`, `tests/{sheetMinimisation, legalConsentVersion}.test.js`, `docs/review-log.md`(이 기록)
+- **무엇을**: 커뮤니티 가이드라인 6조에 "이 규칙은 노트 옆에 표시되는 프로필 사진에도 적용된다, 직접 만들었거나 사용 허락을 받은 사진만 올린다, 다른 사람의 사진을 동의 없이 쓰거나 저작권을 침해하는 이미지를 쓰지 않는다, 올린 콘텐츠의 책임은 올린 회원에게 있다"를 추가하고, 삭제 대상에 프로필 사진을 넣음. 7조에 "프로필 사진은 그 사진이 표시된 노트를 신고하고 설명에 사진에 대한 신고라고 적는다"를 추가(영·한). 가이드라인 시행일 2026-12-09. 문서 버전 2026-12-09-01, 2026-12-06-04 보관.
+- **왜**: 프로필 사진은 이름이 공개된 노트 옆에 다른 회원에게 보이지만, 가이드라인은 신고·삭제 대상을 리뷰와 노트로만 적고 있었음. 저작권·초상권 문제가 있는 사진을 신고하고 삭제할 근거를 분명히 함. 신고 사유에는 이미 "저작권 또는 지식재산권 침해"가 있음(`src/components/GoodToKnowNotesPanel.jsx`).
+- **확인 방법**: `npm test`(`profilePhotoGuidelines`), 앱의 커뮤니티 가이드라인 6·7조, "이전 버전"에서 2026-12-06-04 열람.
+- **배포·설정 필요 사항**: `legalConsent.js`가 바뀌었으므로 merge 후 DEV·운영 함수 배포 필요. 배포 전에는 재동의가 409 `version_mismatch`로 거절됨.
+- **영향 범위 / 위험**: 버전이 바뀌어 기존 회원은 다음 접속 때 다시 동의함. 관리자 화면에는 프로필 사진 삭제 버튼이 없으므로, 삭제는 Supabase에서 `profile-images` 버킷의 `avatars/<user id>.jpg`를 지우고 `members.profile_image_url`을 비워서 함(작업은 일지에 남김). 되돌리려면 이 커밋을 revert하고 함수를 다시 배포.
+
 ## 2026-12-06 — 개인정보처리방침: '내 위치' 사용 시 MapTiler가 지도 영역을 알 수 있음 (2026-12-06-04)
 
 - **브랜치 / PR**: `dev`
