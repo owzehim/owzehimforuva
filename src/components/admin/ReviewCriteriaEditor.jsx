@@ -50,7 +50,7 @@ function IconPicker({ title, current, onPick, onClose }) {
                 setLimit(PAGE_SIZE)
               }}
               placeholder="검색 (예: 커피, 와이파이, chair)"
-              className="min-w-0 flex-1 bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400"
+              className="min-w-0 flex-1 bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-500"
               aria-label="아이콘 검색"
             />
             <span className="flex-shrink-0 text-[11px] text-gray-400">{results.length.toLocaleString()}개</span>

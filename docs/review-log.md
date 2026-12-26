@@ -17,6 +17,23 @@
 
 ---
 
+## 2026-12-26 — 접근성 보완(LEG-16), 낙서장 사진 안내(LEG-13)
+
+- **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **바꾼 파일**: `src/pages/PublicPage.jsx`, `src/pages/LegalPage.jsx`, `src/pages/LegalConsentPage.jsx`, `src/hooks/useDocumentLanguage.js`, `src/components/SpotCard.jsx`, `src/components/scrap/*`, `src/components/admin/ReviewCriteriaEditor.jsx`, `tests/leg16Accessibility.test.js`
+- **무엇을**:
+  - 첫 화면 자동 넘김에 정지/시작 버튼을 추가했습니다. 소개 화면과 사진이 함께 멈춥니다. 기기에서 "동작 줄이기"를 켠 경우 멈춘 상태로 시작합니다.
+  - 매장 사진과 낙서장 사진의 대체 텍스트에 매장 이름을 넣었습니다.
+  - 법적 문서와 동의 화면에서 언어를 바꾸면 `<html lang>`도 바뀝니다.
+  - 관리자 입력칸 두 곳의 안내 글씨를 `gray-400`에서 `gray-500`으로 바꿨습니다.
+  - 관리자 낙서장 편집기에 사진 사용 안내를 한 줄 추가했습니다.
+- **왜**: CITS 5차 보고서 LEG-16, LEG-13. 회색 글자 대비는 클래스 이름과 달리 실제로는 이미 4.83:1입니다. `src/index.css`가 밝은 화면의 `.text-gray-400`을 `#6b7280`으로 덮어쓰기 때문입니다. 남은 `text-gray-300`은 아이콘에만 쓰입니다.
+- **확인 방법**: 첫 화면에서 점 옆 버튼을 누르고 12초 이상 기다려도 화면이 그대로인지 봅니다. `node --test tests/leg16Accessibility.test.js`
+- **배포·설정 필요 사항**: 없음 (화면만 변경, DB·Edge Function 변경 없음)
+- **영향 범위 / 위험**: 화면 표시만 바뀝니다. 되돌리기는 이 커밋을 revert하면 됩니다.
+
+---
+
 ## 2026-12-26 — 관리자 권한은 현재 기기에서만 (SEC-71)
 
 - **브랜치 / PR**: `dev`

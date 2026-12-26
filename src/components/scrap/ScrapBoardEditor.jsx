@@ -671,6 +671,8 @@ export default function ScrapBoardEditor({ placeName, initialBoard, imagePrefix,
           }}
         />
       </div>
+      {/* LEG-13: board photos are public, also for visitors who are not logged in. */}
+      <p className="mx-3 mt-1.5 flex-shrink-0 break-keep text-center text-[11px] text-gray-500">직접 찍었거나 사용 허락을 받은 사진만 사용 · 얼굴이 보이면 본인 동의 필요</p>
 
       <div
         ref={canvasRef}
@@ -740,7 +742,7 @@ export default function ScrapBoardEditor({ placeName, initialBoard, imagePrefix,
                         onBlur={finishEditing}
                         onPointerDown={(event) => event.stopPropagation()}
                         rows={Math.max(1, item.text.split('\n').length)}
-                        className="block w-full resize-none overflow-hidden border-0 bg-transparent p-0 outline-none placeholder:text-gray-400"
+                        className="block w-full resize-none overflow-hidden border-0 bg-transparent p-0 outline-none placeholder:text-gray-500"
                         style={{ ...scrapTextStyle(item), fontFamily: 'inherit', fieldSizing: 'content' }}
                       />
                     ) : item.t === 'text' ? (item.text || ' ') : null}

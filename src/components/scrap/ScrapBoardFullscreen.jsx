@@ -94,7 +94,7 @@ export default function ScrapBoardFullscreen({ board, placeName, darkMode = fals
           marginBottom: 'env(safe-area-inset-bottom, 0px)',
         }}
       >
-        <ScrapBoardViewer board={board} darkMode={darkMode} />
+        <ScrapBoardViewer board={board} darkMode={darkMode} placeName={placeName} />
       </div>
     </div>,
     document.body,

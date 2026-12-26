@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CaretLeft } from '@phosphor-icons/react'
 import { LEGAL_DOCUMENT_VERSION, legalDocuments } from '../content/legalDocuments'
+import { useDocumentLanguage } from '../hooks/useDocumentLanguage'
 import ThirdPartyLicensesPage from './ThirdPartyLicensesPage'
 import { LEGAL_ARCHIVE, loadArchivedLegalVersion } from '../content/legalArchiveIndex'
 
@@ -11,6 +12,7 @@ export default function LegalPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const [language, setLanguage] = useState(searchParams.get('lang') === 'en' ? 'en' : 'ko')
+  useDocumentLanguage(language)
   const [activeKey, setActiveKey] = useState('terms')
   const [showLicenses, setShowLicenses] = useState(false)
   // LEG-05: earlier versions. null = current documents.

@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase'
 import { SpotCard } from '../components/SpotCard'
 import { MAP_CATEGORIES, CATEGORY_ICONS_WHITE, CATEGORY_ICONS_ORANGE, CATEGORY_ICONS_BLACK } from '../lib/mapCategories'
 import { getVisibleMapCategories } from '../lib/mapCategoryVisibility'
-import { MapPin, Lock, ForkKnife, CalendarDots, Users } from '@phosphor-icons/react'
+import { MapPin, Lock, ForkKnife, CalendarDots, Users, Pause, Play } from '@phosphor-icons/react'
 import { primeStoreReviewSummaries } from '../hooks/useStoreReviewSummary'
 import { useDevInteractionLock } from '../lib/devInteractionLock'
 
@@ -424,6 +424,11 @@ function MembershipCarousel() {
   )
   const [dragOffset, setDragOffset] = useState(0)
   const [isDragging, setIsDragging] = useState(false)
+  // LEG-16: automatic changes can be stopped, and start stopped for people
+  // who asked their device for less motion.
+  const [autoPlayStopped, setAutoPlayStopped] = useState(() =>
+    Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches),
+  )
   const interactionPausedRef = useRef(false)
   const touchStartXRef = useRef(0)
   const touchStartYRef = useRef(0)
@@ -448,14 +453,16 @@ function MembershipCarousel() {
   }, [slides.length])
 
   useEffect(() => {
+    if (autoPlayStopped) return undefined
     const timer = window.setInterval(() => {
       if (!interactionPausedRef.current) goToSlide(activeSlide + 1)
     }, SLIDE_INTERVAL_MS)
 
     return () => window.clearInterval(timer)
-  }, [activeSlide, goToSlide])
+  }, [activeSlide, autoPlayStopped, goToSlide])
 
   useEffect(() => {
+    if (autoPlayStopped) return undefined
     const timer = window.setInterval(() => {
       if (interactionPausedRef.current) return
       setImageIndexes((current) =>
@@ -476,7 +483,7 @@ function MembershipCarousel() {
     }, IMAGE_INTERVAL_MS)
 
     return () => window.clearInterval(timer)
-  }, [loadedImageIndexes, slides])
+  }, [autoPlayStopped, loadedImageIndexes, slides])
 
   const pauseInteraction = () => {
     interactionPausedRef.current = true
@@ -609,7 +616,7 @@ function MembershipCarousel() {
           <button
             key={slide.key}
             type="button"
-            aria-label={`Go to membership slide ${index + 1}`}
+            aria-label={`${index + 1}번째 소개 화면`}
             onClick={() => goToSlide(index)}
             className="pointer-events-auto rounded-full transition-all"
             style={{
@@ -622,6 +629,17 @@ function MembershipCarousel() {
             }}
           />
         ))}
+        {/* Negative margins: the 24px touch area must not move the dots. */}
+        <button
+          type="button"
+          aria-label={autoPlayStopped ? '자동 넘김 시작' : '자동 넘김 정지'}
+          onClick={() => setAutoPlayStopped((stopped) => !stopped)}
+          className="pointer-events-auto -my-2 -mr-[30px] flex h-6 w-6 items-center justify-center text-gray-500 dark:text-gray-300"
+        >
+          {autoPlayStopped
+            ? <Play size={12} weight="fill" aria-hidden="true" />
+            : <Pause size={12} weight="fill" aria-hidden="true" />}
+        </button>
       </div>
 
       <div
