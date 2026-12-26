@@ -24,7 +24,7 @@ import {
   SCRAP_IMAGE_MAX,
   SCRAP_IMAGE_MIN,
   SCRAP_LINE,
-  SCRAP_MAX_BOARD_CHARS,
+  SCRAP_MAX_BOARD_BYTES,
   SCRAP_MAX_HEIGHT,
   SCRAP_MAX_STROKES,
   SCRAP_MAX_ITEMS,
@@ -552,7 +552,7 @@ export default function ScrapBoardEditor({ placeName, initialBoard, imagePrefix,
     const next = canMerge
       ? { ...board, items: board.items.map((item) => (item.id === session.id ? drawing : item)) }
       : { ...board, items: [...board.items, drawing] }
-    if (scrapBoardSize(next) > SCRAP_MAX_BOARD_CHARS) {
+    if (scrapBoardSize(next) > SCRAP_MAX_BOARD_BYTES) {
       toast.warning('더 그릴 수 없어요', { message: '낙서장에 담을 수 있는 양을 넘었어요. 그림 일부를 지우거나 사진으로 넣어 주세요.' })
       return
     }

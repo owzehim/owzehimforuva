@@ -4,6 +4,10 @@
 // retry job reports failure, so the workflow opens a GitHub issue.
 export const REWARD_CLAIM_ALERT_ATTEMPTS = 8
 
+// FUNC-14: after this many failed attempts (about three weeks after the alert)
+// the row is marked as given up and no longer retried.
+export const SHEET_RETRY_MAX_ATTEMPTS = 30
+
 const FIFTEEN_MINUTES = 15 * 60 * 1000
 const ONE_DAY = 24 * 60 * 60 * 1000
 

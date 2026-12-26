@@ -105,7 +105,8 @@ them with [age](https://age-encryption.org) and keeps the encrypted archive as a
 for 30 days. Only the encrypted file leaves the runner; this repository is public.
 
 - Required GitHub Actions secret: `SUPABASE_PROD_DB_URL` — the **Session pooler** connection
-  string (dashboard → Connect → Session pooler) with the database password.
+  string of the read-only account `ci_readonly` (SEC-64). `./scripts/set-ci-db-password.ps1` sets a
+  new password and copies the string to the clipboard; the account can read but not change anything.
 - The private decryption key is **not** in GitHub. Keep it in the association's password manager or
   key vault, with at least two board members having access. Without it the backups cannot be read.
 - Storage files (photos) are not included; copy them manually with

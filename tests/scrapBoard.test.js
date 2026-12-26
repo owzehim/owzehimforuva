@@ -74,9 +74,11 @@ test('낙서장: DB keeps the type list and a size limit; SpotCard and admin use
   assert.match(sql, /review_box_type text NOT NULL DEFAULT 'usullang'/)
   assert.match(sql, /'usullang'::text, 'scrap'::text, 'scrap_rating'::text/)
   assert.match(sql, /jsonb_array_length\(scrap_board -> 'items'\) <= 60/)
-  assert.match(sql, /pg_column_size\(scrap_board\) <= 65536/)
+  // PERF-17: the limit counts the JSON text, not the compressed value.
+  const limit = await readFile('supabase/migrations/20261226120000_perf17_func14_gdpr25.sql', 'utf8')
+  assert.match(limit, /octet_length\(scrap_board::text\) <= 131072/)
   const card = await readFile('src/components/SpotCard.jsx', 'utf8')
-  assert.match(card, /normalizeScrapBoard\(selected\.scrap_board, \{ prefix: SCRAP_IMAGE_PREFIX \}\)/)
+  assert.match(card, /normalizeScrapBoard\(storedScrapBoard, \{ prefix: SCRAP_IMAGE_PREFIX \}\)/)
   assert.match(card, /scrap-pill/)
   const admin = await readFile('src/pages/AdminPage.jsx', 'utf8')
   assert.match(admin, /review_box_type: getReviewBoxType\(form\)/)

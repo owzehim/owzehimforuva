@@ -41,7 +41,8 @@ jobs:
           if [[ -z "$DB_URL" ]]; then
             echo "Set SUPABASE_PROD_DB_URL in GitHub Actions secrets."; exit 1
           fi
-          supabase db dump --db-url "$DB_URL" -f dump.sql
+          # SEC-64: works with the read-only account ci_readonly (see the script).
+          bash scripts/ci-db-dump.sh dump.sql
           # Schema only: refuse anything that looks like row data.
           if grep -Eq '^(COPY |INSERT INTO )' dump.sql; then
             echo "Dump contains row data; refusing to commit it."; exit 1

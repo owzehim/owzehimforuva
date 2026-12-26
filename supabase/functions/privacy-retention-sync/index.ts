@@ -125,6 +125,7 @@ Deno.serve(async (req) => {
           checkin_stuck_count: checkins.stuck,
           review_stuck_count: reviews.stuck,
           reward_stuck_count: rewards.stuck,
+          gave_up_count: checkins.gaveUp + reviews.gaveUp + rewards.gaveUp,
         }),
         { status: success ? 200 : 207, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
       )
@@ -176,6 +177,13 @@ Deno.serve(async (req) => {
     const { error: checkinReviewCleanupError } = await admin.rpc('cleanup_old_checkin_review_decisions')
     if (checkinReviewCleanupError) {
       console.error('Check-IN review mark cleanup failed')
+      expiredSignupFailedCount += 1
+    }
+
+    // GDPR-25: records of administrator changes are kept 12 months.
+    const { data: expiredAuditCount, error: auditCleanupError } = await admin.rpc('cleanup_old_admin_action_audit')
+    if (auditCleanupError) {
+      console.error('Admin action record cleanup failed')
       expiredSignupFailedCount += 1
     }
 
@@ -391,6 +399,7 @@ Deno.serve(async (req) => {
         auth_accounts_deleted_count: deletedAuthAccountCount,
         expired_hidden_notes_deleted_count: Number(expiredHiddenNoteCount) || 0,
         expired_content_report_records_deleted_count: Number(expiredReportCount) || 0,
+        expired_admin_action_records_deleted_count: Number(expiredAuditCount) || 0,
         retention_cleanup_failed_count: retentionFailedCount,
         sheet_failed_count: failedCount,
         overdue_record_count: overdueRecordCount,

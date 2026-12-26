@@ -17,6 +17,23 @@
 
 ---
 
+## 2026-12-26 — 신고 메일 재발송, 낙서장 분리 로딩, 시트 재시도 한도, 관리자 기록 12개월, 읽기 전용 DB 계정
+
+- **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **항목**: CITS 5차 보고서 SEC-70, PERF-17, FUNC-14, GDPR-25, SEC-64
+- **무엇을**:
+  - SEC-70: 메일 서버 연결이 끊기거나 15초 안에 답이 없으면 발송 기록을 지워 다시 보낼 수 있습니다. 같은 `Idempotency-Key`를 쓰므로 24시간 안에 다시 보내도 메일이 두 번 가지 않습니다.
+  - PERF-17: 매장 목록에서 `scrap_board`를 뺐고, 낙서장을 쓰는 매장 카드를 열 때 그 매장 것만 불러옵니다. DB 크기 제한은 압축된 크기 대신 글자 그대로의 크기(128KB)로 잽니다.
+  - FUNC-14: 시트 기록 전송은 30번(약 3~4주) 실패하면 `gave_up_at`을 남기고 멈춥니다. 8번째 실패부터 알리는 기존 방식은 같습니다. 전송 전에 행을 먼저 예약해, 작업이 겹쳐도 한 번만 보냅니다.
+  - GDPR-25: 관리자 작업 기록을 12개월 뒤 매일 작업이 지웁니다. 서버 권한은 지금처럼 읽기와 추가뿐이고, 삭제는 전용 함수로만 됩니다. 처리방침 문구는 다음 문서 버전에 함께 넣습니다.
+  - SEC-64: 백업, 권한 점검, 구조 기록에 쓸 읽기 전용 계정 `ci_readonly`를 만들고 백업 스크립트를 이 계정으로 실행할 수 있게 바꿨습니다.
+- **주요 파일**: `supabase/migrations/20261226120000_*.sql`, `20261226130000_*.sql`, `scripts/ci-db-dump.sh`, `scripts/set-ci-db-password.ps1`, `src/hooks/useScrapBoard.js`, `src/domain/placeColumns.js`, `supabase/functions/_shared/sheetQueue.ts`
+- **확인 방법**: `node --test tests/reportV5Remaining.test.js`. 운영 구조를 옮긴 격리 DB에서 확인한 내용: `ci_readonly`의 쓰기 시도 12가지가 모두 거부됨, `postgres`와 `ci_readonly`의 백업 파일 4개가 동일함, 겹친 재시도 2개가 행마다 한 번만 전송함.
+- **배포·설정 필요 사항**: ① 운영 DB 백업 → migration 3개(`20261226100000`, `20261226120000`, `20261226130000`) ② PR 병합 ③ Edge Function 배포 ④ `docs/security-setup-sec59-sec64-sec65.md`의 SEC-64 F 단계
+- **영향 범위 / 위험**: 화면 문구는 바뀌지 않습니다. DB를 먼저 적용해야 합니다. 백업 스크립트는 기존 `postgres` 접속 정보로도 작동하므로 GitHub 시크릿만 되돌리면 이전 상태가 됩니다.
+
+---
+
 ## 2026-12-26 — 접근성 보완(LEG-16), 낙서장 사진 안내(LEG-13)
 
 - **브랜치 / PR**: `dev` → `main` (PR 예정)

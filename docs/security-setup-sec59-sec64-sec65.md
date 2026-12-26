@@ -127,7 +127,21 @@ GitHub. Neither shows the old value, so make a new one and set it in both, a few
 
 If one fails with "Set … in GitHub Actions secrets", that secret is missing from `production-db`.
 
-Later (report step 2, optional): separate read-only database roles for backup and the check.
+### F. Read-only database account for the GitHub jobs (CITS report v5)
+
+The backup, the permission check and the schema snapshot need to read the database, not change it.
+Migration `20261226130000` creates the account `ci_readonly` (no password yet, so nobody can use it).
+Do this after that migration is on production **and** the new workflows are on `main`:
+
+1. Terminal, repository root: `./scripts/set-ci-db-password.ps1`. It sets a random password and copies
+   the connection string to the clipboard without showing it.
+2. GitHub → **Settings → Environments → production-db** → `SUPABASE_PROD_DB_URL` → **Update** → paste.
+3. **Actions**, branch `main`: run *Encrypted production database backup* and *Database permission
+   check*. Both must be green.
+4. Only then: Supabase → **Project Settings → Database → Reset database password**, so the old value
+   that was stored in GitHub stops working. The app and the Edge Functions do not use this password.
+
+If step 3 fails, put the `postgres` connection string back in the secret; the workflows accept both.
 
 ---
 
