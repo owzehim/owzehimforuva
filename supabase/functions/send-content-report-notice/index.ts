@@ -6,6 +6,8 @@ import { hasVerifiedAppLogin, hasActiveDeviceSession } from '../_shared/requireV
 
 type RecipientKind = 'reporter' | 'author'
 
+const RESEND_TIMEOUT_MS = 15_000
+
 function validUuid(value: unknown): value is string {
   return typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
 }
@@ -166,20 +168,34 @@ Deno.serve(async (req) => {
       console.error('Moderation email send log failed')
       return json({ success: false, message: '이메일 발송 기록을 저장하지 못했습니다.' }, 500)
     }
-    const releaseClaim = () => admin
-      .from('content_report_notice_log')
-      .delete()
-      .match({ report_id: report.id, recipient_kind: recipientKind, content_digest: contentDigest })
+    const releaseClaim = async () => {
+      const { error } = await admin
+        .from('content_report_notice_log')
+        .delete()
+        .match({ report_id: report.id, recipient_kind: recipientKind, content_digest: contentDigest })
+      if (error) console.error('Moderation email send log could not be released')
+    }
 
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${resendApiKey}`,
-        'Content-Type': 'application/json',
-        'Idempotency-Key': `content-report/${report.id}/${recipientKind}/${contentDigest}`,
-      },
-      body: JSON.stringify({ from, to: [recipient], subject, text, html }),
-    })
+    // SEC-70: a network error or timeout ends in an exception, not a response.
+    // Release the claim then too, so the admin can send the notice again. If
+    // Resend did receive the first request, the same Idempotency-Key keeps it
+    // from sending a second email (Resend remembers keys for 24 hours).
+    let response: Response
+    try {
+      response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendApiKey}`,
+          'Content-Type': 'application/json',
+          'Idempotency-Key': `content-report/${report.id}/${recipientKind}/${contentDigest}`,
+        },
+        signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
+        body: JSON.stringify({ from, to: [recipient], subject, text, html }),
+      })
+    } catch (error) {
+      await releaseClaim()
+      throw error
+    }
     if (!response.ok) {
       console.error('Resend rejected moderation email:', response.status)
       // Not sent: allow a later retry.

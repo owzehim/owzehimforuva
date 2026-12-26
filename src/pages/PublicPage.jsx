@@ -6,6 +6,7 @@ import { MAP_CATEGORIES, CATEGORY_ICONS_WHITE, CATEGORY_ICONS_ORANGE, CATEGORY_I
 import { getVisibleMapCategories } from '../lib/mapCategoryVisibility'
 import { MapPin, Lock, ForkKnife, CalendarDots, Users, Pause, Play } from '@phosphor-icons/react'
 import { primeStoreReviewSummaries } from '../hooks/useStoreReviewSummary'
+import { PLACE_LIST_COLUMNS } from '../domain/placeColumns'
 import { useDevInteractionLock } from '../lib/devInteractionLock'
 
 const MapView = lazy(() => import('../components/MapView'))
@@ -48,7 +49,7 @@ export default function PublicPage() {
     const fetchRestaurants = async () => {
       const { data } = await supabase
         .from('restaurants')
-        .select('*')
+        .select(PLACE_LIST_COLUMNS)
         .eq('is_archived', false)
         .order('created_at', { ascending: false })
       const loadedRestaurants = data || []

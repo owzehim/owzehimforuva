@@ -21,6 +21,7 @@ import LightboxCloseButton from '../components/LightboxCloseButton'
 import { getMemberAvatarSeed, getPastelColor } from '../lib/avatarColor'
 import { isMembershipActive } from '../domain/member/membershipStatus'
 import { createProfileImageSignedUrl } from '../lib/profileImageStorage'
+import { PLACE_LIST_COLUMNS } from '../domain/placeColumns'
 import { useDevInteractionLock } from '../lib/devInteractionLock'
 import { useModalFocus } from '../hooks/useModalFocus'
 import { getPlaceReviewCriteria } from '../domain/reviewCriteria'
@@ -154,7 +155,7 @@ export default function MemberPage({ userId: sessionUserId, userEmail, isAdmin }
           )
           .eq('is_archived', false)
           .order('event_date', { ascending: true }),
-        supabase.from('restaurants').select('*').eq('is_archived', false).order('created_at', { ascending: false }),
+        supabase.from('restaurants').select(PLACE_LIST_COLUMNS).eq('is_archived', false).order('created_at', { ascending: false }),
       ])
 
       if (eventResult.error) {

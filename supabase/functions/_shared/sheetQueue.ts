@@ -2,7 +2,7 @@
 // public.sheet_queue; `kind` says what they are ('checkin', 'review',
 // 'reward_claim'), and queue_key keeps one row per check-in (or reward) and Sheet.
 import type { SheetSendResult } from './appsScriptPost.ts'
-import { nextAttemptDelayMs, REWARD_CLAIM_ALERT_ATTEMPTS } from './rewardClaimPayload.js'
+import { nextAttemptDelayMs, REWARD_CLAIM_ALERT_ATTEMPTS, SHEET_RETRY_MAX_ATTEMPTS } from './rewardClaimPayload.js'
 
 export const SHEET_RETRY_ALERT_ATTEMPTS = REWARD_CLAIM_ALERT_ATTEMPTS
 export const SHEET_QUEUE_TABLE = 'sheet_queue'
@@ -14,6 +14,9 @@ type QueueRow = { id: number, attempts: number, redemption_id?: number | string,
 // retry job may pick it up only after this delay, so the direct send and a
 // retry never write the same Sheet row at the same moment.
 export const FIRST_RETRY_DELAY_MS = 2 * 60 * 1000
+
+// FUNC-14: a retry run reserves a row for this long while it sends it.
+const RETRY_LEASE_MS = 2 * 60 * 1000
 
 /** next_attempt_at for a newly queued row. */
 export function firstRetryAt(now = Date.now()) {
@@ -49,6 +52,9 @@ export async function settleSheetQueueRow(admin: any, table: string, row: QueueR
     attempts,
     next_attempt_at: new Date(Date.now() + nextAttemptDelayMs(attempts)).toISOString(),
     last_error: String(result.errorCode || 'unknown').slice(0, 60),
+    // FUNC-14: final state. The row stays for an admin to look at; setting
+    // gave_up_at to NULL and attempts to 0 makes the job try it again.
+    ...(attempts >= SHEET_RETRY_MAX_ATTEMPTS ? { gave_up_at: new Date().toISOString() } : {}),
   }).eq('id', row.id)
   if (error) console.error(`${table} row could not be updated`)
   return false
@@ -70,6 +76,23 @@ export function sendSheetQueueRows<T extends QueueRow>(
   })).then(() => undefined)
 }
 
+/**
+ * FUNC-14: reserve one due row by moving its next attempt. Only one of two
+ * overlapping runs gets the row back, so a Sheet row is never sent twice at once.
+ */
+async function reserveQueueRow(admin: any, table: string, row: QueueRow) {
+  const now = Date.now()
+  const { data, error } = await admin
+    .from(table)
+    .update({ next_attempt_at: new Date(now + RETRY_LEASE_MS).toISOString() })
+    .eq('id', row.id)
+    .is('gave_up_at', null)
+    .lte('next_attempt_at', new Date(now).toISOString())
+    .select('id')
+  if (error) throw new Error(`${table} row could not be reserved`)
+  return (data || []).length === 1
+}
+
 /** Re-send due rows of one kind. Used by the sheet retry job. */
 export async function retryDueSheetQueueRows<T extends QueueRow>(
   admin: any,
@@ -83,6 +106,7 @@ export async function retryDueSheetQueueRows<T extends QueueRow>(
     .from(table)
     .select(columns)
     .eq('kind', kind)
+    .is('gave_up_at', null)
     .lte('next_attempt_at', new Date().toISOString())
     .order('next_attempt_at', { ascending: true })
     .limit(limit)
@@ -93,6 +117,7 @@ export async function retryDueSheetQueueRows<T extends QueueRow>(
   for (const row of (data || []) as T[]) {
     // Stay inside the caller's time budget; the rest waits for the next run.
     if (Date.now() >= deadline) break
+    if (!await reserveQueueRow(admin, table, row)) continue
     const result: SheetSendResult = await send(row).catch(() => ({ ok: false, errorCode: 'unexpected' }))
     const cleared = await settleSheetQueueRow(admin, table, row, result)
     if (cleared) synced += 1
@@ -103,8 +128,16 @@ export async function retryDueSheetQueueRows<T extends QueueRow>(
     .from(table)
     .select('id', { count: 'exact', head: true })
     .eq('kind', kind)
+    .is('gave_up_at', null)
     .gte('attempts', SHEET_RETRY_ALERT_ATTEMPTS)
   if (stuckError) throw new Error(`${table} (${kind}) count failed`)
 
-  return { attempted: synced + failed, synced, failed, stuck: stuck || 0 }
+  const { count: gaveUp, error: gaveUpError } = await admin
+    .from(table)
+    .select('id', { count: 'exact', head: true })
+    .eq('kind', kind)
+    .not('gave_up_at', 'is', null)
+  if (gaveUpError) throw new Error(`${table} (${kind}) count failed`)
+
+  return { attempted: synced + failed, synced, failed, stuck: stuck || 0, gaveUp: gaveUp || 0 }
 }

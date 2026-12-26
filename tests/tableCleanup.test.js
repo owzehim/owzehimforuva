@@ -82,5 +82,5 @@ test('Sheet code uses the merged tables', () => {
     assert.match(text, /onConflict: 'queue_key'/, file)
   }
   const queue = read('supabase/functions/_shared/sheetQueue.ts')
-  assert.equal((queue.match(/\.eq\('kind', kind\)/g) || []).length, 2)
+  assert.equal((queue.match(/\.eq\('kind', kind\)/g) || []).length, 3)
 })

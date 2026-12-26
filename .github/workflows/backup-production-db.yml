@@ -10,8 +10,8 @@ name: Encrypted production database backup
 # the association outside GitHub (see README "Backups").
 #
 # Required secret: SUPABASE_PROD_DB_URL — the Session pooler connection string
-# (Supabase dashboard > Connect > Session pooler, port 5432) with the database
-# password filled in. GitHub runners have no IPv6, so the direct
+# (Supabase dashboard > Connect > Session pooler, port 5432) for the read-only
+# account ci_readonly, made by scripts/set-ci-db-password.ps1 (SEC-64). GitHub runners have no IPv6, so the direct
 # db.<ref>.supabase.co address does not work here.
 
 on:
@@ -38,6 +38,11 @@ jobs:
       AGE_RECIPIENT: age1y4p445h2vgdzcqd78xytzy2wz5s8pj96vg0rpqft4fg45zragalse38x8s
       SUPABASE_CLI_VERSION: 2.122.0
     steps:
+      - name: Check out the dump script
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
       - name: Install age
         run: sudo apt-get update -qq && sudo apt-get install -y -qq age
 
@@ -62,10 +67,12 @@ jobs:
           mkdir -p "$work"
           cd "$work"
 
-          supabase db dump --db-url "$DB_URL" --role-only -f roles.sql
-          supabase db dump --db-url "$DB_URL" -f schema.sql
-          supabase db dump --db-url "$DB_URL" --data-only --use-copy -f data.sql
-          supabase db dump --db-url "$DB_URL" --data-only --schema supabase_migrations -f migration_history.sql
+          # SEC-64: works with the read-only account ci_readonly (see the script).
+          dump="$GITHUB_WORKSPACE/scripts/ci-db-dump.sh"
+          bash "$dump" roles.sql --role-only
+          bash "$dump" schema.sql
+          bash "$dump" data.sql --data-only --use-copy
+          bash "$dump" migration_history.sql --data-only --schema supabase_migrations
 
           # Completeness checks. Nothing about people is printed (SEC-65): not
           # even user or member counts.

@@ -11,6 +11,7 @@ import ScrapBoardViewer from './scrap/ScrapBoardViewer'
 import ScrapBoardFullscreen from './scrap/ScrapBoardFullscreen'
 import { GoodToKnowNotesPanel } from './GoodToKnowNotesPanel'
 import { sanitizeRichText } from '../lib/sanitizeHtml'
+import { useScrapBoard } from '../hooks/useScrapBoard'
 import { useModalFocus } from '../hooks/useModalFocus'
 import LightboxCloseButton from './LightboxCloseButton'
 import InfoTip from './InfoTip'
@@ -790,6 +791,7 @@ function SpotCardSheet({
     selected?.partnership_id,
     reviewAudience,
   )
+  const storedScrapBoard = useScrapBoard(selectedId, isScrapReviewBox(getReviewBoxType(selected)))
 
   const WIN_H = getStableViewport().height
 
@@ -1274,7 +1276,7 @@ function SpotCardSheet({
   const reviewBoxType = getReviewBoxType(selected)
   const placeCriteria = getPlaceReviewCriteria(selected)
   const scrapBoard = isScrapReviewBox(reviewBoxType)
-    ? normalizeScrapBoard(selected.scrap_board, { prefix: SCRAP_IMAGE_PREFIX })
+    ? normalizeScrapBoard(storedScrapBoard, { prefix: SCRAP_IMAGE_PREFIX })
     : null
   const scrapFullscreenOpen = Boolean(scrapBoard && scrapFullscreenId === selected.id && !isCollapsed)
   // A tap on the 낙서장 opens it full screen (scrolling and pinching do not).

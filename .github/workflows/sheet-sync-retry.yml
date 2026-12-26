@@ -43,7 +43,7 @@ jobs:
             --header "x-retention-secret: $RETENTION_JOB_SECRET" \
             --data '{"task":"sheet_retry"}')"
 
-          echo "$response" | jq '{success, attempted_count, synced_count, failed_count, stuck_count}'
+          echo "$response" | jq '{success, attempted_count, synced_count, failed_count, stuck_count, gave_up_count}'
           echo "$response" | jq -e '.success == true' >/dev/null
 
   # A row that keeps failing for about a day opens one issue (once).

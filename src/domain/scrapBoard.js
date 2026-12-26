@@ -34,8 +34,8 @@ export const SCRAP_COLORS = ['#1f2937', '#ef4444', '#2563eb', '#f97316', '#16a34
 export const SCRAP_PEN_WIDTHS = [2, 4, 8]
 export const SCRAP_MAX_STROKES = 200
 export const SCRAP_MAX_STROKE_CHARS = 6000
-// The DB allows 64 KB; keep the JSON comfortably under it.
-export const SCRAP_MAX_BOARD_CHARS = 56000
+// Bytes. The DB allows 128 KB of JSON text (PERF-17); drawings stop well before it.
+export const SCRAP_MAX_BOARD_BYTES = 56000
 
 const ITEM_ID_PATTERN = /^[A-Za-z0-9_-]{1,40}$/
 
@@ -329,5 +329,5 @@ export function strokeHit(item, strokeIndex, px, py, radius) {
 }
 
 export function scrapBoardSize(board) {
-  return JSON.stringify(board).length
+  return new TextEncoder().encode(JSON.stringify(board)).length
 }
