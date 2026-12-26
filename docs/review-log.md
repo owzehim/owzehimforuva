@@ -17,6 +17,16 @@
 
 ---
 
+## 2026-12-26 — 빌드 도구 보안 업데이트 (vite 8.4.6)
+
+- **브랜치 / PR**: `dev`
+- **바꾼 파일**: `package-lock.json`, `docs/review-log.md`(이 기록)
+- **무엇을**: `npm audit fix`로 `package.json`의 허용 범위 안에서 vite 8.3.3 → 8.4.6(rolldown 1.6.0), postcss 8.5.35, semver 6.3.2 등으로 올림. 앱 코드와 `package.json`은 그대로.
+- **왜**: vite 개발 서버의 critical 권고(GHSA-p4f5-76q4-ffq7)가 새로 공개되어 CI의 `npm audit --audit-level=high` 단계가 실패함. 개발 서버에만 해당하고, 배포된 앱은 정적 파일이라 해당 없음.
+- **확인 방법**: `npm audit --audit-level=high` 통과, `npm test`, `npm run lint -- --max-warnings=35`, `npm run build`.
+- **배포·설정 필요 사항**: 없음. 화면은 Vercel이 자동 배포.
+- **영향 범위 / 위험**: 빌드 도구만 바뀜. moderate 권고 6건(vite-plugin-pwa·Sentry 빌드 플러그인 하위의 glob/minimatch)은 상위 패키지의 호환되지 않는 변경이 필요해 남김. 되돌리려면 이 커밋을 revert.
+
 ## 2026-12-26 — Master 시트를 새 파일로 이동 (GDPR-26), 이동 절차 문서 보완
 
 - **브랜치 / PR**: `dev`
