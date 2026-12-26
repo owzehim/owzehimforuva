@@ -10,7 +10,7 @@ const MAX_ZOOM = 3
  * parent's width and scrolls vertically (webtoon style). Two fingers zoom
  * in and out inside the box only.
  */
-export default function ScrapBoardViewer({ board, darkMode = false }) {
+export default function ScrapBoardViewer({ board, darkMode = false, placeName = '' }) {
   const scrollerRef = useRef(null)
   const [size, setSize] = useState({ width: 0, height: 0 })
   const [zoom, setZoom] = useState(1)
@@ -140,7 +140,7 @@ export default function ScrapBoardViewer({ board, darkMode = false }) {
           }}
         >
           <div style={{ position: 'absolute', left: 0, top: 0, transform: `scale(${scale})`, transformOrigin: '0 0' }}>
-            <ScrapPaper board={board} height={logicalHeight} />
+            <ScrapPaper board={board} height={logicalHeight} imageAlt={placeName ? `${placeName} 낙서장 사진` : ''} />
           </div>
         </div>
       </div>

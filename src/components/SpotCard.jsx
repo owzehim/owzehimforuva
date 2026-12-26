@@ -156,7 +156,7 @@ function TagBarChart({ tagCounts = {}, reviewCount = 0, criteria = DEFAULT_PLACE
 
 const EMPTY_IMAGE_URLS = Object.freeze([])
 
-function Lightbox({ imgs, startIndex, onClose }) {
+function Lightbox({ imgs, startIndex, onClose, placeName }) {
   const [index, setIndex] = useState(startIndex)
   const [visible, setVisible] = useState(false)
   const [zoomScale, setZoomScale] = useState(1)
@@ -522,7 +522,7 @@ function Lightbox({ imgs, startIndex, onClose }) {
                 <img
                   ref={imgIndex === index ? activePhotoRef : null}
                   src={src}
-                  alt={'Photo ' + (imgIndex + 1)}
+                  alt={`${placeName} 사진 ${imgIndex + 1}`}
                   data-lightbox-active-photo={imgIndex === index ? 'true' : undefined}
                   decoding="async"
                   fetchPriority={imgIndex === index ? 'high' : 'auto'}
@@ -600,7 +600,7 @@ function Lightbox({ imgs, startIndex, onClose }) {
 
 // ?? Thumbnail grid (same on mobile + desktop) ???????????????????
 
-function ImageThumbnails({ imgs, onTap, darkMode }) {
+function ImageThumbnails({ imgs, onTap, darkMode, placeName }) {
   return (
     <>
       <style>{`
@@ -624,6 +624,7 @@ function ImageThumbnails({ imgs, onTap, darkMode }) {
               index={i}
               onTap={() => onTap(i)}
               darkMode={darkMode}
+              placeName={placeName}
             />
           ))}
         </div>
@@ -632,7 +633,7 @@ function ImageThumbnails({ imgs, onTap, darkMode }) {
   )
 }
 
-function SpotImageThumbnail({ url, index, onTap, darkMode }) {
+function SpotImageThumbnail({ url, index, onTap, darkMode, placeName }) {
   const [loaded, setLoaded] = useState(false)
   const revealImage = () => setLoaded(true)
 
@@ -664,7 +665,7 @@ function SpotImageThumbnail({ url, index, onTap, darkMode }) {
       )}
       <img
         src={url}
-        alt={'사진 ' + (index + 1)}
+        alt={`${placeName} 사진 ${index + 1}`}
         loading="eager"
         decoding="async"
         fetchPriority={index === 0 ? 'high' : 'low'}
@@ -1441,6 +1442,7 @@ function SpotCardSheet({
         <Lightbox
           imgs={imgs}
           startIndex={lightboxIndex}
+          placeName={selected.name}
           onClose={() => setLightboxIndex(null)}
         />
       )}
@@ -1580,6 +1582,7 @@ function SpotCardSheet({
                   imgs={imgs}
                   onTap={(i) => setLightboxIndex(i)}
                   darkMode={darkMode}
+                  placeName={selected.name}
                 />
               </div>
             ) : (
@@ -1633,13 +1636,13 @@ function SpotCardSheet({
                     className="spot-card-scrap-panel relative w-1/2 flex-shrink-0 cursor-pointer overflow-hidden"
                     {...scrapOpenProps}
                   >
-                    <ScrapBoardViewer board={scrapBoard} darkMode={darkMode} />
+                    <ScrapBoardViewer board={scrapBoard} darkMode={darkMode} placeName={selected.name} />
                     <span className="scrap-pill pointer-events-none absolute left-2.5 top-2.5 z-10 flex items-center gap-1 px-[11px] py-[5px] text-xs font-semibold">낙서장<ArrowsOutSimple size={11} weight="bold" aria-hidden="true" /></span>
                   </div>
                 ) : reviewBoxType === REVIEW_BOX_TYPES.SCRAP_RATING ? (
                   <div className="spot-card-scrap-panel flex w-1/2 flex-shrink-0 flex-col overflow-hidden">
                     <div className="relative min-h-0 flex-1 cursor-pointer overflow-hidden" {...scrapOpenProps}>
-                      <ScrapBoardViewer board={scrapBoard} darkMode={darkMode} />
+                      <ScrapBoardViewer board={scrapBoard} darkMode={darkMode} placeName={selected.name} />
                       <span className="scrap-pill pointer-events-none absolute left-2.5 top-2.5 z-10 flex items-center gap-1 px-[11px] py-[5px] text-xs font-semibold">낙서장<ArrowsOutSimple size={11} weight="bold" aria-hidden="true" /></span>
                     </div>
                     <div className="spot-card-landscape-member-evaluation flex-shrink-0 px-4">

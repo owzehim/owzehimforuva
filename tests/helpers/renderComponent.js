@@ -23,7 +23,7 @@ export async function renderEntry(entrySource) {
   const dir = mkdtempSync(join(CACHE, 'render-'))
   try {
     const entry = join(dir, 'entry.jsx')
-    writeFileSync(entry, entrySource.replaceAll("from 'src/", `from '${resolve('src')}/`))
+    writeFileSync(entry, entrySource.replaceAll("from 'src/", `from '${resolve('src').replaceAll('\\', '/')}/`))
     const bundle = await rolldown({
       input: entry,
       platform: 'node',

@@ -17,6 +17,34 @@
 
 ---
 
+## 2026-12-26 — 접근성 보완(LEG-16), 낙서장 사진 안내(LEG-13)
+
+- **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **바꾼 파일**: `src/pages/PublicPage.jsx`, `src/pages/LegalPage.jsx`, `src/pages/LegalConsentPage.jsx`, `src/hooks/useDocumentLanguage.js`, `src/components/SpotCard.jsx`, `src/components/scrap/*`, `src/components/admin/ReviewCriteriaEditor.jsx`, `tests/leg16Accessibility.test.js`
+- **무엇을**:
+  - 첫 화면 자동 넘김에 정지/시작 버튼을 추가했습니다. 소개 화면과 사진이 함께 멈춥니다. 기기에서 "동작 줄이기"를 켠 경우 멈춘 상태로 시작합니다.
+  - 매장 사진과 낙서장 사진의 대체 텍스트에 매장 이름을 넣었습니다.
+  - 법적 문서와 동의 화면에서 언어를 바꾸면 `<html lang>`도 바뀝니다.
+  - 관리자 입력칸 두 곳의 안내 글씨를 `gray-400`에서 `gray-500`으로 바꿨습니다.
+  - 관리자 낙서장 편집기에 사진 사용 안내를 한 줄 추가했습니다.
+  - 테스트 도구 `tests/helpers/renderComponent.js`가 Windows 경로를 읽지 못해 화면 렌더링 테스트 2개가 Windows에서만 실패하던 문제를 고쳤습니다.
+- **왜**: CITS 5차 보고서 LEG-16, LEG-13. 회색 글자 대비는 클래스 이름과 달리 실제로는 이미 4.83:1입니다. `src/index.css`가 밝은 화면의 `.text-gray-400`을 `#6b7280`으로 덮어쓰기 때문입니다. 남은 `text-gray-300`은 아이콘에만 쓰입니다.
+- **확인 방법**: 첫 화면에서 점 옆 버튼을 누르고 12초 이상 기다려도 화면이 그대로인지 봅니다. `node --test tests/leg16Accessibility.test.js`
+- **배포·설정 필요 사항**: 없음 (화면만 변경, DB·Edge Function 변경 없음)
+- **영향 범위 / 위험**: 화면 표시만 바뀝니다. 되돌리기는 이 커밋을 revert하면 됩니다.
+
+---
+
+## 2026-12-26 — 관리자 권한은 현재 기기에서만 (SEC-71)
+
+- **브랜치 / PR**: `dev`
+- **바꾼 파일**: `supabase/migrations/20261226100000_sec71_admin_current_device.sql`(새 파일), `tests/sec71AdminCurrentDevice.test.js`(새 파일), `docs/review-log.md`(이 기록)
+- **무엇을**: 모든 관리자 정책(테이블·Storage)과 관리자 함수가 쓰는 `public.is_admin()`에 `is_current_device_session()` 확인을 추가. 체크인 점검의 "검토 완료" 표시도 `admin_action_audit`에 기록(열 이름만).
+- **왜**: 관리자가 새 기기에서 로그인한 뒤에도 이전 기기의 토큰으로 관리자 권한을 쓸 수 있었음. 정책마다 조건을 붙이지 않고 공통 함수 한 곳에 넣어, 앞으로 추가되는 정책에도 적용되게 함.
+- **확인 방법**: `npm test`(`sec71AdminCurrentDevice`). 운영 스키마(데이터 없음)를 불러온 격리된 로컬 DB에서 적용 전후를 비교: 이전 기기의 관리자는 회원 목록·매장 수정·이벤트 추가·체크인 점검이 모두 거절되고, 현재 기기의 관리자, `members` 행이 없는 관리자, 일반 회원은 이전과 같음.
+- **배포·설정 필요 사항**: DB 백업 후 migration을 DEV·운영에 적용. Edge Function은 이미 같은 확인을 하고 있어 배포 불필요.
+- **영향 범위 / 위험**: 관리자는 마지막으로 로그인한 기기에서만 관리자 화면을 쓸 수 있음(앱은 이미 이전 기기를 로그아웃시킴). `members` 행이 없는 관리자는 기기 자리가 없어 이 확인에서 제외됨(Edge Function과 같은 규칙). 되돌리려면 `is_admin()`을 20261006000949의 정의로 되돌리고 `checkin_review_decisions`의 트리거를 삭제.
+
 ## 2026-12-26 — 빌드 도구 보안 업데이트 (vite 8.4.6)
 
 - **브랜치 / PR**: `dev`

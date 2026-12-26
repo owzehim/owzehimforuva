@@ -5,7 +5,7 @@ import { scrapPaperBackground, scrapTextStyle } from './scrapPaperStyle'
  * Renders the board at its logical size (SCRAP_WIDTH × height).
  * Callers scale it with a CSS transform.
  */
-export default function ScrapPaper({ board, height, renderItem }) {
+export default function ScrapPaper({ board, height, renderItem, imageAlt = '' }) {
   return (
     <div
       className="scrap-paper relative"
@@ -13,13 +13,13 @@ export default function ScrapPaper({ board, height, renderItem }) {
     >
       {board.items.map((item, index) => {
         if (renderItem) return renderItem(item, index)
-        return <ScrapItem key={item.id} item={item} />
+        return <ScrapItem key={item.id} item={item} imageAlt={imageAlt} />
       })}
     </div>
   )
 }
 
-export function ScrapItem({ item, style, children, hitArea = 0, ...rest }) {
+export function ScrapItem({ item, style, children, hitArea = 0, imageAlt = '', ...rest }) {
   const base = {
     position: 'absolute',
     left: item.x,
@@ -33,7 +33,7 @@ export function ScrapItem({ item, style, children, hitArea = 0, ...rest }) {
       <div {...rest} style={{ ...base, height: item.h }}>
         <img
           src={item.src}
-          alt=""
+          alt={imageAlt}
           draggable={false}
           loading="lazy"
           decoding="async"

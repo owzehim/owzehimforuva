@@ -4,6 +4,7 @@ import { Check, CircleNotch, X } from '@phosphor-icons/react'
 import { supabase } from '../lib/supabase'
 import { LEGAL_DOCUMENT_VERSION, legalDocuments } from '../content/legalDocuments'
 import { useModalFocus } from '../hooks/useModalFocus'
+import { useDocumentLanguage } from '../hooks/useDocumentLanguage'
 import { loadNewestVersion } from '../lib/appUpdate'
 import { shouldAutoLoadNewestVersion, rememberAutoLoadAttempt } from '../domain/legalVersionUpdate'
 
@@ -12,6 +13,7 @@ const DOCUMENT_KEYS = ['terms', 'privacy', 'community']
 export default function LegalConsentPage({ onAccepted, onRetry, statusError = false }) {
   const navigate = useNavigate()
   const [language, setLanguage] = useState('ko')
+  useDocumentLanguage(language)
   const [activeDocumentKey, setActiveDocumentKey] = useState(null)
   const [checked, setChecked] = useState({ terms: false, privacy: false, community: false })
   const [submitting, setSubmitting] = useState(false)
