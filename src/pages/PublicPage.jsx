@@ -427,7 +427,7 @@ function MembershipCarousel() {
   // LEG-16: automatic changes can be stopped, and start stopped for people
   // who asked their device for less motion.
   const [autoPlayStopped, setAutoPlayStopped] = useState(() =>
-    Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches),
+    Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches),
   )
   const interactionPausedRef = useRef(false)
   const touchStartXRef = useRef(0)
