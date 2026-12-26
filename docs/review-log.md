@@ -17,6 +17,16 @@
 
 ---
 
+## 2026-12-26 — 관리자 권한은 현재 기기에서만 (SEC-71)
+
+- **브랜치 / PR**: `dev`
+- **바꾼 파일**: `supabase/migrations/20261226100000_sec71_admin_current_device.sql`(새 파일), `tests/sec71AdminCurrentDevice.test.js`(새 파일), `docs/review-log.md`(이 기록)
+- **무엇을**: 모든 관리자 정책(테이블·Storage)과 관리자 함수가 쓰는 `public.is_admin()`에 `is_current_device_session()` 확인을 추가. 체크인 점검의 "검토 완료" 표시도 `admin_action_audit`에 기록(열 이름만).
+- **왜**: 관리자가 새 기기에서 로그인한 뒤에도 이전 기기의 토큰으로 관리자 권한을 쓸 수 있었음. 정책마다 조건을 붙이지 않고 공통 함수 한 곳에 넣어, 앞으로 추가되는 정책에도 적용되게 함.
+- **확인 방법**: `npm test`(`sec71AdminCurrentDevice`). 운영 스키마(데이터 없음)를 불러온 격리된 로컬 DB에서 적용 전후를 비교: 이전 기기의 관리자는 회원 목록·매장 수정·이벤트 추가·체크인 점검이 모두 거절되고, 현재 기기의 관리자, `members` 행이 없는 관리자, 일반 회원은 이전과 같음.
+- **배포·설정 필요 사항**: DB 백업 후 migration을 DEV·운영에 적용. Edge Function은 이미 같은 확인을 하고 있어 배포 불필요.
+- **영향 범위 / 위험**: 관리자는 마지막으로 로그인한 기기에서만 관리자 화면을 쓸 수 있음(앱은 이미 이전 기기를 로그아웃시킴). `members` 행이 없는 관리자는 기기 자리가 없어 이 확인에서 제외됨(Edge Function과 같은 규칙). 되돌리려면 `is_admin()`을 20261006000949의 정의로 되돌리고 `checkin_review_decisions`의 트리거를 삭제.
+
 ## 2026-12-26 — 빌드 도구 보안 업데이트 (vite 8.4.6)
 
 - **브랜치 / PR**: `dev`
