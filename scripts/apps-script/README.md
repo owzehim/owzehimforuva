@@ -70,23 +70,31 @@ after a dry run on the DEV sheet if you want to practise.
 1. **Copy.** Open the Master sheet → File → Make a copy → name it (e.g. `UvA-IN APP Master Log`)
    → Make a copy. Leave "Share it with the same people" **off**; share later only as needed.
 2. **Script in the copy.** In the copy: Extensions → Apps Script. Paste the current
-   `master-sheet.gs` (v12.1 or later) over the code and set `MASTER_SPREADSHEET_ID` to the **copy's**
+   `master-sheet.gs` (v13 or later) over the code and set `MASTER_SPREADSHEET_ID` to the **copy's**
    ID (the long part of its URL between `/d/` and `/edit`). Save.
 3. **Script properties.** Project Settings (gear) → Script Properties. Make sure
    `MASTER_APPS_SCRIPT_SECRET` exists with the same value as in the original project (copy it
    between your own browser tabs; never paste it into chat or the repository).
 4. **Daily cleanup trigger.** In the editor choose `createDailyRetentionTrigger` → Run → allow the
    permissions. Triggers are not copied with the file.
+   Check the Triggers page: `runRetentionCleanup` must be listed as a daily trigger.
 5. **Deploy.** Deploy → New deployment → Web app → Execute as **Me**, Who has access **Anyone**
    (same as the original) → Deploy → copy the Web App URL (`https://script.google.com/macros/s/…/exec`).
-6. **Point the app at the copy.** Supabase (production project) → Table Editor →
-   `partnership_private` → set `master_apps_script_url` to the new URL in **every** row that has
-   one (all rows must hold the same URL, or the privacy jobs stop). No Edge Function deploy needed.
+   Opening that URL in a browser must show `"success":true` and the current script version.
+6. **Point the app at the copy.** Take a production backup and note the old URL (the way back).
+   Then set `partnership_private.master_apps_script_url` to the new URL in **every** row that has
+   one, in a single SQL `UPDATE` (all rows must hold the same URL, or the privacy jobs stop).
+   No Edge Function deploy needed. Never commit the SQL file with the real URL.
 7. **Test.** Do one check-in in the app; the row must appear in the copy, not the original.
-8. **Gap check.** Compare the last rows of the original and the copy. A check-in that reached the
-   original after step 1 is missing from the copy: copy that row over by hand.
-9. **Delete the original.** Drive → original file → Move to trash → Trash → Delete forever.
-   This also removes the old script and its Web App.
+8. **Gap check.** Between steps 1 and 6 the app still wrote to the original only. Compare both
+   files for new rows (Redemption ID), for changed rows (Updated At on or after the copy date) and
+   for deleted accounts (User ID `---`), and bring the copy in line by hand.
+9. **Close the original.** In this order: archive its Web App (Deploy → Manage deployments →
+   Archive), delete its data rows (keep the header), remove everyone else from sharing. The app no
+   longer reaches this file, so an account deletion would not clear rows left in it.
+   Then delete the file: Drive → Move to trash → Trash → Delete forever. This also removes the old
+   script and its project history. **The version history is gone only after this last step**, so
+   GDPR-26 stays open until then.
 10. Re-share the copy with the people who need it, and update any bookmarks or reports that
     pointed at the old file.
 
