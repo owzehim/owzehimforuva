@@ -17,6 +17,24 @@
 
 ---
 
+## 2026-12-26 — 낮은 등급 잔여 항목 정리
+
+- **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **항목**: CITS 5차 보고서 SEC-56, SEC-63, SEC-64(참고), OPS-19, GDPR-21, 구조 기록 작업의 실패 알림
+- **무엇을**:
+  - SEC-56: 한마디 작성자 사진 주소에서 회원 ID를 없앴습니다. 주소에는 한마디 ID, 만료 시각(1시간), 서버 서명만 있고, 서버가 사진을 직접 보내 줍니다. 한마디를 숨기거나 지우면 이미 받은 주소도 바로 막힙니다. `<img>` 요청에는 로그인 정보가 없어 이 함수의 `verify_jwt`를 껐습니다. 주소를 발급하는 POST는 함수가 직접 로그인과 현재 기기를 확인합니다.
+  - SEC-63: 이메일 코드 예외는 테스트 계정 하나에만 등록할 수 있습니다(DB 제약과 trigger). 쓰지 않던 `admin` 사유는 없앴습니다.
+  - SEC-64: 시트 재전송 작업이 전용 비밀값 `SHEET_RETRY_SECRET`을 씁니다. 이 값으로는 삭제 작업을 실행할 수 없습니다.
+  - OPS-19: 주간 점검이 storage 정책의 내용, 버킷의 형식·크기 제한, 불필요한 테이블 권한까지 비교합니다. `authenticated`의 `MAINTAIN` 권한을 회수하고 `public-assets` 버킷에 형식·크기 제한을 넣었습니다.
+  - 구조 기록 작업이 실패하면 GitHub 이슈로 알립니다.
+  - GDPR-21: 코드 변경 없음. 계정 생성 시각은 동의 항목이 있는 가입 양식을 제출한 시각입니다. 이메일 확인 전에 다시 가입해도 Supabase Auth가 처음 요청의 시각과 문서 버전을 유지하므로 둘이 어긋나지 않습니다. 근거를 코드에 적었습니다.
+- **주요 파일**: `supabase/functions/note-author-photos/index.ts`, `supabase/functions/_shared/notePhotoLink.js`, `supabase/functions/privacy-retention-sync/index.ts`, `supabase/migrations/20261226150000_*.sql`, `supabase/checks/permission-check.sql`, `scripts/set-sheet-retry-secret.ps1`
+- **확인 방법**: `node --test tests/reportV5Leftovers.test.js`. 격리 DB에서 점검이 적용 전에는 실패하고 적용 후에는 통과하며, 정책 내용만 바꿔도 실패하는 것을 확인했습니다.
+- **배포·설정 필요 사항**: ① 운영 DB 백업 → migration `20261226150000` ② `./scripts/set-sheet-retry-secret.ps1` 실행 후 GitHub `production-db`에 같은 값 등록 ③ PR 병합 ④ 바로 Edge Function 배포 ⑤ *Database permission check*, *Sheet sync retry* 실행
+- **영향 범위 / 위험**: 화면 문구는 바뀌지 않습니다. 병합 후 함수를 배포하기 전에 시트 재전송 작업이 돌면 401로 실패해 알림이 한 번 올 수 있고, 다음 실행에서 다시 보냅니다.
+
+---
+
 ## 2026-12-26 — 신고 메일 재발송, 낙서장 분리 로딩, 시트 재시도 한도, 관리자 기록 12개월, 읽기 전용 DB 계정
 
 - **브랜치 / PR**: `dev` → `main` (PR 예정)

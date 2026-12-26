@@ -85,3 +85,29 @@ jobs:
           gh pr create --base main --head "$branch" \
             --title "OPS-01: production schema snapshot ${SNAPSHOT_DAY}" \
             --body "Schema-only dump of production taken by the 'Production schema snapshot' workflow (run ${GITHUB_RUN_ID}). No row data. Reference only — never run against production. Review, then remove or keep the older production-schema-*.sql files as you prefer."
+
+  # A failed run opens (or comments on) one issue. The repository can be
+  # public: the issue holds only the run link.
+  alert-on-failure:
+    needs: snapshot
+    if: ${{ failure() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: "Production schema snapshot failed"
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          existing="$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title --jq ".[] | select(.title == env.TITLE) | .number" | head -n 1)"
+          body="The snapshot failed on $(date -u +%Y-%m-%dT%H:%MZ). Run: $RUN_URL"
+          if [[ -n "$existing" ]]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --title "$TITLE" --body "$body"
+          fi

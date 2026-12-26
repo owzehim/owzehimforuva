@@ -91,6 +91,7 @@ on DEV, then bring it to production by merging `dev` into `main`
 - After each production change, re-run the read-only checks (CITS report v2.0 appendix B) and add
   the result to `supabase/baselines/`.
 - Edge Function secrets set by us: `CORS_ALLOWED_ORIGINS`, `RETENTION_JOB_SECRET`,
+  `SHEET_RETRY_SECRET` (Sheet retry job only; set with `./scripts/set-sheet-retry-secret.ps1`, same value in GitHub `production-db`),
   `MASTER_APPS_SCRIPT_SECRET`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`
   (Supabase provides `SUPABASE_URL`, `SUPABASE_SECRET_KEYS`, `SUPABASE_PUBLISHABLE_KEYS`). GitHub
   Actions secrets: `RETENTION_JOB_SECRET`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`,

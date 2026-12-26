@@ -16,7 +16,8 @@ test('SEC-56: the notes view no longer exposes photo paths', async () => {
 
 test('SEC-56: the photo function builds paths from the note owner only', async () => {
   const source = await readFile('supabase/functions/note-author-photos/index.ts', 'utf8')
-  assert.match(source, /`avatars\/\$\{id\}\.jpg`/)
+  assert.match(source, /`avatars\/\$\{note\.user_id\}\.jpg`/)
+  assert.doesNotMatch(source, /createSignedUrl/, 'a Storage link would show the author ID')
   assert.match(source, /hasActiveDeviceSession/)
   assert.match(source, /\.is\('hidden_at', null\)/)
   assert.match(source, /\.eq\('is_anonymous', false\)/)

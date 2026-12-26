@@ -16,6 +16,8 @@
 
 \set ON_ERROR_STOP on
 BEGIN READ ONLY;
+-- Fixed, so policy definitions always print (and hash) the same way.
+SET LOCAL search_path = pg_catalog;
 
 DO $check$
 DECLARE
@@ -74,24 +76,27 @@ DECLARE
   -- members' notes with safe columns only). Every other view must be
   -- security_invoker.
   expected_definer_views text[] := ARRAY['restaurant_notes_safe'];
-  -- Storage: the exact policy set on storage.objects, and which buckets are public.
+  -- Storage: the exact policies, as name|md5 of the full definition (table, type,
+  -- roles, command, USING, WITH CHECK). After a reviewed policy change, copy the
+  -- new value from the failure message.
   expected_storage_policies text[] := ARRAY[
-    'Require app login for profile images',
-    'SEC07 admin manage event images',
-    'SEC07 admin manage place images',
-    'SEC07 admin manage profile images',
-    'SEC07 admin manage stamp card wallpapers',
-    'SEC07 profile owner delete own avatar',
-    'SEC07 profile owner read own avatar',
-    'SEC07 profile owner replace own avatar',
-    'SEC07 profile owner upload own avatar'
+    'Require app login for profile images|abd7abd4a5d4129902412a0bdf9bb2ce',
+    'SEC07 admin manage event images|40313e2439020c5cc64aa4f76a56e064',
+    'SEC07 admin manage place images|85e3d3465bc3137f6a97fd679f131850',
+    'SEC07 admin manage profile images|6495a220f34410ebc5060a9075cb458f',
+    'SEC07 admin manage stamp card wallpapers|cde9b578ff5d1b959236feb4cc6a6ba0',
+    'SEC07 profile owner delete own avatar|332630b8c39d2dcca6d6bb053cf9b124',
+    'SEC07 profile owner read own avatar|710555876f71ca80f7be5d1a9d606c45',
+    'SEC07 profile owner replace own avatar|14484a997eb2c00f3c3e53cd2a8f17fe',
+    'SEC07 profile owner upload own avatar|5c53959dcaf117980f14632492175ca2'
   ];
+  -- Buckets: id|visibility|allowed types|size limit in bytes.
   expected_buckets text[] := ARRAY[
-    'event-images|public',
-    'place-images|public',
-    'profile-images|private',
-    'public-assets|public',
-    'stamp-card-wallpapers|public'
+    'event-images|public|image/webp|15728640',
+    'place-images|public|image/webp|15728640',
+    'profile-images|private|image/jpeg|5242880',
+    'public-assets|public|image/png,image/webp|5242880',
+    'stamp-card-wallpapers|public|image/webp|15728640'
   ];
   problems text[] := ARRAY[]::text[];
   missing_rls text;
@@ -130,6 +135,16 @@ BEGIN
   INTO unexpected, absent;
   IF unexpected IS NOT NULL THEN problems := problems || ('unexpected table privileges: ' || unexpected); END IF;
   IF absent IS NOT NULL THEN problems := problems || ('expected table privileges missing: ' || absent); END IF;
+
+  -- Privileges members never need, whatever the table.
+  SELECT string_agg(concat_ws('|', r.role_name, c.relname, p.priv), ', ' ORDER BY c.relname)
+    INTO unexpected
+  FROM pg_class AS c
+  JOIN pg_namespace AS n ON n.oid = c.relnamespace AND n.nspname = 'public'
+  CROSS JOIN (VALUES ('anon'), ('authenticated')) AS r(role_name)
+  CROSS JOIN (VALUES ('TRUNCATE'), ('REFERENCES'), ('TRIGGER'), ('MAINTAIN')) AS p(priv)
+  WHERE c.relkind IN ('r', 'p', 'v', 'm') AND has_table_privilege(r.role_name, c.oid, p.priv);
+  IF unexpected IS NOT NULL THEN problems := problems || ('table-owner style privileges for anon/authenticated: ' || unexpected); END IF;
 
   WITH expected AS (
     SELECT e AS entry, split_part(e, '|', 1) AS role_name, split_part(e, '|', 2) AS table_name, split_part(e, '|', 3) AS priv
@@ -201,22 +216,29 @@ BEGIN
   IF absent IS NOT NULL THEN problems := problems || ('views without security_invoker: ' || absent); END IF;
 
   -- Storage policies and public buckets.
+  WITH actual AS (
+    SELECT policyname || '|' || md5(concat_ws('|', tablename, permissive, roles::text, cmd,
+      coalesce(qual, '-'), coalesce(with_check, '-'))) AS entry
+    FROM pg_policies WHERE schemaname = 'storage'
+  )
   SELECT
-    (SELECT string_agg(policyname, ', ' ORDER BY policyname) FROM pg_policies
-      WHERE schemaname = 'storage' AND policyname <> ALL (expected_storage_policies)),
+    (SELECT string_agg(entry, ', ' ORDER BY entry) FROM actual WHERE entry <> ALL (expected_storage_policies)),
     (SELECT string_agg(e, ', ' ORDER BY e) FROM unnest(expected_storage_policies) AS e
-      WHERE e NOT IN (SELECT policyname FROM pg_policies WHERE schemaname = 'storage'))
+      WHERE e NOT IN (SELECT entry FROM actual))
   INTO unexpected, absent;
-  IF unexpected IS NOT NULL THEN problems := problems || ('unexpected storage policies: ' || unexpected); END IF;
+  IF unexpected IS NOT NULL THEN problems := problems || ('unexpected or changed storage policies: ' || unexpected); END IF;
   IF absent IS NOT NULL THEN problems := problems || ('expected storage policies missing: ' || absent); END IF;
 
   SELECT string_agg(entry, ', ' ORDER BY entry)
     INTO unexpected
   FROM (
-    SELECT b.id || '|' || CASE WHEN b.public THEN 'public' ELSE 'private' END AS entry FROM storage.buckets AS b
+    SELECT concat_ws('|', b.id, CASE WHEN b.public THEN 'public' ELSE 'private' END,
+      coalesce(array_to_string(b.allowed_mime_types, ','), 'any type'),
+      coalesce(b.file_size_limit::text, 'no limit')) AS entry
+    FROM storage.buckets AS b
   ) AS actual_buckets
   WHERE entry <> ALL (expected_buckets);
-  IF unexpected IS NOT NULL THEN problems := problems || ('unexpected buckets or bucket visibility: ' || unexpected); END IF;
+  IF unexpected IS NOT NULL THEN problems := problems || ('unexpected buckets or bucket settings: ' || unexpected); END IF;
 
   IF cardinality(problems) > 0 THEN
     RAISE EXCEPTION 'Database permission check failed: %', array_to_string(problems, ' | ');
