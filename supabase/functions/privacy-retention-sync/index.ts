@@ -75,7 +75,11 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const expectedSecret = Deno.env.get('RETENTION_JOB_SECRET')
+    // SEC-64: re-sending Sheet rows has its own secret, so that GitHub job does
+    // not hold the one that can delete member data. Neither opens the other.
+    const requestBody = await req.json().catch(() => null)
+    const isSheetRetry = requestBody?.task === 'sheet_retry'
+    const expectedSecret = Deno.env.get(isSheetRetry ? 'SHEET_RETRY_SECRET' : 'RETENTION_JOB_SECRET')
     const suppliedSecret = req.headers.get('x-retention-secret')
 
     if (!await constantTimeSecretEquals(expectedSecret, suppliedSecret)) {
@@ -104,8 +108,7 @@ Deno.serve(async (req) => {
 
     // PERF-04 / FUNC-14: the 15-minute job only re-sends queued check-in,
     // review and reward Sheet rows.
-    const requestBody = await req.json().catch(() => null)
-    if (requestBody?.task === 'sheet_retry') {
+    if (isSheetRetry) {
       // Each Sheet call can take up to 8 s; stay well inside the workflow's
       // 120 s limit (check-ins first, since a review needs its check-in row,
       // then reviews, then rewards). Leftovers wait 15 minutes.

@@ -9,6 +9,11 @@ function documentVersion(value) {
     : null
 }
 
+// GDPR-21: the Auth creation time is the moment the sign-up form, with its
+// consent boxes, was submitted. Signing up again before confirming the e-mail
+// changes neither that time nor the stored document versions (Supabase Auth
+// keeps the first request), so time and version always belong together. A time
+// sent by the browser could be forged.
 export function getConsentAcceptedAt(authUser, preservedServerTimestamp = null) {
   if (typeof preservedServerTimestamp === 'string' && Number.isFinite(Date.parse(preservedServerTimestamp))) {
     return new Date(preservedServerTimestamp).toISOString()

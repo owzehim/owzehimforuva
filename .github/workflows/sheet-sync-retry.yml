@@ -19,7 +19,7 @@ concurrency:
 jobs:
   retry:
     runs-on: ubuntu-latest
-    # SEC-64: RETENTION_JOB_SECRET lives in the `production-db` environment,
+    # SEC-64: SHEET_RETRY_SECRET (this job only; it cannot delete data) lives in the `production-db` environment,
     # which only the main branch may use (Settings > Environments > production-db).
     environment: production-db
     timeout-minutes: 5
@@ -28,19 +28,19 @@ jobs:
         env:
           # Production-only by design (OPS-12), like the daily retention job.
           SUPABASE_URL: https://npvcghdzrtqrlliprtnw.supabase.co
-          RETENTION_JOB_SECRET: ${{ secrets.RETENTION_JOB_SECRET }}
+          SHEET_RETRY_SECRET: ${{ secrets.SHEET_RETRY_SECRET }}
         run: |
           set -euo pipefail
 
-          if [[ -z "$RETENTION_JOB_SECRET" ]]; then
-            echo "Set RETENTION_JOB_SECRET in GitHub Actions secrets."
+          if [[ -z "$SHEET_RETRY_SECRET" ]]; then
+            echo "Set SHEET_RETRY_SECRET in GitHub Actions secrets."
             exit 1
           fi
 
           response="$(curl --fail-with-body --silent --show-error --max-time 120 \
             --request POST "$SUPABASE_URL/functions/v1/privacy-retention-sync" \
             --header 'content-type: application/json' \
-            --header "x-retention-secret: $RETENTION_JOB_SECRET" \
+            --header "x-retention-secret: $SHEET_RETRY_SECRET" \
             --data '{"task":"sheet_retry"}')"
 
           echo "$response" | jq '{success, attempted_count, synced_count, failed_count, stuck_count, gave_up_count}'

@@ -34,8 +34,8 @@ test('OPS-19: the permission check also covers sequences, views, storage policie
   assert.match(check, /'admin_partner_sheet_link_issues'/)
   assert.match(check, /has_sequence_privilege\(r\.role_name, c\.oid, 'UPDATE'\)/)
   assert.match(check, /views without security_invoker/)
-  assert.match(check, /'SEC07 admin manage stamp card wallpapers'/)
-  assert.match(check, /'profile-images\|private'/)
+  assert.match(check, /'SEC07 admin manage stamp card wallpapers\|[0-9a-f]{32}'/)
+  assert.match(check, /'profile-images\|private\|image\/jpeg\|5242880'/)
 })
 
 test('FUNC-11: entries that keep failing open an issue (no count in the public issue)', () => {
