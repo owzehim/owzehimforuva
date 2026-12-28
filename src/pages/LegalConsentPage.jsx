@@ -5,12 +5,14 @@ import { supabase } from '../lib/supabase'
 import { LEGAL_DOCUMENT_VERSION, legalDocuments } from '../content/legalDocuments'
 import { useModalFocus } from '../hooks/useModalFocus'
 import { useDocumentLanguage } from '../hooks/useDocumentLanguage'
-import { loadNewestVersion } from '../lib/appUpdate'
+import LoadingIndicator from '../components/LoadingIndicator'
+import { loadNewestVersion, onUpdateReady } from '../lib/appUpdate'
 import { shouldAutoLoadNewestVersion, rememberAutoLoadAttempt } from '../domain/legalVersionUpdate'
 
 const DOCUMENT_KEYS = ['terms', 'privacy', 'community']
+const RELOAD_WAIT_MS = 10_000
 
-export default function LegalConsentPage({ onAccepted, onRetry, statusError = false }) {
+export default function LegalConsentPage({ onAccepted, onRetry, requiredVersion = null, statusError = false }) {
   const navigate = useNavigate()
   const [language, setLanguage] = useState('ko')
   useDocumentLanguage(language)
@@ -18,8 +20,11 @@ export default function LegalConsentPage({ onAccepted, onRetry, statusError = fa
   const [checked, setChecked] = useState({ terms: false, privacy: false, community: false })
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  // This app version still has the old texts. The checkboxes are never shown
+  // then: the reload into the new version would clear them again.
+  const outdated = !statusError && Boolean(requiredVersion) && requiredVersion !== LEGAL_DOCUMENT_VERSION
   // 'idle' | 'loading' (fetching the newest app version) | 'failed'
-  const [versionUpdate, setVersionUpdate] = useState('idle')
+  const [versionUpdate, setVersionUpdate] = useState(outdated ? 'loading' : 'idle')
   const labels = useMemo(() => language === 'ko'
     ? {
         title: '이용 정책이 업데이트되었어요',
@@ -57,8 +62,9 @@ export default function LegalConsentPage({ onAccepted, onRetry, statusError = fa
 
   // The app is older than the documents the server requires: load the newest
   // version here instead of asking the member to close and reopen the app.
-  const startVersionUpdate = useCallback(async (requiredVersion) => {
-    if (!shouldAutoLoadNewestVersion(requiredVersion, LEGAL_DOCUMENT_VERSION)) {
+  // byHand: the member tapped 다시 확인, so the reload-loop guard does not apply.
+  const startVersionUpdate = useCallback(async (version, { byHand = false } = {}) => {
+    if (!byHand && !shouldAutoLoadNewestVersion(version, LEGAL_DOCUMENT_VERSION)) {
       setVersionUpdate('failed')
       return
     }
@@ -66,33 +72,31 @@ export default function LegalConsentPage({ onAccepted, onRetry, statusError = fa
     setVersionUpdate('loading')
     // Remember the attempt only when the page really reloads, so a failure
     // caused by no connection can be retried as soon as it comes back.
-    const result = await loadNewestVersion({ beforeApply: () => rememberAutoLoadAttempt(requiredVersion) })
-    if (result !== 'applied') setVersionUpdate('failed')
+    const result = await loadNewestVersion({ beforeApply: () => rememberAutoLoadAttempt(version) })
+    // The page normally reloads now. If it does not, never stay on the loading screen.
+    if (result === 'applied') await new Promise((resolve) => setTimeout(resolve, RELOAD_WAIT_MS))
+    setVersionUpdate('failed')
   }, [])
 
-  const requiredVersionRef = useRef(null)
-
-  // Like the app's offline screen: once the connection is back, try again by itself.
+  // Like the app's offline screen: once the connection is back, or a slow
+  // download finishes after all, try again by itself.
   useEffect(() => {
     if (versionUpdate !== 'failed') return undefined
-    const retry = () => startVersionUpdate(requiredVersionRef.current || 'unknown')
+    const retry = () => startVersionUpdate(requiredVersion || 'unknown')
     window.addEventListener('online', retry)
-    return () => window.removeEventListener('online', retry)
-  }, [versionUpdate, startVersionUpdate])
+    const stopListening = onUpdateReady(retry)
+    return () => {
+      window.removeEventListener('online', retry)
+      stopListening()
+    }
+  }, [versionUpdate, requiredVersion, startVersionUpdate])
+
   useEffect(() => {
-    if (statusError) return undefined
+    if (!outdated) return undefined
     let cancelled = false
-    supabase.functions.invoke('manage-legal-consent', { body: { action: 'status' } })
-      .then(({ data }) => {
-        const requiredVersion = typeof data?.requiredVersion === 'string' ? data.requiredVersion : null
-        requiredVersionRef.current = requiredVersion
-        if (!cancelled && requiredVersion && requiredVersion !== LEGAL_DOCUMENT_VERSION) {
-          startVersionUpdate(requiredVersion)
-        }
-      })
-      .catch(() => {})
+    Promise.resolve().then(() => { if (!cancelled) startVersionUpdate(requiredVersion) })
     return () => { cancelled = true }
-  }, [statusError, startVersionUpdate])
+  }, [outdated, requiredVersion, startVersionUpdate])
 
   const toggle = (key) => setChecked((current) => ({ ...current, [key]: !current[key] }))
 
@@ -114,8 +118,8 @@ export default function LegalConsentPage({ onAccepted, onRetry, statusError = fa
     const mismatch = data?.code === 'version_mismatch' ||
       (invokeError?.context?.status === 409)
     if (mismatch) {
-      const requiredVersion = typeof data?.requiredVersion === 'string' ? data.requiredVersion : requiredVersionRef.current
-      startVersionUpdate(requiredVersion || 'unknown')
+      // The documents changed while this screen was open.
+      startVersionUpdate('unknown')
       return
     }
     if (invokeError || data?.success !== true) {
@@ -124,6 +128,10 @@ export default function LegalConsentPage({ onAccepted, onRetry, statusError = fa
     }
     onAccepted()
     navigate('/member', { replace: true })
+  }
+
+  if (versionUpdate === 'loading') {
+    return <main data-legal-consent-screen><LoadingIndicator fullScreen /></main>
   }
 
   const names = { terms: labels.terms, privacy: labels.privacy, community: labels.community }
@@ -151,6 +159,11 @@ export default function LegalConsentPage({ onAccepted, onRetry, statusError = fa
           <div className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300" role="alert">
             <p>{labels.loadError}</p>
             <button type="button" onClick={onRetry} className="mt-3 font-semibold underline">{labels.retry}</button>
+          </div>
+        ) : versionUpdate === 'failed' ? (
+          <div className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300" role="alert">
+            <p>{labels.updateFailed}</p>
+            <button type="button" onClick={() => startVersionUpdate(requiredVersion || 'unknown', { byHand: true })} className="mt-3 font-semibold underline">{labels.retry}</button>
           </div>
         ) : (
           <div className="mt-5 space-y-3">
@@ -184,14 +197,11 @@ export default function LegalConsentPage({ onAccepted, onRetry, statusError = fa
         )}
 
         <div className="pt-8">
-          {versionUpdate === 'failed' && (
-            <p className="mb-3 text-sm text-red-600 dark:text-red-400" role="alert">{labels.updateFailed}</p>
-          )}
           {error && versionUpdate === 'idle' && <p className="mb-3 text-sm text-red-600 dark:text-red-400" role="alert">{error}</p>}
 
           <button
             type="button"
-            disabled={!allChecked || submitting || statusError || versionUpdate === 'loading'}
+            disabled={!allChecked || submitting || statusError || versionUpdate !== 'idle'}
             onClick={accept}
             className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:bg-gray-300 dark:disabled:bg-gray-700"
           >
