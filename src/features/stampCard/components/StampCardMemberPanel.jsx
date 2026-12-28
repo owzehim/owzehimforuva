@@ -159,10 +159,10 @@ function MemberRow({ member, isAdmin, stampState, latestReward, totalStamps, res
         note || null,
       )
       if (result?.auditLogged === false) {
-        toast.warning('스탬프를 추가했어요', { message: '관리자 작업 기록은 저장되지 않았어요. 작업 기록을 확인해 주세요.' })
+        toast.warning('스탬프 추가 완료', { message: '관리자 작업 기록은 저장되지 않았습니다. 작업 기록을 확인해 주세요.' })
       }
       if (result?.rewardPending) {
-        toast.info('사용할 수 있는 혜택이 먼저 있어요', { message: '혜택을 적용한 뒤에 새 스탬프를 추가할 수 있어요.' })
+        toast.info('먼저 사용할 혜택 있음', { message: '혜택을 적용한 뒤에 새 스탬프를 추가할 수 있습니다.' })
         return
       }
       setAddOpen(false)
@@ -171,7 +171,7 @@ function MemberRow({ member, isAdmin, stampState, latestReward, totalStamps, res
       await onRefresh()
     } catch (e) {
       console.error('adminInsertVisit error:', e)
-      toast.error('스탬프를 추가하지 못했어요', { message: '잠시 후 다시 시도해 주세요.' })
+      toast.error('스탬프 추가 실패', { message: '잠시 후 다시 시도해 주세요.' })
     } finally {
       setSubmitting(false)
     }
@@ -231,7 +231,7 @@ function MemberRow({ member, isAdmin, stampState, latestReward, totalStamps, res
             </div>
             <div className="flex flex-col gap-1 flex-1">
               {/* GDPR-24: the note is part of the member's own data (export, stamp history). */}
-              <label className="text-xs text-gray-400">사유 (선택 · 회원에게도 보여요)</label>
+              <label className="text-xs text-gray-400">사유 (선택 · 회원에게도 표시)</label>
               <input
                 type="text"
                 placeholder="사유 입력"

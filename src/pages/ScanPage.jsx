@@ -92,7 +92,7 @@ export default function ScanPage() {
       } else {
         setTestMode(result.testMode === true)
         setState(STATE.ERROR)
-        setErrorMsg(result.message || '체크인을 기록하지 못했어요. 다시 시도해 주세요.')
+        setErrorMsg(result.message || '체크인을 기록하지 못했습니다. 다시 시도해 주세요.')
       }
     } catch (err) {
       console.error('handleScan error:', err)
@@ -330,7 +330,7 @@ export default function ScanPage() {
               <div role="alert" className="w-full rounded-2xl border-2 border-red-500 bg-red-50 px-4 py-3 text-left">
                 <p className="text-sm font-extrabold text-red-600">TEST MODE — 혜택 없음</p>
                 <p className="mt-0.5 text-xs leading-5 text-red-700">
-                  시험용 계정의 체크인이에요. 할인이나 혜택을 제공하지 마세요. No benefit was redeemed.
+                  시험용 계정의 체크인입니다. 할인이나 혜택을 제공하지 마세요. No benefit was redeemed.
                 </p>
               </div>
             )}
@@ -399,7 +399,7 @@ export default function ScanPage() {
             </div>
 
             <h2 className="mt-5 text-2xl font-bold text-gray-900 dark:text-white">
-              {testMode ? 'TEST MODE — SCAN FAILED' : '체크인하지 못했어요'}
+              {testMode ? 'TEST MODE — SCAN FAILED' : '체크인 실패'}
             </h2>
 
             {testMode && (

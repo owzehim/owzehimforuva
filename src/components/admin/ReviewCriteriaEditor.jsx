@@ -58,7 +58,7 @@ function IconPicker({ title, current, onPick, onClose }) {
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
           {results.length === 0 ? (
-            <p className="py-10 text-center text-sm text-gray-400">찾는 아이콘이 없어요. 영어로도 검색해 보세요.</p>
+            <p className="py-10 text-center text-sm text-gray-400">찾는 아이콘이 없습니다. 영어로도 검색해 보세요.</p>
           ) : (
             <div className="grid grid-cols-7 gap-2">
               {results.slice(0, limit).map((name) => {
@@ -159,7 +159,7 @@ export default function ReviewCriteriaEditor({ value, onChange, changed }) {
         ))}
       </div>
       <p className={'mt-1 text-xs ' + (changed ? 'text-orange-600' : 'text-gray-400')}>
-        항목을 바꾸고 저장하면 이 장소의 멤버 평가 수가 0부터 다시 시작돼요. 지난 리뷰와 시트 기록은 그대로 남아요.
+        항목을 바꾸고 저장하면 이 장소의 멤버 평가 수가 0부터 다시 시작됩니다. 지난 리뷰와 시트 기록은 그대로 남습니다.
       </p>
 
       {pickerIndex !== null && (

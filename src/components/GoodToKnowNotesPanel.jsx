@@ -126,7 +126,7 @@ export function GoodToKnowNotesPanel({
       .limit(10)
 
     if (loadError) {
-      setError('한마디를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.')
+      setError('한마디를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.')
     } else {
       // SEC-56: author photo links come from the server; the view no longer
       // exposes storage paths. Without a photo the colour avatar is shown.
@@ -252,7 +252,7 @@ export function GoodToKnowNotesPanel({
       } catch (syncError) {
         console.warn('Linked review note sync failed:', syncError?.message)
         setSaving(false)
-        setError('리뷰 한마디를 동기화하지 못했어요. 잠시 후 다시 시도해 주세요.')
+        setError('리뷰 한마디를 동기화하지 못했습니다. 잠시 후 다시 시도해 주세요.')
         return
       }
     }
@@ -284,7 +284,7 @@ export function GoodToKnowNotesPanel({
     if (!(await confirm({
       icon: 'trash',
       title: '이 한마디를 삭제할까요?',
-      message: '삭제하면 되돌릴 수 없어요.',
+      message: '삭제하면 되돌릴 수 없습니다.',
       confirmLabel: '삭제',
       tone: 'danger',
     }))) return
@@ -300,7 +300,7 @@ export function GoodToKnowNotesPanel({
         })
       } catch (syncError) {
         console.warn('Linked review note deletion sync failed:', syncError?.message)
-        setError('리뷰 한마디를 시트에서 지우지 못했어요. 잠시 후 다시 시도해 주세요.')
+        setError('리뷰 한마디를 시트에서 지우지 못했습니다. 잠시 후 다시 시도해 주세요.')
         return
       }
     }
@@ -312,7 +312,7 @@ export function GoodToKnowNotesPanel({
 
     if (deleteError) {
       console.error('delete restaurant note error:', deleteError)
-      setError('한마디를 삭제하지 못했어요.')
+      setError('한마디를 삭제하지 못했습니다.')
     } else {
       setNotes((currentNotes) => currentNotes.filter((note) => note.id !== noteId))
       await loadNotes()
@@ -428,9 +428,9 @@ export function GoodToKnowNotesPanel({
           <p className="flex items-center text-xs font-semibold text-gray-500">
             가본 사람 한마디
             <InfoTip label="가본 사람 한마디">
-              방문자들이 남긴 한마디예요.{' '}
+              방문자들이 남긴 한마디입니다.{' '}
               <Footprints size={12} weight="fill" className="inline-block align-[-2px] text-orange-500" aria-label="방문 확인 배지" />{' '}
-              배지가 있는 글은 방문이 확인된 후기예요.
+              배지가 있는 글은 방문이 확인된 후기입니다.
             </InfoTip>
           </p>
           <p className="mt-0.5 text-[10px] text-gray-400">Latest 10</p>
@@ -441,7 +441,7 @@ export function GoodToKnowNotesPanel({
           disabled={!canCreateNote}
           className="flex items-center gap-1 rounded-full bg-orange-500 px-2.5 py-1.5 text-[11px] font-semibold text-white disabled:bg-gray-200 disabled:text-gray-400 disabled:opacity-100"
           aria-disabled={!canCreateNote}
-          title={hasNoteToday ? '오늘은 이 매장에 이미 한마디를 남겼어요.' : undefined}
+          title={hasNoteToday ? '오늘은 이 매장에 이미 한마디를 남겼습니다.' : undefined}
           style={disabledNoteButtonStyle}
         >
           <Plus size={13} weight="bold" /> 한마디
@@ -460,7 +460,7 @@ export function GoodToKnowNotesPanel({
         ) : !userId ? (
           <div className="flex h-full min-h-[120px] items-center justify-center px-4">
             <p className="text-center text-xs leading-relaxed text-gray-400">
-              회원으로 로그인하면 한마디를 읽고 남길 수 있어요.
+              회원으로 로그인하면 한마디를 읽고 남길 수 있습니다.
             </p>
           </div>
         ) : notes.length === 0 ? (
@@ -523,7 +523,7 @@ export function GoodToKnowNotesPanel({
 
       {error && <div className="mt-2"><InlineAlert title={error} /></div>}
       {!canComment && userId && (
-        <p className="mt-2 text-center text-[11px] text-gray-400">활성 회원만 한마디를 남길 수 있어요.</p>
+        <p className="mt-2 text-center text-[11px] text-gray-400">활성 회원만 한마디를 남길 수 있습니다.</p>
       )}
 
       {reportTarget && createPortal(

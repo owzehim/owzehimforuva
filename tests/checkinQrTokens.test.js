@@ -49,7 +49,7 @@ test('SEC-69: an ID-only QR is always refused, whatever the settings or token hi
   const fn = readFileSync('supabase/functions/log-redemption/index.ts', 'utf8')
   assert.doesNotMatch(fn, /CHECKIN_ALLOW_STORE_ID_QR/)
   assert.doesNotMatch(fn, /legacyStoreIdAllowed/)
-  assert.match(fn, /\} else \{\s+return qrResponse\(403, '이 매장의 QR이 새로 바뀌었어요\. 매장에 있는 새 QR을 스캔해 주세요\.'\)\s+\}/)
+  assert.match(fn, /\} else \{\s+return qrResponse\(403, '이 매장의 QR이 새로 변경되었습니다\. 매장에 있는 새 QR을 스캔해 주세요\.'\)\s+\}/)
   assert.doesNotMatch(readFileSync('supabase/functions/_shared/checkinToken.js', 'utf8'), /export function legacyStoreIdAllowed/)
 })
 

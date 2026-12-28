@@ -197,7 +197,7 @@ export default function StampCard({
       >
         <RichText
           value={config.reward_text}
-          fallback={isCardFull ? '리워드를 획득하셨어요' : ''}
+          fallback={isCardFull ? '리워드 사용 가능' : ''}
           style={{
           margin: 0,
           fontSize: s.rewardFont,

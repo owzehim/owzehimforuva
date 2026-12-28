@@ -318,7 +318,7 @@ function PublicMapTab({ restaurants, active }) {
                 />
               )
             })()}
-            <p className="text-gray-500 text-sm">등록된 장소가 없어요.</p>
+            <p className="text-gray-500 text-sm">등록된 장소가 없습니다.</p>
           </div>
         </div>
       ) : (

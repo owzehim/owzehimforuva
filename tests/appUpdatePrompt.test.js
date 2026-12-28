@@ -1,4 +1,4 @@
-// OPS-17: the "새로운 업데이트가 있어요!" card.
+// OPS-17: the "새로운 업데이트가 있습니다" card.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -35,7 +35,7 @@ test('the card stays away from scan, sign-in, sign-up, password and policy scree
 
 test('the card uses the agreed text and the policy screen marks itself', () => {
   const card = readFileSync('src/components/UpdatePrompt.jsx', 'utf8')
-  assert.ok(card.includes('새로운 업데이트가 있어요!'))
+  assert.ok(card.includes('새로운 업데이트가 있습니다'))
   assert.ok(card.includes('나중에'))
   assert.ok(card.includes('업데이트'))
   assert.ok(readFileSync('src/pages/LegalConsentPage.jsx', 'utf8').includes('data-legal-consent-screen'))

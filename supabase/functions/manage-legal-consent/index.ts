@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
         success: false,
         code: 'version_mismatch',
         requiredVersion: CURRENT_LEGAL_DOCUMENT_VERSION,
-        message: '약관이 새로 바뀌었어요. 앱을 최신 버전으로 업데이트한 뒤 다시 동의해 주세요.',
+        message: '약관이 새로 변경되었습니다. 앱을 최신 버전으로 업데이트한 뒤 다시 동의해 주세요.',
       }, 409)
     }
     const submitted = [...new Set(body.documentKeys)]

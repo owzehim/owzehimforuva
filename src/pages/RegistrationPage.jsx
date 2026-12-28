@@ -619,11 +619,11 @@ export default function RegistrationPage() {
         setConfirmationCheckCaptchaResetKey((key) => key + 1);
       } else if (checkError.code === 'invalid_credentials') {
         setConfirmationCheckError(language === 'ko'
-          ? '비밀번호를 확인할 수 없어요. 가입할 때 입력한 비밀번호로 다시 시도해 주세요.'
+          ? '비밀번호를 확인할 수 없습니다. 가입할 때 입력한 비밀번호로 다시 시도해 주세요.'
           : 'The password could not be verified. Try the password used during sign-up.');
       } else {
         setConfirmationCheckError(checkError.message || (language === 'ko'
-          ? '인증 상태를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.'
+          ? '인증 상태를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.'
           : 'Could not check the verification status. Please try again.'));
       }
     } finally {
@@ -710,7 +710,7 @@ export default function RegistrationPage() {
       const isConfirmationSuccess = visibleConfirmationResult === 'success';
       const resultTitle = isConfirmationSuccess
         ? (language === 'ko' ? '인증이 완료되었습니다' : 'Email verification is complete')
-        : (language === 'ko' ? '이메일 인증을 완료하지 못했어요.' : 'Email verification could not be completed.');
+        : (language === 'ko' ? '이메일 인증을 완료하지 못했습니다.' : 'Email verification could not be completed.');
       const resultMessage = isConfirmationSuccess
         ? (language === 'ko' ? '홈 화면에서 로그인을 진행해 주세요' : 'Go to the home screen to log in')
         : (language === 'ko' ? '이메일 주소를 확인하고 인증 링크를 다시 받아보세요.' : 'Check your email address and request a new confirmation link.');

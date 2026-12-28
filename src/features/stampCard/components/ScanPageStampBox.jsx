@@ -132,7 +132,7 @@ export default function ScanPageStampBox({
         <div className="mt-2 min-h-[16px] flex items-center justify-center">
           {scanResult?.alreadyStamped && !isBenefitReady && !redeemedThisSession && (
             <p className="text-xs text-gray-400 text-center">
-              오늘은 이미 포인트가 적립되었어요
+              오늘은 이미 포인트가 적립되었습니다
             </p>
           )}
 

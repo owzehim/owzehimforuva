@@ -4,7 +4,7 @@ import { ArrowsClockwise, CircleNotch } from '@phosphor-icons/react'
 import { applyWaitingUpdate, isUpdatePromptHiddenOn, isUpdateReady, onUpdateReady } from '../lib/appUpdate.js'
 import { MEMBER_CARD_WIDTH } from '../lib/memberCardWidth.js'
 
-// OPS-17: "새로운 업데이트가 있어요!" card. Shows once a new version is waiting;
+// OPS-17: "새로운 업데이트가 있습니다" card. Shows once a new version is waiting;
 // 나중에 hides it until the app is opened again; 업데이트 switches versions.
 export default function UpdatePrompt() {
   const location = useLocation()
@@ -78,7 +78,7 @@ export default function UpdatePrompt() {
             : <ArrowsClockwise size={18} aria-hidden="true" />}
         </div>
         <p className="text-sm font-semibold text-gray-900 dark:text-white">
-          {updating ? '업데이트 중…' : '새로운 업데이트가 있어요!'}
+          {updating ? '업데이트 중…' : '새로운 업데이트가 있습니다'}
         </p>
       </div>
       {!updating && (
