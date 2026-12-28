@@ -24,6 +24,7 @@ export const MEMBER_EXPORT_SECTIONS = [
   { key: 'reports_about_your_notes', table: 'restaurant_note_reports', filter: 'content_author_id', columns: 'created_at, reason, note_snapshot, restaurant_name_snapshot, status, decision, reviewed_at', order: 'created_at' },
   // GDPR-27: when an admin marked your Check-IN pattern as reviewed (kept 90 days).
   { key: 'checkin_review', table: 'checkin_review_decisions', filter: 'user_id', single: true, columns: 'reviewed_through, reviewed_at' },
+  { key: 'bug_reports', table: 'bug_reports', filter: 'user_id', columns: 'created_at, area, description, app_version, device, reviewed_at', order: 'created_at' },
   { key: 'pending_email_change', table: 'pending_email_changes', filter: 'old_user_id', columns: 'new_email, state, created_at', order: 'created_at' },
 ]
 

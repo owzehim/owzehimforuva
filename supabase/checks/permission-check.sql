@@ -60,13 +60,16 @@ DECLARE
   expected_authenticated_functions text[] := ARRAY[
     'admin_checkin_review',
     'admin_list_admin_user_ids',
+    'admin_list_bug_reports',
     'admin_partner_sheet_link_issues',
+    'admin_set_bug_report_reviewed',
     'admin_set_checkin_review',
     'claim_single_device_session',
     'get_member_store_review_summaries',
     'get_store_review_summaries',
     'is_admin',
-    'is_current_device_session'
+    'is_current_device_session',
+    'submit_bug_report'
   ];
   -- Views members may read. Views not listed here must not be readable.
   expected_view_readers text[] := ARRAY[

@@ -22,6 +22,7 @@ import EditPopup from '../components/EditPopup.jsx'
 import ReviewCriteriaEditor from '../components/admin/ReviewCriteriaEditor.jsx'
 import PartnerSheetLinkWarning from '../components/admin/PartnerSheetLinkWarning.jsx'
 import CheckinReviewTab from '../components/admin/CheckinReviewTab.jsx'
+import BugReportsTab from '../components/admin/BugReportsTab.jsx'
 import { criteriaEqual, normalizeReviewCriteria } from '../domain/reviewCriteria'
 import ScrapBoardEditor from '../components/scrap/ScrapBoardEditor.jsx'
 import ScrapBoardViewer from '../components/scrap/ScrapBoardViewer.jsx'
@@ -204,7 +205,7 @@ function TimeInput({ value, onChange, className = '' }) {
 // ─── AdminPage ────────────────────────────────────────────────────────────────
 
 const ADMIN_ACTIVE_TAB_KEY = 'uvain_admin_active_tab'
-const ADMIN_TABS = ['members', 'events', 'restaurants', 'reports', 'checkins']
+const ADMIN_TABS = ['members', 'events', 'restaurants', 'reports', 'checkins', 'bugs']
 const PUBLIC_IMAGE_TYPES = 'image/jpeg,image/png,image/webp,image/avif'
 const PLACE_IMAGE_PREFIX = placeImagePrefix(import.meta.env.VITE_SUPABASE_URL)
 
@@ -292,6 +293,7 @@ export default function AdminPage() {
           { key: 'restaurants', label: '장소' },
           { key: 'reports', label: '신고 검토' },
           { key: 'checkins', label: 'Check-IN 점검' },
+          { key: 'bugs', label: '버그 신고' },
         ].map((tab) => (
           <button
             key={tab.key}
@@ -320,6 +322,7 @@ export default function AdminPage() {
           {activeTab === 'restaurants' && <><PartnerSheetLinkWarning /><RestaurantsTab /></>}
           {activeTab === 'reports' && <ReportsTab />}
           {activeTab === 'checkins' && <CheckinReviewTab />}
+          {activeTab === 'bugs' && <BugReportsTab />}
         </div>
       </div>
     </div>

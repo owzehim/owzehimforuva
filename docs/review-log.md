@@ -17,9 +17,45 @@
 
 ---
 
-## 2026-12-28 — 캠퍼스 사진을 출처가 확인된 사진으로 교체 (LEG-03)
+## 2026-12-28 — 운영 반영: 마이그레이션 `20261228120000` (버그 신고, AI 도구로 적용)
+
+- **브랜치 / PR**: 코드 변경 없음(운영 DB). 기록은 `dev` → `main` (PR 예정)
+- **무엇을**: `20261228120000_bug_reports.sql`을 ledger 한 줄과 함께 한 트랜잭션으로 운영에 적용. DEV에는 같은 날 먼저 적용함.
+- **승인**: 운영자가 백업을 마친 뒤 이 마이그레이션의 적용을 승인해 Claude가 Supabase 커넥터로 적용함.
+- **DEV 추가 반영**: DEV에 빠져 있던 `20261226100000`, `20261226120000`, `20261226130000`, `20261226150000`도 적용함(운영에는 이미 있었음). DEV에는 `public-assets` 버킷이 없어 버킷 제한은 적용 대상이 없었음.
+- **확인**: 함수 4개의 본문 md5가 저장소 파일과 같음. 회원·비로그인 사용자의 테이블 직접 권한 없음. 회원·비로그인 사용자가 호출할 수 있는 SECURITY DEFINER 함수가 `permission-check.sql` 목록과 같음. RLS 없는 테이블 없음.
+- **영향 범위 / 위험**: 현재 앱은 새 테이블을 쓰지 않으므로 merge 전에도 영향 없음. 남은 순서: PR merge → 바로 운영 함수 배포.
+
+---
+
+## 2026-12-28 — README: AI 도구로 운영 DB를 바꾸는 것을 허용
 
 - **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **바꾼 파일**: `README.md`
+- **무엇을**: "운영 DB를 AI 도구로 바꾸지 않는다"는 규칙을, 관리자가 해당 변경을 먼저 승인하면 AI 도구로 적용할 수 있다는 규칙으로 바꿈. SQL Editor로 직접 바꾸는 것은 계속 금지.
+- **왜**: 운영자 결정. 기존 규칙(2026-11-05, OPS-08)은 운영 DB와 저장소의 마이그레이션이 어긋나는 것을 막기 위한 것이었고, 12월 6일에 두 번 예외로 적용한 적이 있음. 어긋남을 막는 조건(저장소의 마이그레이션 파일만, DEV 먼저, 백업, 같은 트랜잭션에 ledger 한 줄, 적용 후 확인과 기록)은 그대로 둠.
+- **확인 방법**: README "Database changes and deployment" 확인.
+- **배포·설정 필요 사항**: 없음
+- **영향 범위 / 위험**: 문서만 바뀜. 되돌리려면 커밋을 revert.
+
+---
+
+## 2026-12-28 — 버그 신고 기능 추가 (개인정보 처리방침 2026-12-28-01)
+
+- **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **바꾼 파일**: `src/components/BugReportDialog.jsx`, `src/components/admin/BugReportsTab.jsx`, `src/domain/bugReport.js`, `src/api/bugReportApi.js`(새 파일), `src/pages/SettingsPage.jsx`, `src/pages/AdminPage.jsx`, `supabase/migrations/20261228120000_bug_reports.sql`, `supabase/checks/permission-check.sql`, `supabase/functions/_shared/memberDataExport.js`, `supabase/functions/_shared/legalConsent.js`, `supabase/functions/privacy-retention-sync/index.ts`, `src/content/`의 법적 문서와 2026-12-09-01 보관본, 테스트
+- **무엇을**: 설정에 "버그 신고" 버튼과 양식(문제가 생긴 화면, 문제 내용)을 추가. 관리자 패널에 "버그 신고" 탭을 추가(검토 필요 / 검토 완료). 앱 버전과 기기·브라우저 종류가 함께 저장됨(전체 user agent는 보내지 않음). 스크린샷 첨부는 없음.
+- **왜**: 회원이 앱 안에서 바로 문제를 알릴 수 있게 하기 위해서.
+- **보안·개인정보**: `bug_reports` 테이블은 회원·비로그인 사용자가 직접 읽거나 쓸 수 없음. 회원은 `submit_bug_report()`로만 보내고(현재 로그인 기기, 24시간에 10건), 관리자는 `is_admin()`을 확인하는 함수 2개로만 읽고 처리함. 검토 후 90일, 늦어도 신고 후 12개월에 매일 작업이 삭제. 계정 삭제 시 함께 삭제. "내 정보 다운로드"에 포함. 처리방침 2·3·7·10조에 추가(영·한).
+- **확인 방법**: 설정 → 버그 신고 → 보내기 → 관리자 패널 "버그 신고" 탭에서 확인하고 "검토 완료"를 누름. 테스트: `tests/bugReports.test.js`.
+- **배포·설정 필요 사항**: ① 백업 → ② 마이그레이션 `20261228120000` 적용(DEV 먼저, 그다음 운영) → ③ merge → ④ merge 직후 함수 배포(`_shared`가 바뀌어 전체 함수).
+- **영향 범위 / 위험**: 문서 버전이 바뀌어 회원은 동의 화면을 한 번 더 봄. merge와 함수 배포 사이에는 "동의" 버튼이 버전 불일치로 거절되므로 바로 배포. 되돌리려면 커밋을 revert하고 함수를 다시 배포(테이블은 남아도 무해).
+
+---
+
+## 2026-12-28 — 캠퍼스 사진을 출처가 확인된 사진으로 교체 (LEG-03)
+
+- **브랜치 / PR**: `dev` → `main` (PR #128)
 - **항목**: CITS 5차 보고서 LEG-03 (일부)
 - **바꾼 파일**: `src/pages/PublicPage.jsx`, `docs/photo-sources.md`(새 파일), `public/PublicPage_MembershipTab_Images/`의 `uva-campus-1.webp`, `uva-campus-3.webp` 삭제, `uva-campus-roeterseiland.webp` 추가
 - **무엇을**: 출처를 확인할 수 없는 캠퍼스 사진 2장을 빼고, Unsplash 라이선스의 Roeterseiland 캠퍼스 사진 1장을 넣었습니다. 문구는 그대로입니다.

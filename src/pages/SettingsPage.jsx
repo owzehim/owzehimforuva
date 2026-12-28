@@ -14,6 +14,7 @@ import AdminBadge from '../components/AdminBadge'
 import { useModalFocus } from '../hooks/useModalFocus'
 import { deleteAccountWithPassword } from '../api/authRepository'
 import CaptchaChallenge from '../components/CaptchaChallenge'
+import BugReportDialog from '../components/BugReportDialog'
 import { isCaptchaEnabled } from '../lib/captcha'
 
 function isValidUsername(value) {
@@ -85,6 +86,7 @@ export default function SettingsPage() {
   const [exportingData, setExportingData] = useState(false)
   const [exportDataError, setExportDataError] = useState('')
   const [privacyPolicyOpen, setPrivacyPolicyOpen] = useState(false)
+  const [bugReportOpen, setBugReportOpen] = useState(false)
   const [deleteAccountPassword, setDeleteAccountPassword] = useState('')
   const [deleteCaptchaToken, setDeleteCaptchaToken] = useState('')
   const [deleteCaptchaResetKey, setDeleteCaptchaResetKey] = useState(0)
@@ -736,6 +738,14 @@ export default function SettingsPage() {
               약관 및 정책
             </button>
 
+            <button
+              type="button"
+              onClick={() => setBugReportOpen(true)}
+              className="w-full rounded-full border border-gray-200 bg-white px-5 py-3 text-center text-sm font-semibold text-gray-700 shadow-sm dark:border-[#2c2c2e] dark:bg-[#111111] dark:text-gray-200"
+            >
+              버그 신고
+            </button>
+
             <div>
               <button
                 type="button"
@@ -777,6 +787,8 @@ export default function SettingsPage() {
           </div>
         </div>
       </div>
+
+      <BugReportDialog open={bugReportOpen} onClose={() => setBugReportOpen(false)} />
 
       {deleteAccountOpen && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4">

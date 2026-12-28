@@ -72,7 +72,11 @@ on DEV, then bring it to production by merging `dev` into `main`
   production ledger and `supabase/migrations/` are not fully aligned (see the latest file in
   `supabase/baselines/`), so a push would try to apply many old files.
 - Change the database only with a **new** migration file; never edit a file that has been applied.
-  Do not change production directly in the SQL Editor or through an AI tool.
+  Do not change production directly in the SQL Editor.
+- An AI tool (for example Claude through the Supabase connector) may change production when the
+  maintainer approves that specific change first. The same rules apply: only a migration file that
+  is in the repository and already applied to DEV, after a backup, with its ledger row in the same
+  transaction, checked afterwards and noted in `docs/review-log.md`.
 - Apply one migration to **DEV first**, then production, each time as that single file plus its
   ledger row under the **same version**, in one transaction. Never create a second copy of the same
   change with a new timestamp.

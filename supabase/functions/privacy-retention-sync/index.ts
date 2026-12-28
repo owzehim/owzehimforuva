@@ -190,6 +190,13 @@ Deno.serve(async (req) => {
       expiredSignupFailedCount += 1
     }
 
+    // Bug reports: 90 days after review, at the latest after 12 months.
+    const { data: expiredBugReportCount, error: bugReportCleanupError } = await admin.rpc('cleanup_old_bug_reports')
+    if (bugReportCleanupError) {
+      console.error('Bug report cleanup failed')
+      expiredSignupFailedCount += 1
+    }
+
     const { data: newlyQueued, error: queueError } = await admin.rpc('queue_expired_member_anonymizations')
 
     if (queueError) {
@@ -403,6 +410,7 @@ Deno.serve(async (req) => {
         expired_hidden_notes_deleted_count: Number(expiredHiddenNoteCount) || 0,
         expired_content_report_records_deleted_count: Number(expiredReportCount) || 0,
         expired_admin_action_records_deleted_count: Number(expiredAuditCount) || 0,
+        expired_bug_reports_deleted_count: Number(expiredBugReportCount) || 0,
         retention_cleanup_failed_count: retentionFailedCount,
         sheet_failed_count: failedCount,
         overdue_record_count: overdueRecordCount,
