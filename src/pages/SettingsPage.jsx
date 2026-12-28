@@ -582,6 +582,7 @@ export default function SettingsPage() {
                 )}
               </div>
               <span
+                className="border border-[#111827] bg-[#ffffff] text-[#111827] dark:border-[#f5f5f7] dark:bg-[#1c1c1e] dark:text-[#f5f5f7]"
                 style={{
                   position: 'absolute',
                   right: '-1px',
@@ -589,15 +590,13 @@ export default function SettingsPage() {
                   width: '26px',
                   height: '26px',
                   borderRadius: '50%',
-                  backgroundColor: '#fff',
-                  border: '1px solid #111827',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   boxShadow: '0 2px 8px rgba(17,24,39,0.14)',
                 }}
               >
-                <Camera size={16} weight="fill" color="#111827" />
+                <Camera size={16} weight="fill" />
               </span>
             </button>
 
@@ -736,7 +735,7 @@ export default function SettingsPage() {
             aria-labelledby="delete-account-title"
             tabIndex={-1}
             onKeyDown={handleDeleteDialogKeyDown}
-            className="max-h-[85dvh] w-full max-w-sm overflow-y-auto rounded-2xl bg-white p-5 shadow-xl dark:bg-[#161616]"
+            className="max-h-[85dvh] w-full max-w-sm overflow-y-auto overscroll-contain rounded-2xl bg-white p-5 shadow-xl dark:bg-[#161616]"
           >
             <h2 id="delete-account-title" className="text-base font-bold text-gray-900 dark:text-white">
               계정을 영구 삭제할까요?
@@ -798,9 +797,9 @@ export default function SettingsPage() {
             aria-labelledby="delete-privacy-policy-title"
             tabIndex={-1}
             onKeyDown={handlePrivacyDialogKeyDown}
-            className="flex max-h-[85vh] w-full max-w-lg flex-col rounded-2xl bg-white p-5 shadow-xl dark:bg-[#161616]"
+            className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-[#1c1c1e]"
           >
-            <div className="flex items-start justify-between gap-4">
+            <div className="flex items-start justify-between gap-4 border-b border-gray-100 p-4 dark:border-gray-700">
               <div>
                 <h2 id="delete-privacy-policy-title" className="text-base font-bold text-gray-900 dark:text-white">
                   개인정보처리방침
@@ -817,7 +816,7 @@ export default function SettingsPage() {
                 닫기
               </button>
             </div>
-            <div className="legal-document-content mt-4 overflow-y-auto rounded-xl bg-gray-50 p-4 text-sm leading-6 text-gray-700 dark:bg-[#202020] dark:text-gray-200" tabIndex={0} aria-label="개인정보 처리방침 본문">
+            <div className="legal-document-content overflow-y-auto overscroll-contain p-4 text-sm leading-6 text-gray-700 dark:text-gray-200" tabIndex={0} aria-label="개인정보 처리방침 본문">
               <p className="whitespace-pre-wrap">{legalDocuments.privacy.ko.body}</p>
             </div>
           </section>
@@ -834,7 +833,7 @@ export default function SettingsPage() {
             aria-labelledby="settings-crop-title"
             tabIndex={-1}
             onKeyDown={handleCropDialogKeyDown}
-            className="bg-white rounded-2xl p-4 w-full max-w-sm flex flex-col gap-4 dark:bg-[#111111]"
+            className="bg-white rounded-[28px] p-4 w-full max-w-sm flex flex-col gap-4 dark:bg-[#111111]"
           >
             <h2 id="settings-crop-title" className="text-sm font-semibold text-gray-900 mb-1 dark:text-white">프로필 사진 자르기</h2>
             <div className="relative w-full h-64 rounded-xl overflow-hidden bg-gray-900">

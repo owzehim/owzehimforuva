@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { escapeIcsText, getSafeHttpsUrl, richTextToPlainText } from '../lib/sanitizeHtml'
 import { SpotCard, RichText } from '../components/SpotCard'
-import { CATEGORY_ICONS_WHITE, CATEGORY_ICONS_ORANGE, CATEGORY_ICONS_BLACK } from '../lib/mapCategories'
+import { CATEGORY_ICONS } from '../lib/mapCategories'
 import { getVisibleMapCategories } from '../lib/mapCategoryVisibility'
 import { QrCode, Calendar, Clock, MapPin, NavigationArrow, Door, InstagramLogo, Gear, UserCircle, List, SortAscending, SortDescending, CaretRight, CaretDoubleRight, CaretLeft, ArrowRight, CheckCircle, HandPointing, SealWarning, Image as ImageIcon } from '@phosphor-icons/react'
 import { useReviewPrompt } from '../hooks/useReviewPrompt'
@@ -4038,7 +4038,7 @@ const isNextSelected =
                   }}
                 >
                   <div
-                    className="event-card-image-box overflow-hidden rounded-2xl bg-gray-100 dark:bg-gray-800"
+                    className={`event-card-image-box ${hasImages ? 'event-photo-frame ' : ''}overflow-hidden rounded-2xl bg-gray-100 dark:bg-gray-800`}
                     style={{
                       aspectRatio: `${eventImageBoxRatio} / 1`,
                       contain: 'layout paint size',
@@ -4566,11 +4566,6 @@ function MapTab({ restaurants, member, isValid, isAdmin, authUserId, userEmail, 
 >
         {visibleCategories.map((cat) => {
           const isActive = selectedCategory === cat
-          const iconSvg = isActive
-            ? darkMode
-              ? CATEGORY_ICONS_BLACK[cat]
-              : CATEGORY_ICONS_WHITE[cat]
-            : CATEGORY_ICONS_ORANGE[cat]
           const activeTextClass = darkMode ? 'text-[#121212]' : 'text-white'
           return (
             <button
@@ -4593,6 +4588,7 @@ function MapTab({ restaurants, member, isValid, isAdmin, authUserId, userEmail, 
               }}
             >
               <span
+                className={isActive ? undefined : 'text-[#f97316]'}
                 style={{
                   width: 16,
                   height: 16,
@@ -4600,7 +4596,7 @@ function MapTab({ restaurants, member, isValid, isAdmin, authUserId, userEmail, 
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
-                dangerouslySetInnerHTML={{ __html: iconSvg }}
+                dangerouslySetInnerHTML={{ __html: CATEGORY_ICONS[cat] }}
               />
               {cat}
             </button>

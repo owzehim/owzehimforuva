@@ -21,7 +21,7 @@ export default function UsernameDialog({ value, onChange, error, saving, onSave,
 
   const buttonClass = 'h-11 flex-1 rounded-full text-sm font-semibold disabled:opacity-50'
   return (
-    <div className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-black/60 px-4 pt-[18dvh]">
+    <div className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto overscroll-contain bg-black/60 px-4 pt-[18dvh]">
       <section
         ref={dialogRef}
         role="dialog"

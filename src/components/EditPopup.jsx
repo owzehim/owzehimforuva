@@ -6,8 +6,8 @@ let openPopups = 0
 
 /**
  * Admin edit forms open in this popup instead of expanding inside the list.
- * Bottom sheet on phones, centred panel on wide screens; the content scrolls
- * inside it and the page behind stays still. Closes with the X button, the
+ * A centred block on every screen size; the content scrolls inside it and the
+ * page behind stays still. Closes with the X button, the
  * form's own 취소, or Esc (not by tapping outside, so edits are not lost).
  */
 export default function EditPopup({ label, onClose, children }) {
@@ -39,7 +39,16 @@ export default function EditPopup({ label, onClose, children }) {
   }, [])
 
   return createPortal(
-    <div className="admin-edit-popup fixed inset-0" style={{ zIndex: 1500 }}>
+    <div
+      className="admin-edit-popup fixed inset-0 flex items-center justify-center"
+      style={{
+        zIndex: 1500,
+        paddingTop: 'max(16px, env(safe-area-inset-top, 0px))',
+        paddingRight: 'max(16px, env(safe-area-inset-right, 0px))',
+        paddingBottom: 'max(16px, env(safe-area-inset-bottom, 0px))',
+        paddingLeft: 'max(16px, env(safe-area-inset-left, 0px))',
+      }}
+    >
       <div
         className="absolute inset-0 bg-gray-900/45 transition-opacity duration-200"
         style={{ opacity: shown ? 1 : 0 }}
@@ -51,31 +60,28 @@ export default function EditPopup({ label, onClose, children }) {
         aria-modal="true"
         aria-label={label}
         tabIndex={-1}
-        className="absolute inset-x-0 bottom-0 mx-auto flex w-full max-w-2xl flex-col rounded-t-3xl bg-gray-50 shadow-2xl outline-none transition-[opacity,transform] duration-300 sm:bottom-auto sm:top-1/2 sm:rounded-3xl"
+        className="slide-motion relative flex max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-gray-50 shadow-2xl outline-none transition-[opacity,transform] duration-200"
         style={{
-          maxHeight: 'calc(100dvh - env(safe-area-inset-top, 0px) - 16px)',
           opacity: shown ? 1 : 0,
           // Only animate while opening: a transform at rest would make
           // position:fixed children (the photo cropper) position relative to
           // this panel instead of the screen.
-          transform: shown ? undefined : 'translateY(32px)',
+          transform: shown ? undefined : 'scale(0.96)',
           transitionTimingFunction: 'cubic-bezier(0.4,0,0.2,1)',
         }}
       >
-        <div className="relative flex flex-shrink-0 items-center justify-center px-4 pb-1 pt-2.5">
-          <div className="h-1 w-10 rounded-full bg-gray-300" aria-hidden="true" />
+        <div className="flex flex-shrink-0 justify-end px-3 py-1.5">
           <button
             type="button"
             onClick={onClose}
             aria-label="닫기"
-            className="absolute right-3 top-2 flex h-9 w-9 items-center justify-center rounded-full text-gray-500 hover:bg-gray-200"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 hover:bg-gray-200"
           >
             <X size={20} weight="bold" />
           </button>
         </div>
         <div
-          className="admin-edit-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-4"
-          style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 16px)' }}
+          className="admin-edit-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4"
         >
           {children}
         </div>

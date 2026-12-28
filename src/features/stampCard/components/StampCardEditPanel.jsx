@@ -181,7 +181,7 @@ export default function StampCardEditPanel({ restaurantId, spotName, onClose }) 
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto overscroll-contain">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 p-4 max-w-3xl mx-auto">
           <div className="flex flex-col gap-4">
             <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">

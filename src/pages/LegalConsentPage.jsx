@@ -205,7 +205,7 @@ export default function LegalConsentPage({ onAccepted, onRetry, requiredVersion 
             onClick={accept}
             className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:bg-gray-300 dark:disabled:bg-gray-700"
           >
-            {submitting ? <><CircleNotch size={18} className="animate-spin" />{labels.working}</> : <><Check size={18} />{labels.submit}</>}
+            {submitting ? <><CircleNotch size={18} className="animate-spin" />{labels.working}</> : <><Check size={18} weight="bold" />{labels.submit}</>}
           </button>
         </div>
 
@@ -238,7 +238,7 @@ function LegalDocumentModal({ document, language, onClose }) {
         ref={dialogRef}
         tabIndex={-1}
         onKeyDown={handleDialogKeyDown}
-        className="flex max-h-[82dvh] w-full max-w-[720px] flex-col overflow-hidden rounded-lg border border-gray-200 bg-white text-gray-900 shadow-2xl dark:border-gray-700 dark:bg-[#1c1c1e] dark:text-white"
+        className="flex max-h-[82dvh] w-full max-w-[720px] flex-col overflow-hidden rounded-2xl bg-white text-gray-900 shadow-2xl dark:bg-[#1c1c1e] dark:text-white"
       >
         <header className="flex items-start justify-between gap-3 border-b border-gray-100 p-4 dark:border-gray-700">
           <div>
@@ -253,7 +253,7 @@ function LegalDocumentModal({ document, language, onClose }) {
             aria-label={language === 'ko' ? '닫기' : 'Close'}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-700 dark:bg-[#2c2c2e] dark:text-gray-200"
           >
-            <X size={18} />
+            <X size={18} weight="bold" />
           </button>
         </header>
         <div

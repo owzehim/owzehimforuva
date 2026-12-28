@@ -528,7 +528,7 @@ export function GoodToKnowNotesPanel({
 
       {reportTarget && createPortal(
         <div
-          className="fixed inset-0 z-[1450] flex items-center justify-center overflow-y-auto bg-black/45 px-4 py-6"
+          className="fixed inset-0 z-[1450] flex items-center justify-center overflow-y-auto overscroll-contain bg-black/45 px-4 py-6"
           onClick={() => setReportTarget(null)}
         >
           <form

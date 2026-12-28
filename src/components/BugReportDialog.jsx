@@ -55,7 +55,7 @@ export default function BugReportDialog({ open, onClose }) {
         aria-labelledby="bug-report-title"
         tabIndex={-1}
         onKeyDown={handleKeyDown}
-        className="max-h-[85dvh] w-full max-w-sm overflow-y-auto rounded-2xl bg-white p-5 shadow-xl outline-none dark:bg-[#161616]"
+        className="max-h-[85dvh] w-full max-w-sm overflow-y-auto overscroll-contain rounded-2xl bg-white p-5 shadow-xl outline-none dark:bg-[#161616]"
       >
         <div className="flex items-center justify-between gap-4">
           <h2 id="bug-report-title" className="text-base font-bold text-gray-900 dark:text-white">버그 신고</h2>

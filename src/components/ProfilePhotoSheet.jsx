@@ -39,11 +39,11 @@ export default function ProfilePhotoSheet({ onPick, onDelete, onClose }) {
         <h2 id="profile-photo-sheet-title" className="text-center text-lg font-bold leading-snug text-gray-900 dark:text-white">프로필 사진</h2>
         <div className="mt-4 divide-y divide-gray-200 overflow-hidden rounded-2xl border border-gray-100 bg-gray-50 dark:divide-[#2c2c2e]">
           <button type="button" onClick={onPick} className={`${rowClass} text-gray-900 dark:text-white`}>
-            <ImageIcon size={21} className="flex-shrink-0 text-gray-500 dark:text-gray-400" aria-hidden="true" />
+            <ImageIcon size={21} weight="bold" className="flex-shrink-0 text-gray-500 dark:text-gray-400" aria-hidden="true" />
             사진 선택
           </button>
           <button type="button" onClick={onDelete} className={`${rowClass} text-red-600 dark:text-red-400`}>
-            <Trash size={21} className="flex-shrink-0" aria-hidden="true" />
+            <Trash size={21} weight="bold" className="flex-shrink-0" aria-hidden="true" />
             사진 삭제
           </button>
         </div>

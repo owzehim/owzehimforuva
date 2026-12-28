@@ -30,19 +30,8 @@ const PHOSPHOR_ICONS = {
   '전체': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="16" height="16" fill="currentColor"><path d="M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132.17,83.41,134.55a8,8,0,0,0,9.18,0C136,236.17,216,179.3,216,104A88.1,88.1,0,0,0,128,16Zm0,56a32,32,0,1,1-32,32A32,32,0,0,1,128,72Z"/></svg>',
 }
 
-// Export icon SVG strings for use in JSX
+// Icons take their color from the CSS color of the element around them.
 export const CATEGORY_ICONS = PHOSPHOR_ICONS
-
-// ✅ NEW: Pre-computed icon variants (orange and white) — no runtime string replacement
-export const CATEGORY_ICONS_ORANGE = {}
-export const CATEGORY_ICONS_WHITE = {}
-export const CATEGORY_ICONS_BLACK = {}
-
-MAP_CATEGORIES.forEach((cat) => {
-  CATEGORY_ICONS_ORANGE[cat] = PHOSPHOR_ICONS[cat].replace('fill="currentColor"', 'fill="#f97316"')
-  CATEGORY_ICONS_WHITE[cat] = PHOSPHOR_ICONS[cat].replace('fill="currentColor"', 'fill="white"')
-  CATEGORY_ICONS_BLACK[cat] = PHOSPHOR_ICONS[cat].replace('fill="currentColor"', 'fill="#121212"')
-})
 
 // SVG strings for map markers
 export const getMapIconSvg = (category, color = 'white') => {
