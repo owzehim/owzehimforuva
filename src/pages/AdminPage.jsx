@@ -199,7 +199,7 @@ function TimeInput({ id, value, onChange, className = '' }) {
         }`}
       />
       {error && (
-        <p id={errorId} role="alert" className="text-xs text-red-500 mt-1">
+        <p id={errorId} role="alert" className="text-xs text-red-600 dark:text-red-400 mt-1">
           올바른 시간 형식을 입력하세요 (예: 14:30)
         </p>
       )}
@@ -312,7 +312,7 @@ export default function AdminPage() {
             aria-current={activeTab === tab.key ? 'page' : undefined}
             className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
               activeTab === tab.key
-                ? 'border-blue-500 text-blue-600'
+                ? 'border-blue-500 text-blue-600 dark:text-blue-400'
                 : 'border-transparent text-gray-500 hover:text-gray-700'
             }`}
           >
@@ -625,7 +625,7 @@ function ReportsTab() {
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <h2 className="font-semibold text-gray-900">한마디 신고</h2>
-        <button onClick={loadReports} className="text-sm text-blue-600">새로고침</button>
+        <button onClick={loadReports} className="text-sm text-blue-600 dark:text-blue-400">새로고침</button>
       </div>
       <div className="flex gap-2" role="tablist" aria-label="신고 상태">
         {[
@@ -693,7 +693,7 @@ function ReportsTab() {
                     aria-pressed={selectedDecision === 'content_hidden'}
                     disabled={savingReportId === item.id}
                     onClick={() => setDecisionSelections((current) => ({ ...current, [item.id]: 'content_hidden' }))}
-                    className={`rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-60 ${selectedDecision === 'content_hidden' ? 'border-green-600 bg-green-600 text-white' : 'border-amber-200 text-amber-700'}`}
+                    className={`rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-60 ${selectedDecision === 'content_hidden' ? 'border-green-700 bg-green-700 text-white' : 'border-amber-200 text-amber-700'}`}
                   >
                     숨김 처리
                   </button>
@@ -704,7 +704,7 @@ function ReportsTab() {
                     aria-pressed={selectedDecision === 'no_action'}
                     disabled={savingReportId === item.id}
                     onClick={() => setDecisionSelections((current) => ({ ...current, [item.id]: 'no_action' }))}
-                    className={`rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-60 ${selectedDecision === 'no_action' ? 'border-green-600 bg-green-600 text-white' : 'border-blue-200 text-blue-700'}`}
+                    className={`rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-60 ${selectedDecision === 'no_action' ? 'border-green-700 bg-green-700 text-white' : 'border-blue-200 text-blue-700'}`}
                   >
                     조치 없음
                   </button>
@@ -766,7 +766,7 @@ function ReportsTab() {
                 aria-pressed={isResolved && !decisionChanged}
                 disabled={savingReportId === item.id || (isResolved && legacyDeletion && !decisionChanged) || (!isResolved && !selectedDecision)}
                 onClick={() => confirmNoteReportAction(item)}
-                className={`rounded-lg px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50 ${isResolved && !decisionChanged ? 'bg-green-600' : 'bg-blue-600'}`}
+                className={`rounded-lg px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50 ${isResolved && !decisionChanged ? 'bg-green-700' : 'bg-blue-600'}`}
               >
                 {confirmLabel}
               </button>
@@ -836,7 +836,7 @@ function ReportsTab() {
                           <p className="flex min-w-0 items-center gap-1 truncate text-[11px] font-semibold text-gray-700">
                             <span className="truncate">{noticeDraft.author}</span>
                           </p>
-                          {noticeDraft.createdAt && <span className="flex-shrink-0 text-[10px] text-gray-400">{noticeDraft.createdAt}</span>}
+                          {noticeDraft.createdAt && <span className="flex-shrink-0 text-xs text-gray-400">{noticeDraft.createdAt}</span>}
                         </div>
                         <p className="mt-1 break-words whitespace-pre-wrap text-xs leading-relaxed text-gray-600">{noticeDraft.content}</p>
                       </div>
@@ -1185,7 +1185,7 @@ function ImageUploadPanel({
         </label>
         <label className="flex-1 cursor-pointer">
           <div className="border-2 border-dashed border-blue-300 rounded-lg px-3 py-3 text-center hover:border-blue-400 transition-colors">
-            <p className="flex items-center justify-center gap-1 text-xs font-medium text-blue-600"><Scissors size={14} aria-hidden="true" />자르기 업로드</p>
+            <p className="flex items-center justify-center gap-1 text-xs font-medium text-blue-600 dark:text-blue-400"><Scissors size={14} aria-hidden="true" />자르기 업로드</p>
             <p className="text-xs text-gray-400 mt-0.5">비율 선택 후 자르기</p>
           </div>
           <input
@@ -1455,10 +1455,10 @@ function MembersTab() {
                       {member.membership_valid_until || '없음'}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2 flex-shrink-0">
+                  <div className="-my-3.5 -mr-2 flex flex-shrink-0 self-start">
                     <button
                       onClick={() => openEdit(member)}
-                      className="text-xs text-blue-600 hover:underline whitespace-nowrap"
+                      className="min-h-11 min-w-11 px-2 text-xs text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
                     >
                       수정
                     </button>
@@ -2355,24 +2355,24 @@ function EventsTab() {
               </p>
             )}
           </div>
-          <div className="flex gap-2 flex-shrink-0">
+          <div className="-my-3.5 -mr-2 flex flex-shrink-0 self-start">
             {isArchived ? (
               <>
                 <button
                   onClick={() => handleRestore(event.id)}
-                  className="text-xs text-green-600 hover:underline whitespace-nowrap"
+                  className="min-h-11 min-w-11 px-2 text-xs text-green-700 dark:text-green-500 hover:underline whitespace-nowrap"
                 >
                   복원
                 </button>
                 <button
                   onClick={() => openEdit(event)}
-                  className="text-xs text-blue-600 hover:underline whitespace-nowrap"
+                  className="min-h-11 min-w-11 px-2 text-xs text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
                 >
                   수정
                 </button>
                 <button
                   onClick={() => handleDelete(event.id)}
-                  className="text-xs text-red-500 hover:underline whitespace-nowrap"
+                  className="min-h-11 min-w-11 px-2 text-xs text-red-600 dark:text-red-400 hover:underline whitespace-nowrap"
                 >
                   삭제
                 </button>
@@ -2381,19 +2381,19 @@ function EventsTab() {
               <>
                 <button
                   onClick={() => handleArchive(event.id)}
-                  className="text-xs text-green-600 hover:underline whitespace-nowrap"
+                  className="min-h-11 min-w-11 px-2 text-xs text-green-700 dark:text-green-500 hover:underline whitespace-nowrap"
                 >
                   보관
                 </button>
                 <button
                   onClick={() => openEdit(event)}
-                  className="text-xs text-blue-600 hover:underline whitespace-nowrap"
+                  className="min-h-11 min-w-11 px-2 text-xs text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
                 >
                   수정
                 </button>
                 <button
                   onClick={() => handleDelete(event.id)}
-                  className="text-xs text-red-500 hover:underline whitespace-nowrap"
+                  className="min-h-11 min-w-11 px-2 text-xs text-red-600 dark:text-red-400 hover:underline whitespace-nowrap"
                 >
                   삭제
                 </button>
@@ -2418,7 +2418,7 @@ function EventsTab() {
           {showArchivedList ? (
             <button
               onClick={() => setShowArchivedList(false)}
-              className="flex items-center gap-1 bg-green-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-green-700 whitespace-nowrap"
+              className="flex items-center gap-1 bg-green-700 text-white text-sm px-4 py-2 rounded-lg hover:bg-green-800 whitespace-nowrap"
             >
               <ArrowLeft size={14} aria-hidden="true" />
               이벤트 목록
@@ -2426,7 +2426,7 @@ function EventsTab() {
           ) : (
             <button
               onClick={() => setShowArchivedList(true)}
-              className="bg-green-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-green-700 whitespace-nowrap"
+              className="bg-green-700 text-white text-sm px-4 py-2 rounded-lg hover:bg-green-800 whitespace-nowrap"
             >
               보관된 이벤트
             </button>
@@ -3444,13 +3444,13 @@ function RestaurantsTab() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setShowArchived(false)}
-            className={`text-xs ${!showArchived ? 'font-semibold text-blue-600' : 'text-gray-500'}`}
+            className={`text-xs ${!showArchived ? 'font-semibold text-blue-600 dark:text-blue-400' : 'text-gray-500'}`}
           >
             운영 중
           </button>
           <button
             onClick={() => setShowArchived(true)}
-            className={`text-xs ${showArchived ? 'font-semibold text-blue-600' : 'text-gray-500'}`}
+            className={`text-xs ${showArchived ? 'font-semibold text-blue-600 dark:text-blue-400' : 'text-gray-500'}`}
           >
             보관됨
           </button>
@@ -3497,7 +3497,7 @@ function RestaurantsTab() {
                           getRestaurantCommercialLabelType(r),
                         ) && (
                           <span
-                            className={`mt-1 inline-flex rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
+                            className={`mt-1 inline-flex rounded-full px-1.5 py-0.5 text-xs font-medium ${
                               getRestaurantCommercialLabelType(r) ===
                               RESTAURANT_COMMERCIAL_LABEL_TYPES.PAID_AD
                                 ? 'bg-[#FFB81C] text-white'
@@ -3525,23 +3525,23 @@ function RestaurantsTab() {
                           </p>
                         )}
                         {r.rating > 0 && (
-                          <p className="flex items-center gap-1 text-xs text-amber-500 mt-0.5">
+                          <p className="flex items-center gap-1 text-xs text-amber-700 dark:text-amber-500 mt-0.5">
                             <Star size={12} weight="fill" aria-hidden="true" />
                             {r.rating}
                           </p>
                         )}
                       </div>
-                      <div className="flex gap-2 flex-shrink-0">
+                      <div className="-my-3.5 -mr-2 flex flex-shrink-0 self-start">
                         <button
                           onClick={() => openEdit(r)}
-                          className="text-xs text-blue-600 hover:underline whitespace-nowrap"
+                          className="min-h-11 min-w-11 px-2 text-xs text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
                         >
                           수정
                         </button>
                         {showArchived && (
                           <button
                             onClick={() => handleRestore(r.id)}
-                            className="text-xs text-green-600 hover:underline whitespace-nowrap"
+                            className="min-h-11 min-w-11 px-2 text-xs text-green-700 dark:text-green-500 hover:underline whitespace-nowrap"
                           >
                             복원
                           </button>

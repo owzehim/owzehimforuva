@@ -44,7 +44,7 @@ function StarRow({ rating, onSelect, error }) {
             <button
               key={value}
               onClick={() => handleStarClick(value)}
-              className="p-1 transition-transform active:scale-90"
+              className="p-1 transition-transform active:scale-[0.96]"
               aria-label={rating === value - 0.5 ? `${value}점, 현재 ${rating}점` : `${value}점`}
               aria-pressed={weight !== 'regular'}
             >
@@ -74,7 +74,7 @@ function TagChip({ tag, selected, onToggle }) {
       aria-pressed={selected}
       className={`
         flex items-center justify-center gap-1.5 py-2.5 rounded-2xl border text-sm font-medium
-        transition-all active:scale-95
+        transition active:scale-[0.96]
         ${
           selected
             ? 'bg-orange-500 border-orange-500 text-white'
@@ -175,7 +175,7 @@ export default function ReviewModal({
         aria-labelledby="review-modal-title"
         tabIndex={-1}
         onKeyDown={handleDialogKeyDown}
-        className="fixed bottom-0 left-0 right-0 z-[1200] bg-white rounded-t-3xl"
+        className="slide-motion fixed bottom-0 left-0 right-0 z-[1200] bg-white rounded-t-3xl"
         style={{
           paddingBottom: 'calc(env(safe-area-inset-bottom) + 16px)',
           maxHeight: '92dvh',
@@ -269,7 +269,7 @@ export default function ReviewModal({
             <button
               onClick={onSubmit}
               disabled={submitting}
-              className="w-full py-3.5 bg-orange-500 text-white font-semibold rounded-2xl text-sm hover:bg-orange-600 active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full py-3.5 bg-orange-500 text-white font-semibold rounded-2xl text-sm hover:bg-orange-600 enabled:active:scale-[0.96] transition disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {submitting ? '저장 중...' : '추가'}
             </button>

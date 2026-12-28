@@ -138,6 +138,7 @@ export default function StampCardEditPanel({ restaurantId, spotName, onClose }) 
         // A confirmation opened from here is a portal and handles its own keys.
         if (event.currentTarget.contains(event.target)) handleDialogKeyDown(event)
       }}
+      className="slide-motion"
       style={{
         outline: 'none',
         position: 'fixed',

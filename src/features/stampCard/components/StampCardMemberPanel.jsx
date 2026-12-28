@@ -82,6 +82,7 @@ export default function StampCardMemberPanel({ restaurantId, spotName, totalStam
       aria-label={`${spotName} 스탬프 관리`}
       tabIndex={-1}
       onKeyDown={handleDialogKeyDown}
+      className="slide-motion"
       style={{
         outline: 'none',
         position: 'fixed',

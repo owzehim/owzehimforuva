@@ -98,7 +98,7 @@ export default function ScanPageStampBox({
         type="button"
         onClick={isBenefitReady ? handleRedeem : undefined}
         disabled={!isBenefitReady || redeeming || !effectivePendingReward}
-        className="w-full rounded-2xl border px-4 py-3 transition-transform active:scale-[0.99]"
+        className="w-full rounded-2xl border px-4 py-3 transition-transform enabled:active:scale-[0.96]"
         style={{
           borderColor: cardColor || '#e5e7eb',
           backgroundColor: cardColor || '#ffffff',

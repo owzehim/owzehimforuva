@@ -95,7 +95,7 @@ export default function CaptchaChallenge({ onVerify, resetKey = 0, language = 'k
     <div className={`flex min-w-0 flex-col items-center justify-center gap-2 ${reserveSpace ? 'min-h-[73px] py-1' : ''}`}>
       <div ref={containerRef} className={`w-[300px] max-w-full shrink-0 ${reserveSpace ? 'min-h-[65px]' : ''}`} />
       {loadFailed && (
-        <p role="alert" className="text-center text-xs text-red-500">
+        <p role="alert" className="text-center text-xs text-red-600 dark:text-red-400">
           {language === 'ko'
             ? '자동 확인을 불러오지 못했습니다. 인터넷 연결을 확인해주세요.'
             : 'Could not load the security check. Check your internet connection.'}

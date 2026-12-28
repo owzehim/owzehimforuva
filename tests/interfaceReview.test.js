@@ -1,0 +1,36 @@
+// Interface review: reduced motion, Korean control names, tap areas, readable text.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+
+const read = (path) => readFileSync(path, 'utf8').replace(/\r\n/g, '\n')
+
+test('sliding panels follow the reduce-motion setting', () => {
+  for (const path of [
+    'src/components/ReviewModal.jsx',
+    'src/components/ProfilePhotoSheet.jsx',
+    'src/components/UpdatePrompt.jsx',
+    'src/components/feedback/FeedbackProvider.jsx',
+    'src/components/scrap/ScrapBoardFullscreen.jsx',
+    'src/features/stampCard/components/StampCardMini.jsx',
+    'src/features/stampCard/components/StampCardEditPanel.jsx',
+    'src/features/stampCard/components/StampCardMemberPanel.jsx',
+  ]) assert.match(read(path), /slide-motion/, path)
+})
+
+test('controls on Korean screens have Korean names', () => {
+  for (const path of [
+    'src/pages/MemberPage.jsx',
+    'src/pages/SettingsPage.jsx',
+    'src/pages/LoginPage.jsx',
+    'src/components/EventListPreview.jsx',
+    'src/components/ThemeToggle.jsx',
+  ]) assert.doesNotMatch(read(path), /aria-label=(?:"|\{`)[A-Z][a-z]+ ?[a-z$]/, path)
+})
+
+test('admin row actions are at least 44px in both directions', () => {
+  const page = read('src/pages/AdminPage.jsx')
+  const actions = page.match(/className="[^"]*hover:underline whitespace-nowrap"/g)
+  assert.equal(actions.length, 9)
+  for (const action of actions) assert.match(action, /min-h-11 min-w-11/)
+})

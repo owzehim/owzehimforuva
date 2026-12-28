@@ -136,7 +136,7 @@ export default function LoginPage() {
         onClick={isStandaloneStep ? handleBack : closeLogin}
         className="fixed left-[14px] z-10 flex h-11 w-11 items-center justify-center text-[#374151] dark:text-[#c7c7cc]"
         style={{ top: 'calc(env(safe-area-inset-top) + 6px)' }}
-        aria-label={isStandaloneStep ? 'Back to login' : 'Close login'}
+        aria-label={isStandaloneStep ? '로그인으로 돌아가기' : '로그인 닫기'}
       >
         <CaretLeft size={24} weight="bold" />
       </button>
@@ -225,7 +225,7 @@ export default function LoginPage() {
                   </button>
                 </div>
 
-                {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
+                {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
                 <CaptchaChallenge onVerify={setCaptchaToken} resetKey={captchaResetKey} />
 
@@ -338,9 +338,9 @@ export default function LoginPage() {
                 />
               </LoginField>
 
-              {error && <p role="alert" className="text-center text-sm text-red-500">{error}</p>}
+              {error && <p role="alert" className="text-center text-sm text-red-600 dark:text-red-400">{error}</p>}
               {resendSuccess && (
-                <p role="status" className="text-center text-sm text-green-600">
+                <p role="status" className="text-center text-sm text-green-700 dark:text-green-500">
                   인증 코드를 다시 보냈습니다.
                 </p>
               )}
@@ -376,9 +376,9 @@ export default function LoginPage() {
                 인증 링크를 열고 다시 로그인해주세요.
               </p>
 
-              {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
+              {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
               {resendSuccess && (
-                <p role="status" className="text-sm text-green-600">인증 이메일을 다시 보냈습니다.</p>
+                <p role="status" className="text-sm text-green-700 dark:text-green-500">인증 이메일을 다시 보냈습니다.</p>
               )}
 
               <CaptchaChallenge onVerify={setCaptchaToken} resetKey={captchaResetKey} />

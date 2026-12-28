@@ -25,7 +25,7 @@ export default function EventListPreview({ event, backgroundColor, onSelect }) {
           type="button"
           className="event-list-landscape-image-button"
           disabled={!event}
-          aria-label={`Open event: ${event?.title || 'Untitled event'}`}
+          aria-label={`${event?.title || '이벤트'} 열기`}
           onPointerDown={(e) => {
             if (!e.isPrimary || e.button !== 0) return
             gesture.current = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false }
@@ -61,10 +61,10 @@ export default function EventListPreview({ event, backgroundColor, onSelect }) {
         </button>
         {images.length > 1 && (
           <>
-            <button type="button" className="event-list-image-nav is-previous" aria-label="Previous event image" disabled={index === 0} onClick={() => move(-1)}>
+            <button type="button" className="event-list-image-nav is-previous" aria-label="이전 이벤트 사진" disabled={index === 0} onClick={() => move(-1)}>
               <CaretLeft size={20} weight="bold" />
             </button>
-            <button type="button" className="event-list-image-nav is-next" aria-label="Next event image" disabled={index === images.length - 1} onClick={() => move(1)}>
+            <button type="button" className="event-list-image-nav is-next" aria-label="다음 이벤트 사진" disabled={index === images.length - 1} onClick={() => move(1)}>
               <CaretRight size={20} weight="bold" />
             </button>
             <span className="event-list-image-count" aria-live="polite">{index + 1} / {images.length}</span>

@@ -73,7 +73,7 @@ export default function StampCardModal({ restaurantId, userId, onClose }) {
           }
         }
         .lightbox-zoom-enter {
-          animation: lightboxZoomIn 0.25s cubic-bezier(0.34,1.56,0.64,1) forwards;
+          animation: lightboxZoomIn 0.25s cubic-bezier(0.2,0,0,1) forwards;
         }
       `}</style>
 

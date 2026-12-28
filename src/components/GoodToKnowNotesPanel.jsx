@@ -433,7 +433,7 @@ export function GoodToKnowNotesPanel({
               배지가 있는 글은 방문이 확인된 후기입니다.
             </InfoTip>
           </p>
-          <p className="mt-0.5 text-[10px] text-gray-400">Latest 10</p>
+          <p className="mt-0.5 text-xs text-gray-400">Latest 10</p>
         </div>
         <button
           type="button"
@@ -499,7 +499,7 @@ export function GoodToKnowNotesPanel({
                     )}
                   </p>
                   <div className="flex flex-shrink-0 items-center gap-1.5">
-                    <span className="text-[10px] text-gray-400">{formatNoteDate(note.created_at)}</span>
+                    <span className="text-xs text-gray-400">{formatNoteDate(note.created_at)}</span>
                     {isMine && (
                       <>
                         <button type="button" aria-label="한마디 수정" onClick={() => openEdit(note)} className="text-gray-400"><PencilSimple size={13} /></button>
@@ -664,7 +664,7 @@ export function GoodToKnowNotesPanel({
                 <input type="checkbox" checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} /> 익명
               </label>
               <div className="flex items-center gap-3">
-                <span className="text-[10px] text-gray-400">{body.length}/{MAX_NOTE_LENGTH}</span>
+                <span className="text-xs text-gray-400">{body.length}/{MAX_NOTE_LENGTH}</span>
                 <button type="submit" disabled={saving || !body.trim()} className="rounded-full bg-orange-500 px-4 py-2 text-xs font-semibold text-white disabled:opacity-50">
                   {saving ? '저장 중...' : '추가'}
                 </button>

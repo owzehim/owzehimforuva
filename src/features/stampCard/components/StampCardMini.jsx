@@ -50,6 +50,7 @@ export default function StampCardMini({ restaurantId, userId, open = true, onOpe
     <button
       onClick={onOpenModal}
       aria-label="스탬프 카드 열기"
+      className="slide-motion"
       style={{
         position: 'absolute',
         top: 16,
@@ -102,7 +103,7 @@ export default function StampCardMini({ restaurantId, userId, open = true, onOpe
               borderRadius: 9999,
               background: ORANGE,
               color: '#ffffff',
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: 800,
               lineHeight: 1,
               whiteSpace: 'nowrap',

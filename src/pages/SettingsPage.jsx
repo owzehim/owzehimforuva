@@ -527,7 +527,7 @@ export default function SettingsPage() {
           onClick={() => navigate('/member')}
           className="settings-back-button text-[#374151] dark:text-[#c7c7cc]"
           style={settingsBackButtonStyle}
-          aria-label="Back to member page"
+          aria-label="멤버 화면으로 돌아가기"
         >
           <CaretLeft size={24} weight="bold" />
         </button>
@@ -605,8 +605,8 @@ export default function SettingsPage() {
                 {displayName}
               </p>
               <div className="mt-0.5 flex items-center">
-                <div className="inline-flex min-w-0 items-center">
-                  <span className={`truncate text-[13px] font-medium text-gray-500 dark:text-gray-400 ${username ? '' : 'italic'}`}>
+                <div className="inline-flex min-w-0 max-w-full items-center">
+                  <span className={`min-w-0 break-words text-[13px] font-medium text-gray-500 dark:text-gray-400 ${username ? '' : 'italic'}`}>
                     {usernameDisplay}
                   </span>
                   {isAdminUser && <AdminBadge size={14} />}
@@ -614,7 +614,7 @@ export default function SettingsPage() {
                     type="button"
                     onClick={handleUsernameEditStart}
                     className="-my-1 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-gray-500 dark:text-gray-400"
-                    aria-label="사용자 이름 편집"
+                    aria-label="닉네임 편집"
                   >
                     <PencilSimpleLine size={15} weight="regular" />
                   </button>
@@ -632,7 +632,7 @@ export default function SettingsPage() {
               onChange={handleFileChange}
             />
 
-            {error && <p role="alert" className="text-xs text-red-500 mt-3">{error}</p>}
+            {error && <p role="alert" className="text-xs text-red-600 dark:text-red-400 mt-3">{error}</p>}
           </div>
 
           <div className={GROUP_CLASS}>
@@ -658,7 +658,7 @@ export default function SettingsPage() {
                 />
               </div>
               {exportDataError && (
-                <p role="alert" className="mt-2 px-4 text-xs text-red-500">{exportDataError}</p>
+                <p role="alert" className="mt-2 px-4 text-xs text-red-600 dark:text-red-400">{exportDataError}</p>
               )}
             </div>
 
@@ -765,7 +765,7 @@ export default function SettingsPage() {
                 />
               </label>
               <CaptchaChallenge onVerify={setDeleteCaptchaToken} resetKey={deleteCaptchaResetKey} reserveSpace={false} />
-              {deleteAccountError && <p role="alert" className="mt-3 text-sm text-red-600">{deleteAccountError}</p>}
+              {deleteAccountError && <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">{deleteAccountError}</p>}
               <div className="mt-3 flex gap-2">
                 <button
                   type="button"

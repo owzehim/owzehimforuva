@@ -305,7 +305,7 @@ export default function MemberPage({ userId: sessionUserId, userEmail, isAdmin }
       <button
         onClick={() => navigate('/settings')}
         className="app-landscape-top-action member-events-top-right fixed flex h-11 w-11 items-center justify-center rounded-full hover:bg-gray-100 text-gray-500 dark:text-gray-400 dark:hover:bg-gray-800"
-        aria-label="Settings"
+        aria-label="설정"
         style={{
           right: '14px',
           top: 'calc(env(safe-area-inset-top) + 6px)',
@@ -354,7 +354,7 @@ export default function MemberPage({ userId: sessionUserId, userEmail, isAdmin }
           <button
             onClick={() => navigate('/settings')}
             className="flex h-11 w-11 items-center justify-center text-gray-500 dark:text-gray-300"
-            aria-label="Settings"
+            aria-label="설정"
             style={{
               background: 'transparent',
               boxShadow: 'none',
@@ -560,7 +560,7 @@ export function WelcomeSlides({ member, onFinish, onBack }) {
             }}
             className="fixed left-[14px] z-10 flex h-11 w-11 items-center justify-center text-[#374151] dark:text-[#c7c7cc]"
             style={{ top: 'calc(env(safe-area-inset-top) + 6px)' }}
-            aria-label={index === 0 ? 'Back to settings' : 'Previous slide'}
+            aria-label={index === 0 ? '설정으로 돌아가기' : '이전 화면'}
           >
             <CaretLeft size={24} weight="bold" />
           </button>
@@ -1393,7 +1393,6 @@ function MembershipCard({
   const fs = {
     brand: '3.8cqw',
     valid: '3.2cqw',
-    name: '5.2cqw',
     wordmark: '18cqw',
   }
   const cardTextTop = {
@@ -1408,6 +1407,8 @@ function MembershipCard({
     .map((namePart) => namePart?.trim())
     .filter(Boolean)
     .join(' ')
+  // Longer names get smaller text so they stay above the check-in corners.
+  const nameFontSize = `${Math.min(5.2, Math.max(3, 145 / Math.max(englishDisplayName.length, 1)))}cqw`
   const avatarSize = '21cqw'
   const hasProfileImage = !!member?.profile_image_url
   // Keep the membership-card guide proportional to QRScanner's real scan box.
@@ -1422,7 +1423,7 @@ function MembershipCard({
     : '0 14px 35px rgba(15,23,42,0.09)'
   const primaryText = darkMode ? '#F7F8F9' : '#2C2A27'
   const secondaryText = darkMode ? '#A1A1AA' : '#6b6a5e'
-  const mutedText = darkMode ? '#6F6F76' : 'rgba(44,42,39,0.4)'
+  const mutedText = darkMode ? '#8E8E93' : 'rgba(44,42,39,0.72)'
   const faintText = darkMode ? '#5F5F66' : 'rgba(44,42,39,0.25)'
   const scannerLine = darkMode ? '#8E8E93' : 'rgba(44,42,39,0.3)'
   const avatarIconColor = darkMode ? 'rgba(255,255,255,0.68)' : 'rgba(44,42,39,0.55)'
@@ -1580,7 +1581,8 @@ function MembershipCard({
               top: cardTextTop.name,
               right: 0,
               fontFamily: 'var(--font-app)',
-              fontSize: fs.name,
+              fontSize: nameFontSize,
+              lineHeight: 1.3,
               fontWeight: 800,
               color: '#f97316',
               letterSpacing: '0.04em',
@@ -2189,7 +2191,7 @@ function QRTab({ member, isValid, scannerOpenSignal = 0, onLiftChange }) {
                     margin: -8,
                     fontSize: fs.guide,
                     lineHeight: 1,
-                    color: darkMode ? '#FAFAFA' : 'rgba(44,42,39,0.35)',
+                    color: darkMode ? '#FAFAFA' : 'rgba(44,42,39,0.72)',
                     fontWeight: 500,
                     transition: 'color 0.25s ease',
                   }}
@@ -2203,7 +2205,7 @@ function QRTab({ member, isValid, scannerOpenSignal = 0, onLiftChange }) {
                 style={{
                   fontSize: fs.guide,
                   lineHeight: 1,
-                  color: darkMode ? '#FAFAFA' : 'rgba(44,42,39,0.35)',
+                  color: darkMode ? '#FAFAFA' : 'rgba(44,42,39,0.72)',
                   fontWeight: 500,
                 }}
               >
@@ -2218,7 +2220,7 @@ function QRTab({ member, isValid, scannerOpenSignal = 0, onLiftChange }) {
         {cardFlipped ? (
           <span
             className="my-qr-landscape-hint"
-            style={{ color: darkMode ? '#FAFAFA' : 'rgba(44,42,39,0.35)' }}
+            style={{ color: darkMode ? '#FAFAFA' : 'rgba(44,42,39,0.72)' }}
           >
             눌러서 돌아가기
           </span>
@@ -2229,7 +2231,7 @@ function QRTab({ member, isValid, scannerOpenSignal = 0, onLiftChange }) {
             aria-expanded={landscapeCardShifted}
             aria-label={landscapeCardShifted ? '멤버십 카드로 돌아가기' : undefined}
             className="my-qr-landscape-hint"
-            style={{ color: darkMode ? '#FAFAFA' : 'rgba(44,42,39,0.35)' }}
+            style={{ color: darkMode ? '#FAFAFA' : 'rgba(44,42,39,0.72)' }}
           >
             왼쪽으로 밀어서 최근 활동 보기
           </button>
@@ -2373,7 +2375,7 @@ function EventLightbox({ imgs, startIndex = 0, onClose, onIndexChange }) {
           to { transform: translateY(-18px) scale(1); }
         }
         .lightbox-zoom-enter {
-          animation: lightboxZoomIn 0.25s cubic-bezier(0.34,1.56,0.64,1) forwards;
+          animation: lightboxZoomIn 0.25s cubic-bezier(0.2,0,0,1) forwards;
         }
       `}</style>
       <div
@@ -3717,7 +3719,7 @@ const isNextSelected =
             setEventListOpen(true)
           }}
           className="app-landscape-top-action member-events-top-left fixed flex h-11 w-11 items-center justify-center text-gray-600 hover:text-gray-900 dark:text-gray-200 dark:hover:text-white"
-          aria-label="Open event list"
+          aria-label="이벤트 목록 열기"
           style={{
             left: '14px',
             top: 'calc(env(safe-area-inset-top) + 6px)',
@@ -3745,7 +3747,7 @@ const isNextSelected =
                   'app-landscape-top-action member-events-top-right fixed flex h-11 w-11 items-center justify-center rounded-full bg-orange-500 text-white shadow-sm transition-opacity duration-200 active:bg-orange-600 ' +
                   (eventCardOpen ? 'opacity-100' : 'pointer-events-none opacity-0')
                 }
-                aria-label="Open on Instagram"
+                aria-label="인스타그램에서 열기"
                 style={{
                   right: '14px',
                   top: 'calc(env(safe-area-inset-top) + 6px)',
@@ -3768,7 +3770,7 @@ const isNextSelected =
             >
               <div
                 key={`event-bg-date-${displayEvent.id}`}
-                className="mx-auto max-w-md"
+                className="slide-motion mx-auto max-w-md"
                 style={{
                   animation:
                     eventSwipeDirection === 0
@@ -3781,7 +3783,7 @@ const isNextSelected =
                     className="flex cursor-pointer flex-col items-start"
                     role="button"
                     tabIndex={0}
-                    aria-label="Add event to calendar"
+                    aria-label="캘린더에 추가"
                     onClick={() => addToCalendar(displayEvent)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
@@ -3842,7 +3844,7 @@ const isNextSelected =
                     type="button"
                     className="event-landscape-date"
                     onClick={() => addToCalendar(displayEvent)}
-                    aria-label="Add event to calendar"
+                    aria-label="캘린더에 추가"
                   >
                     <span>{eventDateParts.dateNum}</span>
                     <span>{eventDateParts.monthName}</span>
@@ -3906,7 +3908,7 @@ const isNextSelected =
             >
               <div
                 key={`event-bg-details-${displayEvent.id}`}
-                className="mx-auto max-w-md"
+                className="slide-motion mx-auto max-w-md"
                 style={{
                   animation:
                     eventSwipeDirection === 0
@@ -4057,7 +4059,7 @@ const isNextSelected =
                         <button
                           type="button"
                           className="event-card-lightbox-open"
-                          aria-label="Open event photos"
+                          aria-label="이벤트 사진 크게 보기"
                           onPointerDown={(event) => {
                             eventImageTap.current = { x: event.clientX, y: event.clientY, moved: false }
                           }}
@@ -4301,7 +4303,7 @@ const isNextSelected =
               closeEventList()
             }}
             className="app-landscape-top-action member-events-top-left fixed flex h-11 w-11 items-center justify-center"
-            aria-label="Close event list"
+            aria-label="이벤트 목록 닫기"
             style={{
               left: '14px',
               top: 'calc(env(safe-area-inset-top) + 6px)',
@@ -4321,7 +4323,7 @@ const isNextSelected =
               setEventListNewestFirst((v) => !v)
             }}
             className="app-landscape-top-action member-events-top-right fixed flex h-11 w-11 items-center justify-center"
-            aria-label={eventListNewestFirst ? 'Sort events old to new' : 'Sort events new to old'}
+            aria-label={eventListNewestFirst ? '오래된 이벤트부터 정렬' : '최신 이벤트부터 정렬'}
             style={{
               right: '14px',
               top: 'calc(env(safe-area-inset-top) + 6px)',
@@ -4395,7 +4397,7 @@ const isNextSelected =
                             data-event-list-id={ev.id}
                             type="button"
                             onClick={() => selectEventFromList(ev)}
-                            className="w-full rounded-2xl border px-3 py-2.5 text-left transition-transform active:scale-[0.99]"
+                            className="w-full rounded-2xl border px-3 py-2.5 text-left transition-transform active:scale-[0.96]"
                             style={{
                               ...eventListCardStyle,
                               borderColor: selected ? '#f97316' : eventListCardStyle.borderColor,

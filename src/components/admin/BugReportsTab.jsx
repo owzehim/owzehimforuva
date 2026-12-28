@@ -72,7 +72,7 @@ export default function BugReportsTab() {
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <h2 className="font-semibold text-gray-900">버그 신고</h2>
-        <button type="button" onClick={load} className="text-sm text-blue-600">새로고침</button>
+        <button type="button" onClick={load} className="text-sm text-blue-600 dark:text-blue-400">새로고침</button>
       </div>
       <div className="flex gap-2" role="tablist" aria-label="버그 신고">
         {[
