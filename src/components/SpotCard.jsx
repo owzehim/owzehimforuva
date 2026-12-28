@@ -112,7 +112,7 @@ function TagBarChart({ tagCounts = {}, reviewCount = 0, criteria = DEFAULT_PLACE
         <div className="spot-card-tag-chart-heading mb-3">
           <p className="flex items-center text-xs font-semibold text-gray-500">
             멤버 평가
-            <InfoTip label="멤버 평가">실제로 매장 방문을 완료한 방문자의 후기만 모아볼 수 있어요.</InfoTip>
+            <InfoTip label="멤버 평가">실제로 매장 방문을 완료한 방문자의 후기만 모아볼 수 있습니다.</InfoTip>
           </p>
         </div>
 
@@ -1381,7 +1381,7 @@ function SpotCardSheet({
       <div className="spot-card-landscape-usullang">
         <p className="mb-2 flex items-center text-left text-xs font-semibold text-gray-500">
           우슐랭
-          <InfoTip label="우슐랭">UvA-IN 운영진이 직접 매긴 평가예요.</InfoTip>
+          <InfoTip label="우슐랭">UvA-IN 운영진이 직접 매긴 평가입니다.</InfoTip>
         </p>
         {spotCardHeightMode === 'full' && showUsullangStars && (
           <div
@@ -1683,7 +1683,7 @@ function SpotCardSheet({
                       <p className="text-xs font-semibold text-gray-500">가본 사람 한마디</p>
                       <div className="flex min-h-0 flex-1 items-center justify-center px-4">
                         <p className="text-center text-xs leading-relaxed text-gray-400">
-                          로그인하면 가본 사람 한마디를 읽고 작성할 수 있어요
+                          로그인하면 가본 사람 한마디를 읽고 작성할 수 있습니다
                         </p>
                       </div>
                     </div>

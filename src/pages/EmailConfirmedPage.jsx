@@ -147,7 +147,7 @@ export default function EmailConfirmedPage() {
       : visibleStatus === 'registration_error'
         ? '이메일 인증은 완료되었으나, 회원 정보 등록에 실패했습니다'
         : visibleStatus === 'email_change_error'
-          ? '이메일 인증은 완료되었지만, 이메일 주소를 변경하지 못했어요.'
+          ? '이메일 인증은 완료되었지만, 이메일 주소를 변경하지 못했습니다.'
         : copy.errorTitle
   const message = isVerifying
     ? copy.verifyingMessage

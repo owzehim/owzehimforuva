@@ -8,7 +8,7 @@ import { queueCheckinSheetRows } from '../_shared/checkinSheetSync.ts'
 import { isMembershipActive } from '../_shared/membershipStatus.js'
 import { readCheckinRequest } from '../_shared/checkinToken.js'
 
-const DAILY_STORE_LIMIT_MESSAGE = '오늘은 이미 매장 3곳에서 Check-IN했어요. 내일 다시 이용해 주세요.'
+const DAILY_STORE_LIMIT_MESSAGE = '오늘은 이미 매장 3곳에서 Check-IN했습니다. 내일 다시 이용해 주세요.'
 
 async function findStampRestaurant(admin: any, storeId: string) {
   const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(storeId)
@@ -160,11 +160,11 @@ Deno.serve(async (req) => {
         console.error('Check-in token lookup failed')
         return qrResponse(500, '매장 QR을 확인하지 못했습니다. 다시 시도해 주세요.')
       }
-      if (!data) return qrResponse(404, '더 이상 사용할 수 없는 QR 코드예요. 매장에 있는 최신 QR을 스캔해 주세요.')
+      if (!data) return qrResponse(404, '더 이상 사용할 수 없는 QR 코드입니다. 매장에 있는 최신 QR을 스캔해 주세요.')
       checkinTokenRow = data
       storeId = data.partnership_id
     } else {
-      return qrResponse(403, '이 매장의 QR이 새로 바뀌었어요. 매장에 있는 새 QR을 스캔해 주세요.')
+      return qrResponse(403, '이 매장의 QR이 새로 변경되었습니다. 매장에 있는 새 QR을 스캔해 주세요.')
     }
 
     // ── Fetch member profile ───────────────────────────────────────────────

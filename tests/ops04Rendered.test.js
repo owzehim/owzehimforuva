@@ -32,5 +32,5 @@ export default () => renderToStaticMarkup(<MemoryRouter><ChangePasswordPage /></
 
 test('GDPR-24: the admin stamp form tells admins the note is visible to the member', () => {
   // The add-stamp form opens only after a click, so this one stays a source check.
-  assert.match(readFileSync('src/features/stampCard/components/StampCardMemberPanel.jsx', 'utf8'), /사유 \(선택 · 회원에게도 보여요\)/)
+  assert.match(readFileSync('src/features/stampCard/components/StampCardMemberPanel.jsx', 'utf8'), /사유 \(선택 · 회원에게도 표시\)/)
 })

@@ -71,8 +71,8 @@ export default function CheckinReviewTab() {
         <button onClick={load} className="text-sm text-blue-600">새로고침</button>
       </div>
       <p className="break-keep text-xs leading-snug text-gray-500">
-        최근 30일 동안 아래 패턴이 보인 회원이에요. 부정 사용이 아닐 수도 있으니 매장 기록과 비교해 확인해 주세요.
-        검토 완료한 회원도 새 패턴이 생기면 다시 검토 필요로 옮겨져요.
+        최근 30일 동안 아래 패턴이 보인 회원입니다. 부정 사용이 아닐 수도 있으니 매장 기록과 비교해 확인해 주세요.
+        검토 완료한 회원도 새 패턴이 생기면 다시 검토 필요로 옮겨집니다.
       </p>
       <div className="flex gap-2" role="tablist" aria-label="Check-IN 점검 상태">
         {[

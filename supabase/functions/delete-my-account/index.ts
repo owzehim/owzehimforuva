@@ -247,7 +247,7 @@ Deno.serve(async (req) => {
         .update({ delete_auth_user: true, sync_master_sheet: true, database_done: false, lease_until: null, next_attempt_at: new Date().toISOString() })
         .eq('user_id', queuedUserId)
       if (!handOverError) {
-        return json({ success: false, message: '계정 삭제를 마무리하지 못했어요. 남은 정리는 하루 안에 자동으로 끝나며, 그동안 다시 로그인하지 않아도 돼요.' }, 202)
+        return json({ success: false, message: '계정 삭제를 마무리하지 못했습니다. 남은 정리는 하루 안에 자동으로 끝나며, 그동안 다시 로그인할 필요는 없습니다.' }, 202)
       }
       console.error('Account deletion could not be handed to the daily job')
     }

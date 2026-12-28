@@ -27,7 +27,7 @@ export default function LegalConsentPage({ onAccepted, onRetry, requiredVersion 
   const [versionUpdate, setVersionUpdate] = useState(outdated ? 'loading' : 'idle')
   const labels = useMemo(() => language === 'ko'
     ? {
-        title: '이용 정책이 업데이트되었어요',
+        title: '이용 정책이 업데이트되었습니다',
         subtitle: '계속 이용하려면 아래 최신 문서를 확인하고 동의해 주세요.',
         terms: '이용약관',
         privacy: '개인정보 처리방침',
@@ -39,7 +39,7 @@ export default function LegalConsentPage({ onAccepted, onRetry, requiredVersion 
         retry: '다시 확인',
         loadError: '동의 상태를 확인하지 못했습니다. 다시 시도해 주세요.',
         saveError: '동의 내용을 저장하지 못했습니다. 다시 시도해 주세요.',
-        updateFailed: '약관 정보를 불러올 수 없어요. 인터넷 연결을 확인해 주세요.',
+        updateFailed: '약관 정보를 불러올 수 없습니다. 인터넷 연결을 확인해 주세요.',
         working: '저장 중',
       }
     : {

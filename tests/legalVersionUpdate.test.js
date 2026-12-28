@@ -63,5 +63,5 @@ test('the consent screen retries by itself when the connection comes back', () =
   const page = readFileSync('src/pages/LegalConsentPage.jsx', 'utf8')
   assert.match(page, /if \(versionUpdate !== 'failed'\) return undefined[\s\S]*addEventListener\('online', retry\)/)
   assert.match(page, /beforeApply: \(\) => rememberAutoLoadAttempt\(version\)/)
-  assert.match(page, /약관 정보를 불러올 수 없어요\. 인터넷 연결을 확인해 주세요\./)
+  assert.match(page, /약관 정보를 불러올 수 없습니다\. 인터넷 연결을 확인해 주세요\./)
 })

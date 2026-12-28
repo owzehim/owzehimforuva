@@ -521,7 +521,7 @@ function ReportsTab() {
       if (!(await confirm({
         icon: 'warning',
         title: '처리 완료를 취소할까요?',
-        message: '이미 보낸 안내 이메일은 회수되지 않아요.',
+        message: '이미 보낸 안내 이메일은 회수되지 않습니다.',
         confirmLabel: '처리 취소',
         cancelLabel: '닫기',
         tone: 'danger',
@@ -1111,7 +1111,7 @@ function ImageUploadPanel({
 
       {existingUrls?.length > 0 && (
         <p className="text-xs text-gray-400">
-          💡 기존 사진을 탭하면 자를 수 있어요 · 드래그로 순서 변경
+          💡 기존 사진을 탭하면 자르기 · 드래그로 순서 변경
         </p>
       )}
 
@@ -1285,7 +1285,7 @@ function MembersTab() {
     )
 
     if (Object.keys(updates).length === 0) {
-      toast.info('바뀐 내용이 없어요')
+      toast.info('바뀐 내용 없음')
       return
     }
 
@@ -1296,7 +1296,7 @@ function MembersTab() {
     const membershipValidUntil = normalizeMemberEditValue('membership_valid_until', form.membership_valid_until)
     if (touchesMembership && form.is_member &&
         (!membershipValidUntil || (todayAmsterdam && membershipValidUntil < todayAmsterdam))) {
-      toast.warning('유효기간을 먼저 설정해 주세요', { message: '멤버십을 활성화하려면 오늘 이후의 유효기간이 필요해요.' })
+      toast.warning('유효기간을 먼저 설정해 주세요', { message: '멤버십을 활성화하려면 오늘 이후의 유효기간이 필요합니다.' })
       return
     }
 
@@ -1308,10 +1308,10 @@ function MembersTab() {
     })
 
     if (error || !data?.success) {
-      toast.error('회원 정보를 수정하지 못했어요', { message: data?.message || await getFunctionErrorMessage(error) || '잠시 후 다시 시도해 주세요.' })
+      toast.error('회원 정보 수정 실패', { message: data?.message || await getFunctionErrorMessage(error) || '잠시 후 다시 시도해 주세요.' })
       return
     }
-    toast.success('회원 정보를 수정했어요')
+    toast.success('회원 정보 수정 완료')
     setEditTarget(null)
     setShowForm(false)
     fetchMembers()
@@ -1382,7 +1382,7 @@ function MembersTab() {
       {loading ? (
         <div className="flex min-h-[40vh] items-center justify-center"><LoadingIndicator /></div>
       ) : visibleMembers.length === 0 ? (
-        <p className="text-gray-500 text-sm">{memberView === 'admin' ? '관리자가 없어요.' : '멤버가 없어요.'}</p>
+        <p className="text-gray-500 text-sm">{memberView === 'admin' ? '관리자가 없습니다.' : '멤버가 없습니다.'}</p>
       ) : (
         <div className="space-y-2">
           {sorted.map((member) => (
@@ -1999,7 +1999,7 @@ function EventsTab() {
     if (!(await confirm({
       icon: 'trash',
       title: '이 사진을 삭제할까요?',
-      message: '삭제하면 되돌릴 수 없어요.',
+      message: '삭제하면 되돌릴 수 없습니다.',
       confirmLabel: '삭제',
       tone: 'danger',
     }))) return
@@ -2074,7 +2074,7 @@ function EventsTab() {
         image_urls[idx] = imageUrl
       } catch (error) {
         console.error('Image upload failed:', error?.message || error)
-        toast.error('이미지를 올리지 못했어요', { message: 'JPG·PNG·WebP 이미지인지, 인터넷 연결이 되어 있는지 확인해 주세요.' })
+        toast.error('이미지 업로드 실패', { message: 'JPG·PNG·WebP 이미지인지, 인터넷 연결이 되어 있는지 확인해 주세요.' })
         setUploading(false)
         return
       }
@@ -2085,7 +2085,7 @@ function EventsTab() {
         image_urls = [...image_urls, await uploadSanitizedPublicImage('event-images', file)]
       } catch (error) {
         console.error('Image upload failed:', error?.message || error)
-        toast.error('이미지를 올리지 못했어요', { message: 'JPG·PNG·WebP 이미지인지, 인터넷 연결이 되어 있는지 확인해 주세요.' })
+        toast.error('이미지 업로드 실패', { message: 'JPG·PNG·WebP 이미지인지, 인터넷 연결이 되어 있는지 확인해 주세요.' })
         setUploading(false)
         return
       }
@@ -2121,7 +2121,7 @@ function EventsTab() {
     }
 
     if (saveError) {
-      toast.error('이벤트를 저장하지 못했어요', {
+      toast.error('이벤트 저장 실패', {
         message: '잠시 후 다시 시도해 주세요.',
         action: { label: '다시 시도', onClick: () => { void handleSave() } },
       })
@@ -2138,7 +2138,7 @@ function EventsTab() {
     if (!(await confirm({
       icon: 'trash',
       title: '이 이벤트를 삭제할까요?',
-      message: '삭제하면 되돌릴 수 없어요.',
+      message: '삭제하면 되돌릴 수 없습니다.',
       confirmLabel: '삭제',
       tone: 'danger',
     }))) return
@@ -2367,7 +2367,7 @@ function EventsTab() {
         <div className="space-y-3">
           {archivedEvents.length === 0 ? (
             <p className="text-gray-500 text-sm">
-              보관된 이벤트가 없어요.
+              보관된 이벤트가 없습니다.
             </p>
           ) : (
             Object.entries(groupByYearMonth(archivedEvents)).map(
@@ -2386,7 +2386,7 @@ function EventsTab() {
         <>
           {showForm && !editTarget && <EventForm {...formProps} />}
           {events.length === 0 ? (
-            <p className="text-gray-500 text-sm">이벤트가 없어요.</p>
+            <p className="text-gray-500 text-sm">이벤트가 없습니다.</p>
           ) : (
             <div className="space-y-3">
               {Object.entries(groupByYearMonth(events)).map(
@@ -2448,7 +2448,7 @@ function ReviewBoxSettings({ form, setForm, onOpenScrapEditor }) {
         ))}
       </div>
       {form.spot_card_height !== 'full' && (
-        <p className="mt-1 text-xs text-gray-400">리뷰 박스는 Full 카드에서만 보여요.</p>
+        <p className="mt-1 text-xs text-gray-400">리뷰 박스는 Full 카드에서만 표시됩니다.</p>
       )}
       {isScrapReviewBox(type) && (
         <div className="mt-2 space-y-2">
@@ -2468,7 +2468,7 @@ function ReviewBoxSettings({ form, setForm, onOpenScrapEditor }) {
             <ScrapBoardViewer board={board} />
             {board.items.length === 0 && (
               <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-gray-400">
-                아직 비어 있어요 · 눌러서 꾸미기
+                아직 비어 있음 · 눌러서 꾸미기
               </p>
             )}
             <span className="scrap-pill pointer-events-none absolute bottom-2.5 right-2.5 z-10 px-2.5 py-1 text-[11px] font-semibold">
@@ -2482,7 +2482,7 @@ function ReviewBoxSettings({ form, setForm, onOpenScrapEditor }) {
           >
             낙서장 편집
           </button>
-          <p className="text-xs text-gray-400">편집한 내용은 장소를 저장해야 반영돼요. 로그인하지 않은 사람도 볼 수 있어요.</p>
+          <p className="text-xs text-gray-400">편집한 내용은 장소를 저장해야 반영됩니다. 로그인하지 않은 사람도 볼 수 있습니다.</p>
         </div>
       )}
     </div>
@@ -2984,7 +2984,7 @@ function RestaurantsTab() {
     if (!(await confirm({
       icon: 'trash',
       title: '이 사진을 삭제할까요?',
-      message: '삭제하면 되돌릴 수 없어요.',
+      message: '삭제하면 되돌릴 수 없습니다.',
       confirmLabel: '삭제',
       tone: 'danger',
     }))) return
@@ -3078,14 +3078,14 @@ function RestaurantsTab() {
       return
     }
     if (Array.isArray(form.review_criteria) && form.review_criteria.some((entry) => !entry.label?.trim())) {
-      toast.warning('멤버 평가 항목 이름을 채워 주세요', { message: '4개 항목 모두 이름이 있어야 해요.' })
+      toast.warning('멤버 평가 항목 이름을 채워 주세요', { message: '4개 항목 모두 이름이 필요합니다.' })
       return
     }
     if (editTarget && !criteriaEqual(form.review_criteria, editTarget.review_criteria)) {
       const ok = await confirm({
         icon: 'warning',
         title: '멤버 평가 항목을 바꿀까요?',
-        message: '저장하면 이 장소의 멤버 평가 수가 0부터 다시 시작돼요. 지난 리뷰와 시트 기록은 그대로 남아요.',
+        message: '저장하면 이 장소의 멤버 평가 수가 0부터 다시 시작됩니다. 지난 리뷰와 시트 기록은 그대로 남습니다.',
         confirmLabel: '바꾸고 저장',
         cancelLabel: '취소',
       })
@@ -3104,7 +3104,7 @@ function RestaurantsTab() {
         image_urls[idx] = imageUrl
       } catch (error) {
         console.error('Image upload failed:', error?.message || error)
-        toast.error('이미지를 올리지 못했어요', { message: 'JPG·PNG·WebP 이미지인지, 인터넷 연결이 되어 있는지 확인해 주세요.' })
+        toast.error('이미지 업로드 실패', { message: 'JPG·PNG·WebP 이미지인지, 인터넷 연결이 되어 있는지 확인해 주세요.' })
         setUploading(false)
         return
       }
@@ -3116,7 +3116,7 @@ function RestaurantsTab() {
         image_urls = [...image_urls, await uploadSanitizedPublicImage('place-images', file)]
       } catch (error) {
         console.error('Image upload failed:', error?.message || error)
-        toast.error('이미지를 올리지 못했어요', { message: 'JPG·PNG·WebP 이미지인지, 인터넷 연결이 되어 있는지 확인해 주세요.' })
+        toast.error('이미지 업로드 실패', { message: 'JPG·PNG·WebP 이미지인지, 인터넷 연결이 되어 있는지 확인해 주세요.' })
         setUploading(false)
         return
       }
@@ -3141,7 +3141,7 @@ function RestaurantsTab() {
     } catch (error) {
       console.error('Scrap image upload failed:', error?.message || error)
       await removePlaceImages(uploadedScrapUrls)
-      toast.error('낙서장 사진을 올리지 못했어요', { message: 'JPG·PNG·WebP 이미지인지, 인터넷 연결이 되어 있는지 확인해 주세요.' })
+      toast.error('낙서장 사진 업로드 실패', { message: 'JPG·PNG·WebP 이미지인지, 인터넷 연결이 되어 있는지 확인해 주세요.' })
       setUploading(false)
       return
     }
@@ -3190,7 +3190,7 @@ function RestaurantsTab() {
 
     if (saveError) {
       await removePlaceImages(uploadedScrapUrls)
-      toast.error('장소를 저장하지 못했어요', {
+      toast.error('장소 저장 실패', {
         message: '잠시 후 다시 시도해 주세요.',
         action: { label: '다시 시도', onClick: () => { void handleSave() } },
       })
@@ -3218,7 +3218,7 @@ function RestaurantsTab() {
       .select('id')
       .maybeSingle()
     if (error || !data) {
-      toast.error('장소를 복원하지 못했어요', { message: '잠시 후 다시 시도해 주세요.' })
+      toast.error('장소 복원 실패', { message: '잠시 후 다시 시도해 주세요.' })
       return
     }
     fetchRestaurants()
@@ -3372,7 +3372,7 @@ function RestaurantsTab() {
       {showForm && !editTarget && <RestaurantForm {...formProps} />}
 
       {visibleRestaurants.length === 0 ? (
-        <p className="text-gray-500 text-sm">{showArchived ? '보관된 장소가 없어요.' : '등록된 장소가 없어요.'}</p>
+        <p className="text-gray-500 text-sm">{showArchived ? '보관된 장소가 없습니다.' : '등록된 장소가 없습니다.'}</p>
       ) : (
         (() => {
           const grouped = {}

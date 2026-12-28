@@ -8,10 +8,10 @@ const read = (path) => readFileSync(path, 'utf8')
 
 test('the three headings carry the approved bubble texts', () => {
   const card = read('src/components/SpotCard.jsx')
-  assert.match(card, /<InfoTip label="멤버 평가">실제로 매장 방문을 완료한 방문자의 후기만 모아볼 수 있어요\.<\/InfoTip>/)
-  assert.match(card, /<InfoTip label="우슐랭">UvA-IN 운영진이 직접 매긴 평가예요\.<\/InfoTip>/)
+  assert.match(card, /<InfoTip label="멤버 평가">실제로 매장 방문을 완료한 방문자의 후기만 모아볼 수 있습니다\.<\/InfoTip>/)
+  assert.match(card, /<InfoTip label="우슐랭">UvA-IN 운영진이 직접 매긴 평가입니다\.<\/InfoTip>/)
   const notes = read('src/components/GoodToKnowNotesPanel.jsx')
-  assert.match(notes, /<InfoTip label="가본 사람 한마디">\s+방문자들이 남긴 한마디예요\.\{' '\}\s+<Footprints [^>]*\/>\{' '\}\s+배지가 있는 글은 방문이 확인된 후기예요\.\s+<\/InfoTip>/)
+  assert.match(notes, /<InfoTip label="가본 사람 한마디">\s+방문자들이 남긴 한마디입니다\.\{' '\}\s+<Footprints [^>]*\/>\{' '\}\s+배지가 있는 글은 방문이 확인된 후기입니다\.\s+<\/InfoTip>/)
 })
 
 test('the bubble opens on tap and is reachable for screen readers', () => {

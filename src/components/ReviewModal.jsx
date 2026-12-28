@@ -252,13 +252,13 @@ export default function ReviewModal({
               className="w-full px-3 py-2.5 text-sm text-gray-800 bg-gray-50 border border-gray-200 rounded-2xl resize-none focus:outline-none focus:border-blue-600 focus-visible:border-blue-600 dark:focus-visible:border-blue-400 placeholder:text-gray-500"
             />
             <p className="text-xs text-gray-400">
-              닉네임을 설정하기 전에 작성한 한마디는 익명으로 표시돼요. 나중에 닉네임을 설정해도 기존 한마디는 계속 익명으로 남아요.
+              닉네임을 설정하기 전에 작성한 한마디는 익명으로 표시됩니다. 나중에 닉네임을 설정해도 기존 한마디는 계속 익명으로 남습니다.
             </p>
             <p className="text-xs text-gray-400 text-right">{comment.length}/200</p>
           </div>
 
           {/* Server error */}
-          {submitError && <InlineAlert title="평가를 보내지 못했어요">{submitError}</InlineAlert>}
+          {submitError && <InlineAlert title="평가 전송 실패">{submitError}</InlineAlert>}
 
           {/* Actions */}
           <div className="flex flex-col gap-2">
@@ -274,7 +274,7 @@ export default function ReviewModal({
               disabled={submitting}
               className="w-full py-3 text-gray-400 text-sm hover:text-gray-600 transition-colors"
             >
-              다음에 할게요
+              다음에 하기
             </button>
           </div>
         </div>

@@ -27,10 +27,10 @@ export default function PartnerSheetLinkWarning() {
       <WarningCircle size={22} weight="fill" className="flex-shrink-0 text-amber-500" aria-hidden="true" />
       <div className="min-w-0">
         <p className="break-keep text-sm font-semibold text-amber-900 dark:text-amber-200">
-          시트에 기록이 남지 않는 파트너가 있어요
+          시트에 기록이 남지 않는 파트너가 있습니다
         </p>
         <p className="mt-0.5 break-keep text-xs leading-snug text-amber-800 dark:text-amber-200/80">
-          {names.join(', ')}: 시트 주소는 있지만 Apps Script 비밀값이 꺼져 있어 체크인·리워드 기록이 파트너 시트로 가지 않아요.
+          {names.join(', ')}: 시트 주소는 있지만 Apps Script 비밀값이 꺼져 있어 체크인·리워드 기록이 파트너 시트로 전송되지 않습니다.
           파트너 시트에 비밀값을 넣고 켜 주세요.
         </p>
       </div>

@@ -17,7 +17,7 @@ test('the database refuses a 4th different store on the same day, under a per-me
 
 test('log-redemption checks the limit before recording a stamp and shows the agreed message', () => {
   const fn = read('supabase/functions/log-redemption/index.ts')
-  assert.match(fn, /const DAILY_STORE_LIMIT_MESSAGE = '오늘은 이미 매장 3곳에서 Check-IN했어요\. 내일 다시 이용해 주세요\.'/)
+  assert.match(fn, /const DAILY_STORE_LIMIT_MESSAGE = '오늘은 이미 매장 3곳에서 Check-IN했습니다\. 내일 다시 이용해 주세요\.'/)
   assert.ok(fn.indexOf("'checkin_daily_store_limit_reached'") < fn.indexOf('recordStampCardVisit(admin, user.id, storeId)'))
   assert.match(fn, /claimError\?\.message\?\.includes\('daily_store_limit'\)\) return dailyStoreLimitResponse\(\)/)
   // The test account returns before any of this (no limit for it).

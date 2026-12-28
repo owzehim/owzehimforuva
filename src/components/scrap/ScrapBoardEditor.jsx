@@ -232,7 +232,7 @@ export default function ScrapBoardEditor({ placeName, initialBoard, imagePrefix,
 
   const roomForItem = () => {
     if (board.items.length >= SCRAP_MAX_ITEMS) {
-      toast.warning('더 넣을 수 없어요', { message: `낙서장에는 사진과 글을 합쳐 ${SCRAP_MAX_ITEMS}개까지 넣을 수 있어요.` })
+      toast.warning('추가 불가', { message: `낙서장에는 사진과 글을 합쳐 ${SCRAP_MAX_ITEMS}개까지 넣을 수 있습니다.` })
       return false
     }
     return true
@@ -253,11 +253,11 @@ export default function ScrapBoardEditor({ placeName, initialBoard, imagePrefix,
     for (const file of files) {
       if (!roomForItem()) break
       if (!IMAGE_TYPES.includes(file.type)) {
-        toast.error('이 파일은 넣을 수 없어요', { message: 'JPG·PNG·WebP·AVIF 사진만 넣을 수 있어요.' })
+        toast.error('지원하지 않는 파일', { message: 'JPG·PNG·WebP·AVIF 사진만 넣을 수 있습니다.' })
         continue
       }
       if (file.size > MAX_FILE_BYTES) {
-        toast.error('사진이 너무 커요', { message: '15MB 이하 사진만 넣을 수 있어요.' })
+        toast.error('사진 용량 초과', { message: '15MB 이하 사진만 넣을 수 있습니다.' })
         continue
       }
       const url = URL.createObjectURL(file)
@@ -553,7 +553,7 @@ export default function ScrapBoardEditor({ placeName, initialBoard, imagePrefix,
       ? { ...board, items: board.items.map((item) => (item.id === session.id ? drawing : item)) }
       : { ...board, items: [...board.items, drawing] }
     if (scrapBoardSize(next) > SCRAP_MAX_BOARD_BYTES) {
-      toast.warning('더 그릴 수 없어요', { message: '낙서장에 담을 수 있는 양을 넘었어요. 그림 일부를 지우거나 사진으로 넣어 주세요.' })
+      toast.warning('그리기 불가', { message: '낙서장에 담을 수 있는 양을 넘었습니다. 그림 일부를 지우거나 사진으로 넣어 주세요.' })
       return
     }
     drawingSessionRef.current = drawing.id
@@ -575,7 +575,7 @@ export default function ScrapBoardEditor({ placeName, initialBoard, imagePrefix,
       const ok = await confirm({
         icon: 'warning',
         title: '바꾼 내용을 버릴까요?',
-        message: '완료를 누르지 않으면 이번에 바꾼 낙서장 내용이 사라져요.',
+        message: '완료를 누르지 않으면 이번에 바꾼 낙서장 내용이 사라집니다.',
         confirmLabel: '버리기',
         cancelLabel: '계속 편집',
         tone: 'danger',
@@ -776,7 +776,7 @@ export default function ScrapBoardEditor({ placeName, initialBoard, imagePrefix,
               )}
             </div>
           </div>
-          <p className="mt-2 text-center text-[11px] text-gray-400">페이지 끝 · 위아래로 스크롤해서 보여요</p>
+          <p className="mt-2 text-center text-[11px] text-gray-400">페이지 끝 · 위아래로 스크롤해서 보기</p>
         </div>
       </div>
 
@@ -811,7 +811,7 @@ export default function ScrapBoardEditor({ placeName, initialBoard, imagePrefix,
           </div>
         ) : tool === 'eraser' ? (
           <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-500">지울 선을 문질러요 · 두 손가락으로 이동·확대</span>
+            <span className="text-xs text-gray-500">지울 선 문지르기 · 두 손가락으로 이동·확대</span>
             <BarButton label="지우기 끝" tone="active" onClick={() => chooseTool('eraser')}>끝</BarButton>
           </div>
         ) : selected ? (

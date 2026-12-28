@@ -674,8 +674,8 @@ export default function MapView({ restaurants, selected, onSelect, active = true
     if (!map.current || !navigator.geolocation) {
       void notice({
         icon: 'location',
-        title: '이 기기에서는 현재 위치를 쓸 수 없어요',
-        message: '지도와 장소 정보는 그대로 사용할 수 있어요.',
+        title: '이 기기에서는 현재 위치 사용 불가',
+        message: '지도와 장소 정보는 그대로 사용할 수 있습니다.',
       })
       return
     }
@@ -699,7 +699,7 @@ export default function MapView({ restaurants, selected, onSelect, active = true
             stopLocationTracking()
             void notice({
               icon: 'location',
-              title: '내 위치를 보려면 권한이 필요해요',
+              title: '내 위치를 보려면 권한 필요',
               message: '휴대폰 설정에서 이 앱(또는 브라우저)의 위치 접근을 허용해 주세요.\niPhone: 설정 → 개인정보 보호 및 보안 → 위치 서비스\nAndroid: 설정 → 위치 → 앱 위치 권한',
             })
           },
@@ -711,7 +711,7 @@ export default function MapView({ restaurants, selected, onSelect, active = true
       () => {
         void notice({
           icon: 'location',
-          title: '내 위치를 보려면 권한이 필요해요',
+          title: '내 위치를 보려면 권한 필요',
           message: '휴대폰 설정에서 이 앱(또는 브라우저)의 위치 접근을 허용해 주세요.\niPhone: 설정 → 개인정보 보호 및 보안 → 위치 서비스\nAndroid: 설정 → 위치 → 앱 위치 권한',
         })
       },

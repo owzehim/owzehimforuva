@@ -64,7 +64,7 @@ export default function InstallBanner() {
   if (isInStandaloneMode() || !show || isEmailConfirmation) return null;
 
   return (
-    <div style={styles.overlay}>
+    <div data-update-wait style={styles.overlay}>
       <div style={styles.banner}>
         <button onClick={dismiss} style={styles.closeBtn} aria-label="닫기">
           <X size={20} color="#999" />
@@ -78,7 +78,7 @@ export default function InstallBanner() {
           <p style={styles.title}>앱으로 더 편하게 사용하세요</p>
         </div>
         <p style={styles.subtitle}>
-          홈 화면에 추가하면 앱처럼 빠르게 실행할 수 있어요.
+          홈 화면에 추가하면 앱처럼 빠르게 실행할 수 있습니다.
         </p>
 
         {ios ? (
@@ -117,7 +117,7 @@ export default function InstallBanner() {
         )}
 
         <button onClick={dismiss} style={styles.laterBtn}>
-          나중에 할게요
+          나중에 하기
         </button>
       </div>
     </div>
