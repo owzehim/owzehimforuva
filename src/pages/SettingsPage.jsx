@@ -3,7 +3,7 @@ import { useEffect, useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import LoadingIndicator from '../components/LoadingIndicator'
-import { UserCircle, CaretLeft, Camera, PencilSimpleLine, Check, X, Trash, DownloadSimple, CircleNotch } from '@phosphor-icons/react'
+import { Bug, Camera, CaretLeft, CaretRight, Check, CircleNotch, DownloadSimple, FileText, Lock, Palette, PencilSimpleLine, Question, SignOut, UserCircle, X } from '@phosphor-icons/react'
 import Cropper from 'react-easy-crop'
 import ThemeToggle from '../components/ThemeToggle'
 import { getMemberAvatarSeed, getPastelColor } from '../lib/avatarColor'
@@ -16,6 +16,26 @@ import { deleteAccountWithPassword } from '../api/authRepository'
 import CaptchaChallenge from '../components/CaptchaChallenge'
 import BugReportDialog from '../components/BugReportDialog'
 import { isCaptchaEnabled } from '../lib/captcha'
+
+const GROUP_CLASS = 'divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-100 bg-white dark:divide-[#2c2c2e] dark:border-[#2c2c2e] dark:bg-[#1c1c1e]'
+
+/** One line in a settings group. `opens` adds the arrow of rows that lead somewhere. */
+function SettingsRow({ icon: Icon, label, onClick, opens = false, busy = false }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={busy}
+      className="flex min-h-[52px] w-full items-center gap-3 px-4 py-3 text-left text-[15px] font-medium text-gray-900 outline-none active:bg-gray-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-400 disabled:opacity-60 dark:text-white dark:active:bg-[#2c2c2e]"
+    >
+      {busy
+        ? <CircleNotch size={21} className="flex-shrink-0 animate-spin text-gray-500 dark:text-gray-400" aria-hidden="true" />
+        : <Icon size={21} className="flex-shrink-0 text-gray-500 dark:text-gray-400" aria-hidden="true" />}
+      <span className="min-w-0 flex-1">{label}</span>
+      {opens && <CaretRight size={15} weight="bold" className="flex-shrink-0 text-gray-300 dark:text-gray-600" aria-hidden="true" />}
+    </button>
+  )
+}
 
 function isValidUsername(value) {
   const normalized = value.trim().normalize('NFKC').toLowerCase()
@@ -425,7 +445,7 @@ export default function SettingsPage() {
 
   return (
     <div
-      className="settings-page phone-app-shell flex flex-col bg-white no-highlight-zone dark:bg-[#121212]"
+      className="settings-page phone-app-shell flex flex-col bg-gray-50 no-highlight-zone dark:bg-[#121212]"
       style={{
         height: '100dvh',
         minHeight: 0,
@@ -480,7 +500,7 @@ export default function SettingsPage() {
             width: 100% !important;
             max-width: none !important;
             grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-            align-items: center;
+            align-items: start;
             column-gap: clamp(20px, 4vw, 48px);
             row-gap: 0 !important;
             margin: 0 !important;
@@ -492,53 +512,11 @@ export default function SettingsPage() {
             min-width: 0;
             justify-self: center;
           }
-          .settings-profile-column {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-          }
-          .settings-profile-card {
-            gap: 8px !important;
-            padding: 12px 16px !important;
-          }
-          .settings-profile-card > button:first-child {
-            width: 72px !important;
-            height: 72px !important;
-          }
-          .settings-profile-card > button:first-child > div {
-            width: 72px !important;
-            height: 72px !important;
-          }
-          .settings-profile-card > button:first-child > span {
-            width: 24px !important;
-            height: 24px !important;
-          }
-          .settings-theme-card {
-            padding: 10px 12px !important;
-          }
-          .settings-theme-card .mb-3 {
-            margin-bottom: 6px !important;
-          }
-          .settings-theme-card button {
-            height: 32px !important;
-          }
-          .settings-actions-column {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-          }
-          .settings-actions-column > button,
-          .settings-actions-column > div > button {
-            min-height: 36px;
-            padding: 8px 12px !important;
-            font-size: 12px !important;
-            line-height: 16px !important;
-          }
         }
       `}</style>
       {/* Header */}
       <div
-        className="settings-header relative z-50 flex flex-shrink-0 items-center gap-2 bg-white px-4 dark:bg-[#121212]"
+        className="settings-header relative z-50 flex flex-shrink-0 items-center gap-2 bg-gray-50 px-4 dark:bg-[#121212]"
         style={settingsHeaderStyle}
       >
         <button
@@ -554,11 +532,12 @@ export default function SettingsPage() {
 
       {/* Content */}
       <div className="settings-content min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div className="settings-layout mx-auto space-y-6 px-4 pt-1 pb-6" style={{ maxWidth: 'var(--app-screen-width)' }}>
+        <div className="settings-layout mx-auto space-y-4 px-4 pt-1 pb-6" style={{ maxWidth: 'var(--app-screen-width)' }}>
 
-          <div className="settings-profile-column flex flex-col gap-3">
+          <div className="settings-profile-column flex flex-col gap-4">
           {/* Profile card */}
-          <div className="settings-profile-card bg-white rounded-2xl border border-gray-100 p-6 flex flex-col items-center gap-4 dark:border-[#2c2c2e] dark:bg-[#111111]">
+          <div className="rounded-2xl border border-gray-100 bg-white p-4 dark:border-[#2c2c2e] dark:bg-[#1c1c1e]">
+            <div className="flex items-center gap-4">
 
             <button
               type="button"
@@ -566,8 +545,8 @@ export default function SettingsPage() {
               disabled={uploading}
               aria-label="프로필 사진 변경"
               style={{
-                width: '96px',
-                height: '96px',
+                width: '72px',
+                height: '72px',
                 position: 'relative',
                 padding: 0,
                 border: 'none',
@@ -579,8 +558,8 @@ export default function SettingsPage() {
             >
               <div
                 style={{
-                  width: '96px',
-                  height: '96px',
+                  width: '72px',
+                  height: '72px',
                   borderRadius: '50%',
                   background: hasProfileImage ? 'transparent' : pastelBg,
                   overflow: 'hidden',
@@ -604,8 +583,8 @@ export default function SettingsPage() {
                   position: 'absolute',
                   right: '-1px',
                   bottom: '1px',
-                  width: '30px',
-                  height: '30px',
+                  width: '26px',
+                  height: '26px',
                   borderRadius: '50%',
                   backgroundColor: '#fff',
                   border: '1px solid #111827',
@@ -615,15 +594,15 @@ export default function SettingsPage() {
                   boxShadow: '0 2px 8px rgba(17,24,39,0.14)',
                 }}
               >
-                <Camera size={19} weight="fill" color="#111827" />
+                <Camera size={16} weight="fill" color="#111827" />
               </span>
             </button>
 
-            <div className="text-center">
-              <p className="text-sm font-medium text-gray-900 dark:text-white">
+            <div className="min-w-0 flex-1">
+              <p className="break-words text-[17px] font-semibold leading-snug text-gray-900 dark:text-white">
                 {displayName}
               </p>
-              <div className="mt-1 flex items-center justify-center">
+              <div className="mt-0.5 flex items-center">
                 {usernameEditing ? (
                   <>
                     <input
@@ -636,14 +615,14 @@ export default function SettingsPage() {
                       }}
                       disabled={usernameSaving}
                       autoFocus
-                      className="h-8 w-36 rounded-none border-0 border-b border-dotted border-gray-400 bg-transparent px-1 text-center text-xs font-medium text-gray-700 outline-none focus:border-gray-800 dark:border-gray-500 dark:text-gray-200 dark:focus:border-white"
+                      className="h-8 w-full min-w-0 max-w-40 rounded-none border-0 border-b border-dotted border-gray-400 bg-transparent px-0 text-xs font-medium text-gray-700 outline-none focus:border-gray-800 dark:border-gray-500 dark:text-gray-200 dark:focus:border-white"
                       placeholder="Username"
                     />
                     <button
                       type="button"
                       onClick={handleUsernameSave}
                       disabled={usernameSaving}
-                      className="flex h-7 w-7 items-center justify-center rounded-full text-gray-700 disabled:opacity-50 dark:text-gray-200"
+                      className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-gray-700 disabled:opacity-50 dark:text-gray-200"
                       aria-label="사용자 이름 저장"
                     >
                       <Check size={17} weight="bold" />
@@ -652,22 +631,22 @@ export default function SettingsPage() {
                       type="button"
                       onClick={handleUsernameEditCancel}
                       disabled={usernameSaving}
-                      className="flex h-7 w-7 items-center justify-center rounded-full text-gray-500 disabled:opacity-50 dark:text-gray-400"
+                      className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-gray-500 disabled:opacity-50 dark:text-gray-400"
                       aria-label="사용자 이름 편집 취소"
                     >
                       <X size={16} weight="bold" />
                     </button>
                   </>
                 ) : (
-                  <div className="relative inline-flex min-w-0 justify-center">
-                    <span className={`text-xs font-medium text-gray-500 dark:text-gray-400 ${username ? '' : 'italic'}`}>
+                  <div className="inline-flex min-w-0 items-center">
+                    <span className={`truncate text-[13px] font-medium text-gray-500 dark:text-gray-400 ${username ? '' : 'italic'}`}>
                       {usernameDisplay}
                     </span>
                     {isAdminUser && <AdminBadge size={14} />}
                     <button
                       type="button"
                       onClick={handleUsernameEditStart}
-                      className="absolute left-full top-1/2 ml-1 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-gray-500 dark:text-gray-400"
+                      className="-my-1 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-gray-500 dark:text-gray-400"
                       aria-label="사용자 이름 편집"
                     >
                       <PencilSimpleLine size={15} weight="regular" />
@@ -676,17 +655,18 @@ export default function SettingsPage() {
                 )}
               </div>
               {usernameError && <p className="mt-1 text-xs text-red-500">{usernameError}</p>}
-              <p className="text-xs text-gray-400 mt-1 dark:text-gray-500">{member?.email}</p>
+              <p className="mt-0.5 break-all text-xs text-gray-500 dark:text-gray-400">{member?.email}</p>
               {hasProfileImage && (
                 <button
                   type="button"
                   onClick={handleDeleteProfileImage}
                   disabled={uploading}
-                  className="mt-3 px-4 py-2 rounded-full border border-gray-300 text-gray-600 text-xs font-medium disabled:opacity-60 dark:border-gray-700 dark:text-gray-300"
+                  className="-mb-2 py-2 text-xs font-medium text-gray-500 underline underline-offset-2 disabled:opacity-60 dark:text-gray-400"
                 >
                   프로필 사진 지우기
                 </button>
               )}
+            </div>
             </div>
 
             <input
@@ -697,79 +677,55 @@ export default function SettingsPage() {
               onChange={handleFileChange}
             />
 
-            {error && <p className="text-xs text-red-500 text-center mt-1">{error}</p>}
+            {error && <p className="text-xs text-red-500 mt-3">{error}</p>}
           </div>
 
-          <div className="settings-theme-card rounded-2xl border border-gray-100 bg-white p-4 dark:border-[#2c2c2e] dark:bg-[#111111]">
-              <div className="mb-3 flex items-center justify-between">
-                <p className="text-sm font-semibold text-gray-900 dark:text-white">화면 모드</p>
+          <div className={GROUP_CLASS}>
+            <div className="flex min-h-[52px] items-center gap-3 px-4 py-2">
+              <Palette size={21} className="flex-shrink-0 text-gray-500 dark:text-gray-400" aria-hidden="true" />
+              <p className="flex-1 whitespace-nowrap text-[15px] font-medium text-gray-900 dark:text-white">화면 모드</p>
+              <div className="w-[150px] min-w-0">
+                <ThemeToggle />
               </div>
-              <ThemeToggle />
+            </div>
           </div>
           </div>
 
-          <div className="settings-actions-column flex flex-col gap-6 pb-6">
-            <button
-              type="button"
-              onClick={() => {
-                // Keep a one-time fallback signal in case navigation state is lost
-                // when the member page remounts in an installed PWA.
-                window.sessionStorage.setItem('uvain_reopen_welcome_slides', '1')
-                navigate('/member', { state: { reopenWelcomeSlides: true } })
-              }}
-              className="w-full rounded-full border border-gray-200 bg-white px-5 py-3 text-center text-sm font-semibold text-gray-700 shadow-sm dark:border-[#2c2c2e] dark:bg-[#111111] dark:text-gray-200"
-            >
-              앱 사용법 다시 보기
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigate('/settings/password')}
-              className="w-full rounded-full border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-gray-700 text-center shadow-sm dark:border-[#2c2c2e] dark:bg-[#111111] dark:text-gray-200"
-            >
-              비밀번호 바꾸기
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigate('/legal?lang=ko')}
-              className="w-full rounded-full border border-gray-200 bg-white px-5 py-3 text-center text-sm font-semibold text-gray-700 shadow-sm dark:border-[#2c2c2e] dark:bg-[#111111] dark:text-gray-200"
-            >
-              약관 및 정책
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setBugReportOpen(true)}
-              className="w-full rounded-full border border-gray-200 bg-white px-5 py-3 text-center text-sm font-semibold text-gray-700 shadow-sm dark:border-[#2c2c2e] dark:bg-[#111111] dark:text-gray-200"
-            >
-              버그 신고
-            </button>
-
+          <div className="settings-actions-column flex flex-col gap-4">
             <div>
-              <button
-                type="button"
-                onClick={handleExportData}
-                disabled={exportingData}
-                className="flex w-full items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-3 text-center text-sm font-semibold text-gray-700 shadow-sm disabled:opacity-60 dark:border-[#2c2c2e] dark:bg-[#111111] dark:text-gray-200"
-              >
-                {exportingData
-                  ? <CircleNotch size={17} weight="bold" className="animate-spin" aria-hidden="true" />
-                  : <DownloadSimple size={17} weight="bold" aria-hidden="true" />}
-                {exportingData ? '준비 중…' : '내 정보 다운로드'}
-              </button>
+              <div className={GROUP_CLASS}>
+                <SettingsRow icon={Lock} label="비밀번호 바꾸기" opens onClick={() => navigate('/settings/password')} />
+                <SettingsRow
+                  icon={DownloadSimple}
+                  label={exportingData ? '준비 중…' : '내 정보 다운로드'}
+                  busy={exportingData}
+                  onClick={handleExportData}
+                />
+              </div>
               {exportDataError && (
-                <p role="alert" className="mt-2 text-center text-xs text-red-500">{exportDataError}</p>
+                <p role="alert" className="mt-2 px-4 text-xs text-red-500">{exportDataError}</p>
               )}
             </div>
 
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="w-full rounded-full bg-gray-900 px-5 py-3 text-sm font-semibold text-white text-center shadow-sm dark:bg-gray-100 dark:text-gray-950"
-            >
-              로그아웃
-            </button>
+            <div className={GROUP_CLASS}>
+              <SettingsRow
+                icon={Question}
+                label="앱 사용법 다시 보기"
+                opens
+                onClick={() => {
+                  // Keep a one-time fallback signal in case navigation state is lost
+                  // when the member page remounts in an installed PWA.
+                  window.sessionStorage.setItem('uvain_reopen_welcome_slides', '1')
+                  navigate('/member', { state: { reopenWelcomeSlides: true } })
+                }}
+              />
+              <SettingsRow icon={Bug} label="버그 신고" opens onClick={() => setBugReportOpen(true)} />
+              <SettingsRow icon={FileText} label="약관 및 정책" opens onClick={() => navigate('/legal?lang=ko')} />
+            </div>
+
+            <div className={GROUP_CLASS}>
+              <SettingsRow icon={SignOut} label="로그아웃" onClick={handleLogout} />
+            </div>
 
             <button
               type="button"
@@ -779,9 +735,8 @@ export default function SettingsPage() {
                 setDeleteCaptchaToken('')
                 setDeleteAccountOpen(true)
               }}
-              className="flex w-full items-center justify-center gap-2 rounded-full border border-red-300 px-5 py-3 text-sm font-semibold text-red-700 dark:border-red-900 dark:text-red-300"
+              className="mx-auto min-h-11 px-5 text-[13px] font-medium text-red-600 dark:text-red-400"
             >
-              <Trash size={17} weight="bold" />
               회원탈퇴
             </button>
           </div>
