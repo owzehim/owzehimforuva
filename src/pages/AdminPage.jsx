@@ -23,6 +23,7 @@ import ReviewCriteriaEditor from '../components/admin/ReviewCriteriaEditor.jsx'
 import PartnerSheetLinkWarning from '../components/admin/PartnerSheetLinkWarning.jsx'
 import CheckinReviewTab from '../components/admin/CheckinReviewTab.jsx'
 import BugReportsTab from '../components/admin/BugReportsTab.jsx'
+import { ARCHIVE_ERROR, useArchiveReport } from '../components/admin/useArchiveReport.js'
 import { criteriaEqual, normalizeReviewCriteria } from '../domain/reviewCriteria'
 import ScrapBoardEditor from '../components/scrap/ScrapBoardEditor.jsx'
 import ScrapBoardViewer from '../components/scrap/ScrapBoardViewer.jsx'
@@ -205,7 +206,7 @@ function TimeInput({ value, onChange, className = '' }) {
 // ─── AdminPage ────────────────────────────────────────────────────────────────
 
 const ADMIN_ACTIVE_TAB_KEY = 'uvain_admin_active_tab'
-const ADMIN_TABS = ['members', 'events', 'restaurants', 'reports', 'checkins', 'bugs']
+const ADMIN_TABS = ['members', 'events', 'restaurants', 'reports', 'bugs', 'checkins']
 const PUBLIC_IMAGE_TYPES = 'image/jpeg,image/png,image/webp,image/avif'
 const PLACE_IMAGE_PREFIX = placeImagePrefix(import.meta.env.VITE_SUPABASE_URL)
 
@@ -292,8 +293,8 @@ export default function AdminPage() {
           { key: 'events', label: '이벤트' },
           { key: 'restaurants', label: '장소' },
           { key: 'reports', label: '신고 검토' },
-          { key: 'checkins', label: 'Check-IN 점검' },
           { key: 'bugs', label: '버그 신고' },
+          { key: 'checkins', label: 'Check-IN 점검' },
         ].map((tab) => (
           <button
             key={tab.key}
@@ -331,6 +332,7 @@ export default function AdminPage() {
 
 function ReportsTab() {
   const { confirm } = useFeedback()
+  const archiveReport = useArchiveReport()
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -357,6 +359,7 @@ function ReportsTab() {
     const noteResult = await supabase
       .from('restaurant_note_reports')
       .select('id, note_id, created_at, reviewed_at, reporter_name, reporter_email, reason, explanation, good_faith, note_snapshot, restaurant_name_snapshot, content_author_email, content_author_name_snapshot, status, decision')
+      .is('archived_at', null)
       .order('reviewed_at', { ascending: true, nullsFirst: true })
       .order('created_at', { ascending: false })
 
@@ -533,6 +536,18 @@ function ReportsTab() {
     }
     if (!(await confirm({ title: '신고를 처리할까요?', confirmLabel: '처리' }))) return
     await saveNoteReportDecision(item, selectedDecision)
+  }
+
+  const removeFromList = async (item) => {
+    if (savingReportId === item.id) return
+    const result = await archiveReport('note', item.id, () => {
+      setSavingReportId(item.id)
+      setError('')
+    })
+    if (result === 'cancelled') return
+    setSavingReportId(null)
+    if (result === 'failed') setError(ARCHIVE_ERROR)
+    if (result === 'archived') await loadReports()
   }
 
   const openReportNotice = (item, recipientKind) => {
@@ -729,7 +744,17 @@ function ReportsTab() {
             </div>
           )}
           {item.kind === '한마디' && (
-            <div className="flex justify-end border-t border-gray-100 pt-2">
+            <div className="flex justify-end gap-2 border-t border-gray-100 pt-2">
+              {isResolved && (
+                <button
+                  type="button"
+                  disabled={savingReportId === item.id}
+                  onClick={() => removeFromList(item)}
+                  className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-600 disabled:opacity-50"
+                >
+                  목록에서 제거
+                </button>
+              )}
               <button
                 type="button"
                 aria-pressed={isResolved && !decisionChanged}
