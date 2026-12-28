@@ -2,12 +2,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { BUG_REPORT_AREAS, bugReportAreaLabel, describeDevice, isBugReportLongEnough } from '../src/domain/bugReport.js'
+import { BUG_REPORT_AREAS, bugReportAreaLabel, describeDevice } from '../src/domain/bugReport.js'
 import { LEGAL_DOCUMENT_VERSION, legalDocuments } from '../src/content/legalDocuments.js'
 import { MEMBER_EXPORT_SECTIONS } from '../supabase/functions/_shared/memberDataExport.js'
 
 const read = (path) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n')
 const migration = read('supabase/migrations/20261228120000_bug_reports.sql')
+const archive = read('supabase/migrations/20261228190000_admin_report_archive.sql')
 
 test('the form offers exactly the areas the database accepts', () => {
   const allowed = migration.match(/area IN \(([^)]*)\)/)[1].match(/[a-z]+/g)
@@ -15,10 +16,25 @@ test('the form offers exactly the areas the database accepts', () => {
   assert.equal(bugReportAreaLabel('map'), '지도')
 })
 
-test('the 10 character minimum ignores surrounding spaces and counts like Postgres', () => {
-  assert.equal(isBugReportLongEnough('   지도가 안 떠요   '), false)
-  assert.equal(isBugReportLongEnough('지도가 전혀 안 열려요'), true)
-  assert.equal(isBugReportLongEnough('😀😀😀😀😀'), false)
+test('a bug report has no minimum length, but cannot be empty', () => {
+  assert.match(archive, /CHECK \(char_length\(description\) BETWEEN 1 AND 2000\)/)
+  const dialog = read('src/components/BugReportDialog.jsx')
+  assert.match(dialog, /const ready = Boolean\(area && description\.trim\(\)\)/)
+  assert.doesNotMatch(dialog, /10자/)
+})
+
+test('taking a report off the list hides it and keeps the record', () => {
+  const body = archive.match(/FUNCTION public\.admin_archive_report[\s\S]*?\$function\$;/)[0]
+  assert.match(body, /IF NOT public\.is_admin\(\) THEN/)
+  assert.match(body, /b\.reviewed_at IS NOT NULL/)
+  assert.match(body, /r\.status = 'resolved'/)
+  // Never deletes, and never restarts the retention period.
+  assert.doesNotMatch(archive, /DELETE FROM/)
+  assert.doesNotMatch(body, /SET reviewed_at/)
+  assert.match(archive, /REVOKE ALL ON FUNCTION public\.admin_archive_report\(text, uuid\) FROM PUBLIC, anon;/)
+  assert.ok(read('supabase/checks/permission-check.sql').includes("'admin_archive_report'"))
+  assert.match(archive, /AND b\.archived_at IS NULL/)
+  assert.match(read('src/pages/AdminPage.jsx'), /\.is\('archived_at', null\)/)
 })
 
 test('the device line holds the type only, not the full user agent', () => {

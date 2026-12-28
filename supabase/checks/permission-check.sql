@@ -58,6 +58,7 @@ DECLARE
     'get_store_review_summaries'
   ];
   expected_authenticated_functions text[] := ARRAY[
+    'admin_archive_report',
     'admin_checkin_review',
     'admin_list_admin_user_ids',
     'admin_list_bug_reports',

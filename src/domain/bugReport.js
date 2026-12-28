@@ -1,5 +1,6 @@
 // Bug reports (Settings > 버그 신고, admin tab 버그 신고). The keys and limits
-// match the checks in supabase/migrations/20261228120000_bug_reports.sql.
+// match the checks in supabase/migrations (20261228120000_bug_reports.sql,
+// 20261228190000_admin_report_archive.sql).
 
 export const BUG_REPORT_AREAS = [
   { key: 'map', label: '지도' },
@@ -9,13 +10,7 @@ export const BUG_REPORT_AREAS = [
   { key: 'other', label: '기타' },
 ]
 
-export const BUG_REPORT_MIN_LENGTH = 10
 export const BUG_REPORT_MAX_LENGTH = 2000
-
-/** Postgres counts characters (code points), not UTF-16 units like .length. */
-export function isBugReportLongEnough(description) {
-  return [...description.trim()].length >= BUG_REPORT_MIN_LENGTH
-}
 
 export function bugReportAreaLabel(key) {
   return BUG_REPORT_AREAS.find((area) => area.key === key)?.label || key

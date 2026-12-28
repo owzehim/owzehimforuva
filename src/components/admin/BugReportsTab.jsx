@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { bugReportAreaLabel } from '../../domain/bugReport'
 import LoadingIndicator from '../LoadingIndicator'
+import { ARCHIVE_ERROR, useArchiveReport } from './useArchiveReport.js'
 
 function formatDateTime(value) {
   const date = new Date(value)
@@ -11,6 +12,7 @@ function formatDateTime(value) {
 
 /** Admin '버그 신고' tab: reports members sent from Settings. */
 export default function BugReportsTab() {
+  const archiveReport = useArchiveReport()
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -46,6 +48,17 @@ export default function BugReportsTab() {
     } else {
       await load()
     }
+    setSavingId(null)
+  }
+
+  const removeFromList = async (row) => {
+    const result = await archiveReport('bug', row.id, () => {
+      setSavingId(row.id)
+      setError('')
+    })
+    if (result === 'cancelled') return
+    if (result === 'failed') setError(ARCHIVE_ERROR)
+    if (result === 'archived') await load()
     setSavingId(null)
   }
 
@@ -100,6 +113,17 @@ export default function BugReportsTab() {
                 <span className="min-w-0 text-gray-500 [overflow-wrap:anywhere]">
                   {[row.device, row.app_version].filter(Boolean).join(' · ')}
                 </span>
+                <div className="flex flex-shrink-0 gap-2">
+                {row.reviewed_at && (
+                  <button
+                    type="button"
+                    disabled={savingId === row.id}
+                    onClick={() => removeFromList(row)}
+                    className="flex-shrink-0 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 disabled:opacity-50"
+                  >
+                    목록에서 제거
+                  </button>
+                )}
                 <button
                   type="button"
                   disabled={savingId === row.id}
@@ -110,6 +134,7 @@ export default function BugReportsTab() {
                 >
                   {savingId === row.id ? '저장 중...' : row.reviewed_at ? '다시 검토' : '검토 완료'}
                 </button>
+                </div>
               </div>
             </li>
           ))}

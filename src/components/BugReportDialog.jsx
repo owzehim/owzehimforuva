@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react'
 import { X } from '@phosphor-icons/react'
 import { submitBugReport } from '../api/bugReportApi'
-import { BUG_REPORT_AREAS, BUG_REPORT_MAX_LENGTH, isBugReportLongEnough } from '../domain/bugReport'
+import { BUG_REPORT_AREAS, BUG_REPORT_MAX_LENGTH } from '../domain/bugReport'
 import { useModalFocus } from '../hooks/useModalFocus'
 import { useFeedback } from './feedback/feedbackContext.js'
-import { FieldError, InlineAlert, invalidFieldClass } from './feedback/FieldError.jsx'
+import { InlineAlert } from './feedback/FieldError.jsx'
 
 /**
  * '버그 신고' form in Settings. Stays mounted while closed, so text typed
@@ -15,27 +15,22 @@ export default function BugReportDialog({ open, onClose }) {
   const dialogRef = useRef(null)
   const [area, setArea] = useState('')
   const [description, setDescription] = useState('')
-  const [tooShort, setTooShort] = useState(false)
   const [failed, setFailed] = useState(false)
   const [sending, setSending] = useState(false)
 
   const close = () => {
     if (sending) return
-    setTooShort(false)
     setFailed(false)
     onClose()
   }
   const handleKeyDown = useModalFocus(dialogRef, close, { enabled: open, closeOnEscape: !sending })
 
+  const ready = Boolean(area && description.trim())
+
   const handleSubmit = async (event) => {
     event.preventDefault()
-    if (sending || !area) return
+    if (sending || !ready) return
     setFailed(false)
-    if (!isBugReportLongEnough(description)) {
-      setTooShort(true)
-      return
-    }
-
     setSending(true)
     const saved = await submitBugReport({ area, description }).catch(() => false)
     setSending(false)
@@ -104,16 +99,11 @@ export default function BugReportDialog({ open, onClose }) {
             rows={5}
             maxLength={BUG_REPORT_MAX_LENGTH}
             value={description}
-            onChange={(event) => {
-              setDescription(event.target.value)
-              setTooShort(false)
-            }}
+            onChange={(event) => setDescription(event.target.value)}
             disabled={sending}
-            aria-invalid={tooShort}
-            aria-describedby={tooShort ? 'bug-report-description-error bug-report-note' : 'bug-report-note'}
-            className={`mt-2 w-full resize-none rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-base text-gray-900 outline-none focus:border-orange-500 dark:border-gray-700 dark:text-white ${tooShort ? invalidFieldClass : ''}`}
+            aria-describedby="bug-report-note"
+            className="mt-2 w-full resize-none rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-base text-gray-900 outline-none focus:border-orange-500 dark:border-gray-700 dark:text-white"
           />
-          <FieldError id="bug-report-description-error">{tooShort ? '문제 내용 10자 이상 입력' : ''}</FieldError>
           <p id="bug-report-note" className="mt-1.5 break-keep text-xs text-gray-500 dark:text-gray-400">
             앱 버전과 기기·브라우저 종류 함께 전송
           </p>
@@ -122,7 +112,7 @@ export default function BugReportDialog({ open, onClose }) {
 
           <button
             type="submit"
-            disabled={sending || !area}
+            disabled={sending || !ready}
             className="mt-4 w-full rounded-full bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
           >
             {sending ? '전송 중…' : '보내기'}
