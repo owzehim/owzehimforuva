@@ -17,9 +17,22 @@
 
 ---
 
-## 2026-12-28 — 첫 화면 사진 3장 제거 (LEG-03)
+## 2026-12-28 — 캠퍼스 사진을 출처가 확인된 사진으로 교체 (LEG-03)
 
 - **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **항목**: CITS 5차 보고서 LEG-03 (일부)
+- **바꾼 파일**: `src/pages/PublicPage.jsx`, `docs/photo-sources.md`(새 파일), `public/PublicPage_MembershipTab_Images/`의 `uva-campus-1.webp`, `uva-campus-3.webp` 삭제, `uva-campus-roeterseiland.webp` 추가
+- **무엇을**: 출처를 확인할 수 없는 캠퍼스 사진 2장을 빼고, Unsplash 라이선스의 Roeterseiland 캠퍼스 사진 1장을 넣었습니다. 문구는 그대로입니다.
+- **왜**: 사용 권한을 확인할 수 있는 사진만 쓰기 위해서입니다. 출처와 라이선스는 `docs/photo-sources.md`에 있습니다.
+- **확인 방법**: `/public` 첫 화면에 새 사진이 보이는지 확인합니다.
+- **배포·설정 필요 사항**: 없음 (병합하면 반영)
+- **영향 범위 / 위험**: 첫 화면만 해당합니다. 새 행사 사진과 나머지 소개 사진의 출처 확인이 남아 있습니다.
+
+---
+
+## 2026-12-28 — 첫 화면 사진 3장 제거 (LEG-03)
+
+- **브랜치 / PR**: `dev` → `main` (PR #127)
 - **항목**: CITS 5차 보고서 LEG-03 (일부)
 - **바꾼 파일**: `src/pages/PublicPage.jsx`, `public/PublicPage_MembershipTab_Images/`의 `uva-campus-2.webp`, `uva-campus-4.webp`, `uvain-event-1.webp` 삭제
 - **무엇을**: 캠퍼스 사진 2장과 행사 사진 1장을 앱에서 뺐습니다. 캠퍼스 화면은 남은 2장이 번갈아 나오고, 이벤트 화면은 새 사진을 넣을 때까지 배경색 위에 문구만 나옵니다. 문구는 그대로입니다.
