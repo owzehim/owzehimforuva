@@ -33,7 +33,7 @@ const QRScanner = lazy(() => import('../components/QRScanner'))
 const MEMBER_ACTIVE_TAB_KEY = 'uvain_member_active_tab'
 const MEMBER_TABS = ['qr', 'events', 'map']
 const MEMBER_EVENT_LIST_OPEN_KEY = 'uvain_member_event_list_open'
-const MEMBER_BOTTOM_TAB_PADDING = 'clamp(28px, 9.8vw, 42px)'
+const MEMBER_BOTTOM_TAB_PADDING = 'var(--bottom-tab-padding)'
 const REOPEN_WELCOME_SLIDES_KEY = 'uvain_reopen_welcome_slides'
 const prefersReducedMotion = () =>
   Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)

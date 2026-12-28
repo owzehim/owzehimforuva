@@ -717,7 +717,7 @@ function rememberButtonAnchor(y) {
 }
 
 function viewportKey() {
-  return typeof window === 'undefined' ? '' : `v2:${getStableViewport().width}x${getStableViewport().height}`
+  return typeof window === 'undefined' ? '' : `v3:${getStableViewport().width}x${getStableViewport().height}`
 }
 
 // Switching markers while a card is open: the old content (and label) fades

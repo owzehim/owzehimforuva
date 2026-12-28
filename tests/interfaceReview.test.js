@@ -34,3 +34,10 @@ test('admin row actions are at least 44px in both directions', () => {
   assert.equal(actions.length, 9)
   for (const action of actions) assert.match(action, /min-h-11 min-w-11/)
 })
+
+test('bottom tabs keep home-indicator room in the installed app but not in a browser tab', () => {
+  const css = read('src/index.css')
+  assert.match(css, /:root \{[^}]*--bottom-tab-padding: clamp\(28px, 9\.8vw, 42px\)/)
+  assert.match(css, /@media \(display-mode: browser\) \{\s*:root \{\s*--bottom-tab-padding: clamp\(6px, env\(safe-area-inset-bottom, 0px\), 34px\)/)
+  for (const page of ['MemberPage', 'PublicPage']) assert.match(read(`src/pages/${page}.jsx`), /var\(--bottom-tab-padding\)/)
+})
