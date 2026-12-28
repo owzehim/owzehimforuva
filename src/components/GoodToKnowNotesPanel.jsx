@@ -356,11 +356,11 @@ export function GoodToKnowNotesPanel({
       })
 
     setReportSubmitting(false)
-    if (reportError?.code === '23505') setError('이미 신고한 한마디예요.')
-    else if (reportError) setError('신고하지 못했어요. 잠시 후 다시 시도해 주세요.')
+    if (reportError?.code === '23505') setError('이미 신고한 내용입니다.')
+    else if (reportError) setError('신고 접수에 실패했습니다. 잠시 후 다시 시도해 주세요.')
     else {
       setReportTarget(null)
-      toast.success('신고를 접수했어요', { message: '검토 결과는 계정 이메일로 안내돼요.' })
+      toast.success('신고가 접수되었습니다.', { message: '검토 결과는 계정 이메일로 안내됩니다.' })
     }
   }
 
@@ -572,7 +572,7 @@ export function GoodToKnowNotesPanel({
                 onChange={(event) => setReportExplanation(event.target.value)}
                 maxLength={2000}
                 rows={3}
-                placeholder="이 콘텐츠가 문제라고 생각하는 이유를 적어 주세요"
+                placeholder="신고 사유를 작성해 주세요."
                 className="mt-1.5 w-full resize-none rounded-lg border border-gray-200 p-2.5 text-sm outline-none focus:border-orange-400 focus-visible:border-orange-600 dark:focus-visible:border-orange-400"
               />
             </label>
