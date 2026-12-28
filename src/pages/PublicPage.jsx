@@ -362,9 +362,7 @@ const MEMBERSHIP_SLIDES = [
     description: '',
     images: [
       membershipImage('uva-campus-1.webp'),
-      membershipImage('uva-campus-2.webp'),
       membershipImage('uva-campus-3.webp'),
-      membershipImage('uva-campus-4.webp'),
     ],
   },
   {
@@ -390,9 +388,8 @@ const MEMBERSHIP_SLIDES = [
       </span>
     ),
     description: 'UvA-IN 독점 이벤트 지원 혜택 및 참가비 할인',
-    images: [
-      membershipImage('uvain-event-1.webp'),
-    ],
+    // LEG-03: the photo was removed; a new one follows.
+    images: [],
   },
   {
     key: 'network',
