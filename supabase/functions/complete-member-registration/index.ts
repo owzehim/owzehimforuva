@@ -116,7 +116,7 @@ Deno.serve(async (req) => {
     const user = authData?.user
     if (authError || !user) return json({ success: false, message: '로그인이 필요합니다.' }, 401)
     if (!user.email_confirmed_at) {
-      return json({ success: false, message: '이메일 인증을 완료한 뒤 다시 시도해주세요.' }, 403)
+      return json({ success: false, message: '이메일 인증을 완료한 뒤 다시 시도해 주세요.' }, 403)
     }
     const { data: pendingEmailChange, error: pendingEmailLookupError } = await admin
       .from('pending_email_changes')
@@ -145,7 +145,7 @@ Deno.serve(async (req) => {
       }
     } catch {
       console.error('Pending signup email cleanup failed; mapping retained for retry')
-      return json({ success: false, message: '회원가입 정리를 완료하지 못했습니다. 잠시 후 다시 시도해주세요.' }, 503)
+      return json({ success: false, message: '회원가입 정리를 완료하지 못했습니다. 잠시 후 다시 시도해 주세요.' }, 503)
     }
 
     const registration = user.user_metadata?.registration
@@ -188,7 +188,7 @@ Deno.serve(async (req) => {
     }
 
     if (!isValidRegistration(registration)) {
-      return json({ success: false, message: '회원가입 정보를 찾을 수 없습니다. 가입을 시작한 기기에서 다시 시도하거나 지원팀에 문의해주세요.' }, 400)
+      return json({ success: false, message: '회원가입 정보를 찾을 수 없습니다. 가입을 시작한 기기에서 다시 시도하거나 운영진에게 문의해 주세요.' }, 400)
     }
 
     const row = {
@@ -249,7 +249,7 @@ Deno.serve(async (req) => {
           if (pendingCleanupError) console.error('Raced pending email mapping cleanup failed')
           return json({ success: true, alreadyCompleted: true })
         }
-        return json({ success: false, message: '이미 사용 중인 학번 또는 회원 계정입니다. 정보를 확인하거나 지원팀에 문의해주세요.' }, 409)
+        return json({ success: false, message: '이미 사용 중인 학번 또는 회원 계정입니다. 정보를 확인하거나 운영진에게 문의해 주세요.' }, 409)
       }
       console.error('Member registration insert failed:', { code: insertError.code })
       return json({ success: false, message: '회원 정보를 저장하지 못했습니다.' }, 500)

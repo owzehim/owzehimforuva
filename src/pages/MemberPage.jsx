@@ -1766,7 +1766,7 @@ function MembershipCard({
                 color: darkMode ? '#8e8e93' : '#6b7280', // LEG-10: readable contrast
               }}
             >
-              멤버십 갱신은 임원에게 문의해 주세요
+              멤버십 갱신은 운영진에게 문의해 주세요
             </span>
           </div>
         </div>
