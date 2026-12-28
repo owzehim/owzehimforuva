@@ -5,9 +5,9 @@ import { readFileSync } from 'node:fs'
 
 const read = (path) => readFileSync(path, 'utf8')
 
-test('the public carousel can be stopped and starts stopped with reduced motion', () => {
+test('the public carousel has no pause button and does not move with reduced motion', () => {
   const page = read('src/pages/PublicPage.jsx')
-  assert.match(page, /aria-label=\{autoPlayStopped \? '자동 넘김 시작' : '자동 넘김 정지'\}/)
+  assert.doesNotMatch(page, /자동 넘김/)
   assert.match(page, /prefers-reduced-motion: reduce/)
   assert.equal(page.match(/if \(autoPlayStopped\) return undefined/g)?.length, 2, 'slides and photos both stop')
   assert.match(page, /aria-label=\{`\$\{index \+ 1\}번째 소개 화면`\}/)
