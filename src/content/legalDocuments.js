@@ -1,6 +1,6 @@
 import { legalDocumentsKo } from './legalDocumentsKo.js'
 
-export const LEGAL_DOCUMENT_VERSION = '2026-12-09-01';
+export const LEGAL_DOCUMENT_VERSION = '2026-12-28-01';
 
 export const legalDocuments = {
   terms: {
@@ -115,10 +115,10 @@ By creating an account, you confirm that you have read and understood these Term
   },
   privacy: {
     title: 'Privacy Policy',
-    effectiveDate: '6 December 2026',
+    effectiveDate: '28 December 2026',
     body: `UvA-IN Privacy Policy
 
-Effective Date: 6 December 2026
+Effective Date: 28 December 2026
 
 This document is available in English and Korean. The English version is the original and prevails if the versions differ.
 
@@ -146,6 +146,8 @@ When you use the App, we may record QR code check-ins, visit date and time, part
 
 When you report a note, we collect the reported text as it appeared when reported, the location, your selected reason and explanation, your name and account email, and the report and decision dates. The report and minimal decision record may remain after the note is hidden or deleted.
 
+When you send a bug report, we collect your description, the part of the App you selected, the App version, your device and browser type, and the date. The report is linked to your account, so authorised UvA-IN administrators see it with your name and student number.
+
 The App stores authentication session information and limited app state in your browser's local or session storage (for example, your sign-in session, temporary sign-up state, progress markers for email confirmation and password reset, and display settings such as the theme and the last tab you opened). This supports sign-in and basic App operation. A service worker also keeps the App's own files on your device so that it opens quickly; this cache contains no personal information. The current App code does not use advertising cookies or collect push-notification device tokens.
 
 If you tap "my location" on the map, your device's location is used only on your device to show where you are on the map. UvA-IN does not store it and does not send it to UvA-IN or to partners. The map then loads the map images for the area around you from MapTiler, so MapTiler can see which map area was requested.
@@ -168,6 +170,7 @@ Purpose and legal basis by type of information:
 • Check-in limits and misuse checks: you can check in at up to 3 different locations per day (a location you already visited that day still works). To protect partners against misuse, authorised UvA-IN administrators review check-in patterns of the last 30 days that the App marks automatically — two different locations within 10 minutes, or 3 locations on one day — together with the member's name and student number. Nothing is decided automatically: an administrator looks at the pattern, and any action follows the Terms. A record that an administrator reviewed your check-ins is kept for 90 days. Legal basis: Article 6(1)(f) GDPR (preventing misuse of partner rewards). You can object at any time (see Section 10).
 • Reviews, ratings, tags, notes and comments: to provide the review and community features you choose to use. Legal basis: Article 6(1)(b) GDPR.
 • Reports about content: to review and act on reports and keep a minimal record of each decision. Legal basis: Article 6(1)(f) GDPR, and Article 6(1)(c) GDPR where a legal obligation applies to handling such reports.
+• Bug reports: to find and fix problems in the App and to contact you about your report if needed. Legal basis: our legitimate interest in a working App (Article 6(1)(f) GDPR).
 • Records of accepted documents and age confirmation: to show which document versions you accepted and when. Legal basis: Article 6(1)(c) and 6(1)(f) GDPR.
 • Security, technical and error information (including error reports sent to Sentry): to keep the App secure and working. Legal basis: Article 6(1)(f) GDPR.
 • Information stored on your device (sign-in session, temporary sign-up state, email-confirmation and password-reset progress, display settings and the App's own files): strictly necessary for the App to work, so no separate consent is requested.
@@ -200,6 +203,8 @@ When you request account deletion, we delete or anonymize information directly l
 
 Content report records are kept while they are being handled and for up to 12 months after a decision. A report record can retain the reported text and decision so that the moderation action can be reviewed. If a reporter or content author deletes their account, we remove their account link and direct email from the report record. Resolved report records are then deleted when the 12-month period ends.
 
+Bug reports are deleted 90 days after we have reviewed them, and at the latest 12 months after you sent them. If you delete your account, your bug reports are deleted with it.
+
 The minimum partner transaction records needed to verify rewards and handle related questions, fraud, or disputes are retained for no more than 12 months from the transaction date. Partner files are kept in UvA-IN's account and shared with the partner as view-only; an automatic daily job in each partner file deletes records once they are older than 12 months. The internal Master records sent through Google services are deleted the same way, 12 months after the visit date. If a partner keeps its own copy of these records, it must delete or irreversibly anonymize that copy when the period ends. If a specific record must be retained to meet a legal accounting obligation, only the necessary record is kept separately, with restricted access, for the legally required period.
 
 If a partner relationship ends, any unredeemed in-App reward expires immediately. Reward records are retained for 12 months after the partnership ends and then deleted. Ending a partnership does not itself delete the related stamp-visit, review, or note history.
@@ -220,7 +225,7 @@ We implement appropriate technical and organisational safeguards designed to pro
 
 Under the GDPR, you may have the right to access your personal information, correct inaccurate information, request deletion of your account, request restriction of processing, object to processing, request a copy of your personal information where applicable, and lodge a complaint with the Dutch Data Protection Authority (Autoriteit Persoonsgegevens): https://autoriteitpersoonsgegevens.nl/.
 
-Your right to object: where we process your information on the basis of our legitimate interests (Article 6(1)(f) GDPR) — age checks and membership statistics, misuse checks on check-ins, security and error reports, and handling content reports — you can object at any time on grounds relating to your particular situation by writing to uvaksa16@gmail.com. We will then stop that processing unless we have compelling legitimate grounds that override your interests, or need it to establish, exercise or defend legal claims.
+Your right to object: where we process your information on the basis of our legitimate interests (Article 6(1)(f) GDPR) — age checks and membership statistics, misuse checks on check-ins, security and error reports, bug reports, and handling content reports — you can object at any time on grounds relating to your particular situation by writing to uvaksa16@gmail.com. We will then stop that processing unless we have compelling legitimate grounds that override your interests, or need it to establish, exercise or defend legal claims.
 
 You can download a copy of the information held about you in the App database at any time in Settings (Download my data / 내 정보 다운로드).
 

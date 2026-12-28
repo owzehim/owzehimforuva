@@ -17,6 +17,19 @@
 
 ---
 
+## 2026-12-28 — 버그 신고 기능 추가 (개인정보 처리방침 2026-12-28-01)
+
+- **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **바꾼 파일**: `src/components/BugReportDialog.jsx`, `src/components/admin/BugReportsTab.jsx`, `src/domain/bugReport.js`, `src/api/bugReportApi.js`(새 파일), `src/pages/SettingsPage.jsx`, `src/pages/AdminPage.jsx`, `supabase/migrations/20261228120000_bug_reports.sql`, `supabase/checks/permission-check.sql`, `supabase/functions/_shared/memberDataExport.js`, `supabase/functions/_shared/legalConsent.js`, `supabase/functions/privacy-retention-sync/index.ts`, `src/content/`의 법적 문서와 2026-12-09-01 보관본, 테스트
+- **무엇을**: 설정에 "버그 신고" 버튼과 양식(문제가 생긴 화면, 문제 내용)을 추가. 관리자 패널에 "버그 신고" 탭을 추가(검토 필요 / 검토 완료). 앱 버전과 기기·브라우저 종류가 함께 저장됨(전체 user agent는 보내지 않음). 스크린샷 첨부는 없음.
+- **왜**: 회원이 앱 안에서 바로 문제를 알릴 수 있게 하기 위해서.
+- **보안·개인정보**: `bug_reports` 테이블은 회원·비로그인 사용자가 직접 읽거나 쓸 수 없음. 회원은 `submit_bug_report()`로만 보내고(현재 로그인 기기, 24시간에 10건), 관리자는 `is_admin()`을 확인하는 함수 2개로만 읽고 처리함. 검토 후 90일, 늦어도 신고 후 12개월에 매일 작업이 삭제. 계정 삭제 시 함께 삭제. "내 정보 다운로드"에 포함. 처리방침 2·3·7·10조에 추가(영·한).
+- **확인 방법**: 설정 → 버그 신고 → 보내기 → 관리자 패널 "버그 신고" 탭에서 확인하고 "검토 완료"를 누름. 테스트: `tests/bugReports.test.js`.
+- **배포·설정 필요 사항**: ① 백업 → ② 마이그레이션 `20261228120000` 적용(DEV 먼저, 그다음 운영) → ③ merge → ④ merge 직후 함수 배포(`_shared`가 바뀌어 전체 함수).
+- **영향 범위 / 위험**: 문서 버전이 바뀌어 회원은 동의 화면을 한 번 더 봄. merge와 함수 배포 사이에는 "동의" 버튼이 버전 불일치로 거절되므로 바로 배포. 되돌리려면 커밋을 revert하고 함수를 다시 배포(테이블은 남아도 무해).
+
+---
+
 ## 2026-12-28 — 캠퍼스 사진을 출처가 확인된 사진으로 교체 (LEG-03)
 
 - **브랜치 / PR**: `dev` → `main` (PR 예정)

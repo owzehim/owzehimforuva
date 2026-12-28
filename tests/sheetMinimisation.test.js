@@ -74,8 +74,9 @@ test('mapTilerLocationWording: 2026-12-06-04 added the MapTiler sentence, 2026-1
 })
 
 test('profilePhotoGuidelines: 2026-12-09-01 says profile photos follow the content rules and how to report one, 2026-12-06-04 is archived', () => {
-  assert.equal(LEGAL_DOCUMENT_VERSION, '2026-12-09-01')
-  assert.match(read('src/content/legalArchiveIndex.js'), /LEGAL_ARCHIVE = \[\s+\{ version: '2026-12-06-04', available: true \}/)
+  // 2026-12-09-01 was itself replaced by 2026-12-28-01 (see bugReports.test.js).
+  assert.ok(LEGAL_DOCUMENT_VERSION >= '2026-12-09-01')
+  assert.match(read('src/content/legalArchiveIndex.js'), /\{ version: '2026-12-09-01', available: true \},\s+\{ version: '2026-12-06-04', available: true \}/)
   const archived = JSON.parse(read('src/content/legal-archive/2026-12-06-04.json'))
   assert.equal(archived.version, '2026-12-06-04')
   assert.doesNotMatch(archived.documents.community.body, /profile photo/, 'archive keeps the old wording')
