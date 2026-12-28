@@ -43,3 +43,10 @@ test('admin edit forms open as a centred block, not a sheet from the bottom', ()
 test('admin section tabs scroll sideways without a visible scrollbar', () => {
   assert.match(read('src/pages/AdminPage.jsx'), /flex gap-1 overflow-x-auto scrollbar-hidden"/)
 })
+
+test('the admin popup button bar spans the popup so its corners are clipped to the curve', () => {
+  // 37px = 16px scroller + 1px border + 20px padding of the form box.
+  assert.match(read('src/index.css'), /\.admin-edit-popup \.admin-edit-actions \{[^}]*margin: 0 -37px -21px;[^}]*padding: 12px 37px;/)
+  assert.match(read('src/components/EditPopup.jsx'), /admin-edit-scroll scrollbar-hidden [^"]*px-4/)
+  assert.equal(read('src/pages/AdminPage.jsx').match(/bg-white rounded-2xl border border-gray-100 p-5 space-y-[34] mt-2/g).length, 3)
+})

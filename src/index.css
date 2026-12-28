@@ -3163,7 +3163,9 @@ select {
   padding: 6px 10px !important;
 }
 
-/* Admin edit popups: 수정 완료 / 취소 stay pinned to the bottom while the form scrolls. */
+/* Admin edit popups: 수정 완료 / 취소 stay pinned to the bottom while the form scrolls.
+   The bar spans the whole popup, so the popup's rounded corners clip it. It has
+   to cancel the scroller's 16px, the form box's 1px border and its 20px padding. */
 .admin-edit-popup .admin-edit-scroll:has(.admin-edit-actions) {
   padding-bottom: 0 !important;
 }
@@ -3172,8 +3174,8 @@ select {
   position: sticky;
   bottom: 0;
   z-index: 5;
-  margin: 0 -20px -20px;
-  padding: 12px 20px;
+  margin: 0 -37px -21px;
+  padding: 12px 37px;
   background: #ffffff;
   border-top: 1px solid #f3f4f6;
   box-shadow: 0 -6px 16px -12px rgba(17, 24, 39, 0.25);
