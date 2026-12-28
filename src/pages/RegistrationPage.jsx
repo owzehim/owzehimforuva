@@ -1799,6 +1799,8 @@ const registrationMotionCss = `
 :root {
   --reg-page-bg: #ffffff;
   --reg-card-bg: #ffffff;
+  --reg-dialog-bg: #ffffff;
+  --reg-dialog-button-bg: #f3f4f6;
   --reg-field-bg: #ffffff;
   --reg-text: #111827;
   --reg-subtext: #374151;
@@ -1820,6 +1822,8 @@ const registrationMotionCss = `
 html.dark {
   --reg-page-bg: #121212;
   --reg-card-bg: #121212;
+  --reg-dialog-bg: #1c1c1e;
+  --reg-dialog-button-bg: #2c2c2e;
   --reg-field-bg: #121212;
   --reg-text: #f5f5f7;
   --reg-subtext: #c7c7cc;
@@ -2567,10 +2571,9 @@ const s = {
     width: '100%',
     maxWidth: '720px',
     maxHeight: '82dvh',
-    backgroundColor: 'var(--reg-card-bg)',
+    backgroundColor: 'var(--reg-dialog-bg)',
     color: 'var(--reg-text)',
-    borderRadius: '8px',
-    border: '1px solid var(--reg-soft-border)',
+    borderRadius: '16px',
     display: 'flex',
     flexDirection: 'column',
     overflow: 'hidden',
@@ -2599,7 +2602,7 @@ const s = {
   legalCloseButton: {
     border: 'none',
     borderRadius: '9999px',
-    backgroundColor: 'var(--reg-ghost-bg)',
+    backgroundColor: 'var(--reg-dialog-button-bg)',
     color: 'var(--reg-subtext)',
     padding: '8px 12px',
     fontSize: '12px',
@@ -2609,6 +2612,7 @@ const s = {
   legalModalBody: {
     padding: '14px 16px 20px',
     overflowY: 'auto',
+    overscrollBehavior: 'contain',
   },
   legalParagraph: {
     margin: '0 0 10px',
@@ -2635,7 +2639,8 @@ const s = {
     width: '100%',
     maxWidth: '380px',
     backgroundColor: 'var(--reg-card-bg)',
-    borderRadius: '16px',
+    // 12px picture corners + 16px padding.
+    borderRadius: '28px',
     padding: '16px',
     display: 'flex',
     flexDirection: 'column',
@@ -2651,7 +2656,7 @@ const s = {
     position: 'relative',
     width: '100%',
     height: '280px',
-    borderRadius: '14px',
+    borderRadius: '12px',
     overflow: 'hidden',
     backgroundColor: 'var(--reg-text)',
   },

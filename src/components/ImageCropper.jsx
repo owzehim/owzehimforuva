@@ -110,7 +110,7 @@ export function ImageCropper({
         aria-labelledby="image-cropper-title"
         tabIndex={-1}
         onKeyDown={handleDialogKeyDown}
-        className="w-full max-w-sm space-y-3 rounded-2xl bg-white"
+        className="w-full max-w-sm space-y-3 rounded-[28px] bg-white"
       >
         <div className="flex items-center justify-between px-4 pt-4">
           <h3 id="image-cropper-title" className="text-sm font-semibold text-gray-900">이미지 자르기</h3>
@@ -120,7 +120,7 @@ export function ImageCropper({
             className="p-1 text-gray-400 hover:text-gray-600"
             aria-label="닫기"
           >
-            <X size={20} />
+            <X size={20} weight="bold" />
           </button>
         </div>
 

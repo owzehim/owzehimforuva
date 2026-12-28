@@ -136,7 +136,7 @@ export default function ReviewCriteriaEditor({ value, onChange, changed }) {
 
       <div className="mt-2 space-y-2">
         {rows.map((row, index) => (
-          <div key={index} className={'flex items-center gap-2 rounded-xl border border-gray-100 bg-white p-2 ' + (custom ? '' : 'opacity-60')}>
+          <div key={index} className={'flex items-center gap-2 rounded-[17px] border border-gray-100 bg-white p-2 ' + (custom ? '' : 'opacity-60')}>
             <button
               type="button"
               disabled={!custom}

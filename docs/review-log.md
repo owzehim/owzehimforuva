@@ -17,6 +17,39 @@
 
 ---
 
+## 2026-12-28 — 관리자 수정 창 아래쪽 버튼 줄 모양
+
+- **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **바꾼 파일**: `src/index.css`, `src/components/EditPopup.jsx`, `tests/polishFixes.test.js`
+- **무엇을**: 수정 완료·취소 버튼 줄이 창 전체 너비를 채우고 창의 둥근 모서리를 따라감. 컴퓨터에서 이 모서리를 가리던 스크롤 막대를 숨김(스크롤 동작은 그대로임).
+- **왜**: 버튼 줄의 각진 모서리가 둥근 상자 밖으로 튀어나와 보였음(운영자 확인).
+- **확인 방법**: 관리자 화면에서 멤버·이벤트·장소의 수정 버튼을 눌러 창 아래쪽을 확인. 라이트·다크 모드 모두.
+- **배포·설정 필요 사항**: 없음(화면만 바뀜, Edge Function 배포 불필요).
+- **영향 범위 / 위험**: 모양만 해당. 되돌리려면 커밋을 revert.
+
+---
+
+## 2026-12-28 — 화면 다듬기 (모서리·아이콘·사진 테두리·다크 모드), 관리자 수정 창 가운데 표시
+
+- **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **바꾼 파일**: `src/index.css`, `src/lib/mapCategories.js`, `src/pages/`(Admin, LegalConsent, Member, Public, Registration, Settings), `src/components/`(BugReportDialog, EditPopup, GoodToKnowNotesPanel, ImageCropper, InstallBanner, ProfilePhotoSheet, ReviewModal, SpotCard, UsernameDialog, admin/ReviewCriteriaEditor), `src/features/stampCard/components/`(StampCardEditPanel, StampCardMemberPanel), `tests/polishFixes.test.js`(새 파일)
+- **무엇을**:
+  - 사진 자르기 창 3개의 모서리를 바깥 28px·안쪽 12px로 통일함. 관리자 평가 항목 줄은 17px.
+  - 약관 전문 창 3곳(회원가입, 재동의, 설정)의 모양을 통일함(16px, 테두리 없음, 다크 모드 배경 동일).
+  - 앱 설치 안내와 설정의 카메라 배지가 다크 모드를 따름.
+  - 장소·이벤트 사진에 1px의 옅은 테두리를 넣어 밝은 사진이 배경에 묻히지 않게 함.
+  - 관리자 화면의 글자 기호(✕, 🎨, ★ 등)를 Phosphor 아이콘으로 바꿈. 화면 문구는 그대로임. 일부 닫기·체크 아이콘을 굵게 함.
+  - 창 안에서 끝까지 스크롤해도 뒤 화면이 움직이지 않음.
+  - 관리자 수정 창(멤버·이벤트·장소)이 휴대폰에서도 아래에서 올라오지 않고 화면 가운데에 뜸. 닫는 방법은 그대로임(X, 취소, Esc). 다크 모드에서 흰색으로 남던 아래쪽 버튼 줄도 어둡게 함.
+  - 관리자 화면 위쪽 탭(멤버 관리, 이벤트, 장소 등) 아래의 가로 스크롤 막대를 숨김. 옆으로 밀어 넘기는 동작은 그대로임.
+  - 카테고리 아이콘을 색상별 3벌에서 1벌로 줄임(보이는 색은 같음).
+- **왜**: 화면 품질 점검에서 나온 11개 항목(운영자 승인)과 운영자 요청(관리자 수정 창, 탭 스크롤 막대).
+- **확인 방법**: `npm test`, `npm run lint`, `npm run build`, `npm test -- tests/polishFixes.test.js`. 로컬 브라우저에서 시험용 데이터로 바뀐 화면을 확인함. 실제 휴대폰에서는 확인하지 않음.
+- **배포·설정 필요 사항**: 없음(화면만 바뀜, Edge Function 배포 불필요).
+- **영향 범위 / 위험**: 모양만 해당. 되돌리려면 커밋을 revert.
+
+---
+
 ## 2026-12-28 — 접근성 개선 (키보드·스크린 리더·동작 줄이기)
 
 - **브랜치 / PR**: `dev` → `main` (PR 예정)

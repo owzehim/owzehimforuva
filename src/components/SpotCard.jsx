@@ -675,7 +675,9 @@ function SpotImageThumbnail({ url, index, onTap, darkMode, placeName }) {
         fetchPriority={index === 0 ? 'high' : 'low'}
         onLoad={revealImage}
         onError={() => setLoaded(true)}
+        className="photo-outline"
         style={{
+          borderRadius: 'inherit',
           position: 'relative',
           zIndex: 1,
           width: '100px',

@@ -180,6 +180,7 @@ export default function ReviewModal({
           paddingBottom: 'calc(env(safe-area-inset-bottom) + 16px)',
           maxHeight: '92dvh',
           overflowY: 'auto',
+          overscrollBehavior: 'contain',
           transform: visible ? 'translate3d(0, 0, 0)' : 'translate3d(0, 104%, 0)',
           transition: visible
             ? 'transform 0.48s cubic-bezier(0.22, 1, 0.36, 1)'

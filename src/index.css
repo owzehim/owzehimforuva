@@ -968,7 +968,8 @@ html:not(.dark) .text-gray-400 {
     height: auto;
     max-width: 100%;
     max-height: 100%;
-    border: 1px solid rgba(107, 114, 128, 0.22);
+    outline: 1px solid var(--photo-outline);
+    outline-offset: -1px;
     border-radius: 20px;
     object-fit: contain;
     box-shadow: 0 10px 28px rgba(17, 24, 39, 0.12);
@@ -3052,6 +3053,51 @@ select {
 
 /* Membership card: keyboard and screen reader control over the card. Touches
    and clicks pass through to the card itself. */
+/* A hairline keeps pale photos from blending into the card behind them. */
+:root {
+  --photo-outline: oklch(0 0 0 / 0.1);
+}
+
+:root.dark {
+  --photo-outline: oklch(1 0 0 / 0.1);
+}
+
+.photo-outline {
+  outline: 1px solid var(--photo-outline);
+  outline-offset: -1px;
+}
+
+.event-photo-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  outline: 1px solid var(--photo-outline);
+  outline-offset: -1px;
+  pointer-events: none;
+}
+
+.install-banner {
+  --install-bg: #ffffff;
+  --install-panel: #f5f5f5;
+  --install-text: #111111;
+  --install-subtext: #555555;
+  --install-muted: #999999;
+  --install-strong: #111111;
+  --install-on-strong: #ffffff;
+}
+
+.dark .install-banner {
+  --install-bg: #1c1c1e;
+  --install-panel: #2c2c2e;
+  --install-text: #f5f5f7;
+  --install-subtext: #c7c7cc;
+  --install-muted: #a1a1aa;
+  --install-strong: #f5f5f7;
+  --install-on-strong: #121212;
+}
+
 .membership-card-flip-button {
   position: absolute;
   inset: 12px;
@@ -3117,7 +3163,9 @@ select {
   padding: 6px 10px !important;
 }
 
-/* Admin edit popups: 수정 완료 / 취소 stay pinned to the bottom while the form scrolls. */
+/* Admin edit popups: 수정 완료 / 취소 stay pinned to the bottom while the form scrolls.
+   The bar spans the whole popup, so the popup's rounded corners clip it. It has
+   to cancel the scroller's 16px, the form box's 1px border and its 20px padding. */
 .admin-edit-popup .admin-edit-scroll:has(.admin-edit-actions) {
   padding-bottom: 0 !important;
 }
@@ -3126,11 +3174,16 @@ select {
   position: sticky;
   bottom: 0;
   z-index: 5;
-  margin: 0 -20px -20px;
-  padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
+  margin: 0 -37px -21px;
+  padding: 12px 37px;
   background: #ffffff;
   border-top: 1px solid #f3f4f6;
   box-shadow: 0 -6px 16px -12px rgba(17, 24, 39, 0.25);
+}
+
+.dark .admin-edit-popup .admin-edit-actions {
+  background: #121212;
+  border-top-color: #2c2c2e;
 }
 
 .admin-edit-popup .admin-edit-actions > button {

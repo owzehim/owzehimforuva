@@ -5,7 +5,7 @@ import { sanitizeRichText } from '../lib/sanitizeHtml'
 import LoadingIndicator from '../components/LoadingIndicator'
 import { useNavigate } from 'react-router-dom'
 import { ImageCropper } from '../components/ImageCropper'
-import { Plus, MapPin, Ticket, StarFour, UserCircle, CaretDown, CaretLeft, CaretRight } from '@phosphor-icons/react'
+import { Plus, MapPin, Ticket, StarFour, UserCircle, CaretDown, CaretLeft, CaretRight, ArrowLeft, Folder, Lightbulb, Palette, Scissors, Star, X } from '@phosphor-icons/react'
 import StampCardEditPanel from '../features/stampCard/components/StampCardEditPanel'
 import StampCardMemberPanel from '../features/stampCard/components/StampCardMemberPanel'
 import { fetchConfigBySpot } from '../features/stampCard/api/config'
@@ -282,16 +282,17 @@ export default function AdminPage() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate('/member')}
-            className="text-sm text-gray-500 hover:text-gray-700"
+            className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700"
           >
-            ← 내 QR
+            <ArrowLeft size={14} aria-hidden="true" />
+            내 QR
           </button>
           <h1 className="font-bold text-gray-900">관리자 패널</h1>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="bg-white border-b border-gray-100 px-4 flex gap-1 overflow-x-auto">
+      <div className="bg-white border-b border-gray-100 px-4 flex gap-1 overflow-x-auto scrollbar-hidden">
         {[
           { key: 'members', label: '멤버 관리' },
           { key: 'events', label: '이벤트' },
@@ -795,7 +796,7 @@ function ReportsTab() {
               </div>
               <button type="button" onClick={() => setNoticeDraft(null)} aria-label="닫기" className="rounded-lg px-3 py-2 text-gray-500 hover:bg-gray-100">닫기</button>
             </header>
-            <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-4 md:grid-cols-2 md:p-5">
+            <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto overscroll-contain p-4 md:grid-cols-2 md:p-5">
               <div className="space-y-3">
                 <p className="break-all text-xs text-gray-500">받는 사람: {noticeDraft.recipient}</p>
                 <label className="block text-sm font-medium text-gray-700">
@@ -962,7 +963,7 @@ function RichEditor({ value, onChange, placeholder, label, rows = 3 }) {
             aria-expanded={showColors}
             className="text-xs px-2 py-1 bg-white border border-gray-200 rounded hover:bg-gray-100"
           >
-            🎨
+            <Palette size={16} aria-hidden="true" />
           </button>
           {showColors && (
             <div
@@ -990,7 +991,7 @@ function RichEditor({ value, onChange, placeholder, label, rows = 3 }) {
           aria-label="서식 지우기"
           className="text-xs px-2 py-1 bg-white border border-gray-200 rounded hover:bg-gray-100 text-gray-500"
         >
-          ✕
+          <X size={16} aria-hidden="true" />
         </button>
       </div>
       <div
@@ -1107,9 +1108,7 @@ function ImageUploadPanel({
                 />
               </button>
               <div className="absolute inset-x-0 top-0 h-20 bg-black/0 group-hover:bg-black/30 rounded-lg transition-colors pointer-events-none flex items-center justify-center">
-                <span className="text-white text-xs font-semibold opacity-0 group-hover:opacity-100 drop-shadow">
-                  ✂️
-                </span>
+                <Scissors size={18} weight="bold" aria-hidden="true" className="text-white opacity-0 group-hover:opacity-100 drop-shadow" />
               </div>
               <button
                 type="button"
@@ -1117,7 +1116,7 @@ function ImageUploadPanel({
                 aria-label={`사진 ${idx + 1} 삭제`}
                 className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs hover:bg-red-600 z-10"
               >
-                ✕
+                <X size={12} weight="bold" aria-hidden="true" />
               </button>
               {existingUrls.length > 1 && (
                 <div className="mt-1 flex justify-between">
@@ -1156,7 +1155,7 @@ function ImageUploadPanel({
                 aria-label={`새 사진 ${idx + 1} 삭제`}
                 className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs hover:bg-red-600"
               >
-                ✕
+                <X size={12} weight="bold" aria-hidden="true" />
               </button>
             </div>
           ))}
@@ -1164,15 +1163,16 @@ function ImageUploadPanel({
       )}
 
       {existingUrls?.length > 0 && (
-        <p className="text-xs text-gray-400">
-          💡 기존 사진을 탭하면 자르기 · 드래그로 순서 변경
+        <p className="flex items-center gap-1 text-xs text-gray-400">
+          <Lightbulb size={14} className="flex-shrink-0" aria-hidden="true" />
+          기존 사진을 탭하면 자르기 · 드래그로 순서 변경
         </p>
       )}
 
       <div className="flex gap-2">
         <label className="flex-1 cursor-pointer">
           <div className="border-2 border-dashed border-gray-300 rounded-lg px-3 py-3 text-center hover:border-gray-400 transition-colors">
-            <p className="text-xs font-medium text-gray-600">📁 그냥 업로드</p>
+            <p className="flex items-center justify-center gap-1 text-xs font-medium text-gray-600"><Folder size={14} aria-hidden="true" />그냥 업로드</p>
             <p className="text-xs text-gray-400 mt-0.5">자르기 없이</p>
           </div>
           <input
@@ -1185,7 +1185,7 @@ function ImageUploadPanel({
         </label>
         <label className="flex-1 cursor-pointer">
           <div className="border-2 border-dashed border-blue-300 rounded-lg px-3 py-3 text-center hover:border-blue-400 transition-colors">
-            <p className="text-xs font-medium text-blue-600">✂️ 자르기 업로드</p>
+            <p className="flex items-center justify-center gap-1 text-xs font-medium text-blue-600"><Scissors size={14} aria-hidden="true" />자르기 업로드</p>
             <p className="text-xs text-gray-400 mt-0.5">비율 선택 후 자르기</p>
           </div>
           <input
@@ -2418,9 +2418,10 @@ function EventsTab() {
           {showArchivedList ? (
             <button
               onClick={() => setShowArchivedList(false)}
-              className="bg-green-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-green-700 whitespace-nowrap"
+              className="flex items-center gap-1 bg-green-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-green-700 whitespace-nowrap"
             >
-              ← 이벤트 목록
+              <ArrowLeft size={14} aria-hidden="true" />
+              이벤트 목록
             </button>
           ) : (
             <button
@@ -3524,8 +3525,9 @@ function RestaurantsTab() {
                           </p>
                         )}
                         {r.rating > 0 && (
-                          <p className="text-xs text-amber-500 mt-0.5">
-                            ★ {r.rating}
+                          <p className="flex items-center gap-1 text-xs text-amber-500 mt-0.5">
+                            <Star size={12} weight="fill" aria-hidden="true" />
+                            {r.rating}
                           </p>
                         )}
                       </div>

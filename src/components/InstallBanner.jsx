@@ -64,10 +64,10 @@ export default function InstallBanner() {
   if (isInStandaloneMode() || !show || isEmailConfirmation) return null;
 
   return (
-    <div data-update-wait style={styles.overlay}>
+    <div data-update-wait className="install-banner" style={styles.overlay}>
       <div style={styles.banner}>
         <button onClick={dismiss} style={styles.closeBtn} aria-label="닫기">
-          <X size={20} color="#999" />
+          <X size={20} weight="bold" color="var(--install-muted)" />
         </button>
 
         <div style={styles.iconWrapper}>
@@ -136,7 +136,7 @@ const styles = {
     padding: "0 0 env(safe-area-inset-bottom)",
   },
   banner: {
-    backgroundColor: "#fff",
+    backgroundColor: "var(--install-bg)",
     borderRadius: "20px 20px 0 0",
     padding: "24px 20px 32px",
     width: "100%",
@@ -175,16 +175,16 @@ const styles = {
     fontSize: "20px",
     fontWeight: "700",
     margin: 0,
-    color: "#111",
+    color: "var(--install-text)",
   },
   subtitle: {
     fontSize: "14px",
-    color: "#555",
+    color: "var(--install-subtext)",
     margin: "0 0 20px",
     lineHeight: "1.5",
   },
   iosGuide: {
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "var(--install-panel)",
     borderRadius: "12px",
     padding: "14px 16px",
     marginBottom: "16px",
@@ -198,8 +198,8 @@ const styles = {
     gap: "8px 10px",
   },
   stepNum: {
-    backgroundColor: "#000",
-    color: "#fff",
+    backgroundColor: "var(--install-strong)",
+    color: "var(--install-on-strong)",
     borderRadius: "50%",
     width: "22px",
     height: "22px",
@@ -212,7 +212,7 @@ const styles = {
   },
   stepContent: {
     fontSize: "14px",
-    color: "#333",
+    color: "var(--install-text)",
     display: "flex",
     alignItems: "center",
     flexWrap: "wrap",
@@ -227,8 +227,8 @@ const styles = {
   installBtn: {
     width: "100%",
     padding: "14px",
-    backgroundColor: "#111",
-    color: "#fff",
+    backgroundColor: "var(--install-strong)",
+    color: "var(--install-on-strong)",
     border: "none",
     borderRadius: "12px",
     fontSize: "15px",
@@ -243,7 +243,7 @@ const styles = {
   laterBtn: {
     background: "none",
     border: "none",
-    color: "#999",
+    color: "var(--install-muted)",
     fontSize: "14px",
     cursor: "pointer",
     padding: "4px",

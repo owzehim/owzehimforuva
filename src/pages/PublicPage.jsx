@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useState, useEffect, useMemo, useRef } fro
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { SpotCard } from '../components/SpotCard'
-import { MAP_CATEGORIES, CATEGORY_ICONS_WHITE, CATEGORY_ICONS_ORANGE, CATEGORY_ICONS_BLACK } from '../lib/mapCategories'
+import { MAP_CATEGORIES, CATEGORY_ICONS } from '../lib/mapCategories'
 import { getVisibleMapCategories } from '../lib/mapCategoryVisibility'
 import { MapPin, Lock, ForkKnife, CalendarDots, Users, Pause, Play } from '@phosphor-icons/react'
 import { primeStoreReviewSummaries } from '../hooks/useStoreReviewSummary'
@@ -264,12 +264,6 @@ function PublicMapTab({ restaurants, active }) {
   {visibleCategories.map((cat) => {
     const isActive = selectedCategory === cat
 
-    const iconSvg = isActive
-      ? darkMode
-        ? CATEGORY_ICONS_BLACK[cat]   // dark mode: black icon
-        : CATEGORY_ICONS_WHITE[cat]   // light mode: white icon (as before)
-      : CATEGORY_ICONS_ORANGE[cat]
-
     const activeTextClass = darkMode ? 'text-[#121212]' : 'text-white'
 
     return (
@@ -293,6 +287,7 @@ function PublicMapTab({ restaurants, active }) {
         }}
       >
         <span
+          className={isActive ? undefined : 'text-[#f97316]'}
           style={{
             width: 16,
             height: 16,
@@ -300,7 +295,7 @@ function PublicMapTab({ restaurants, active }) {
             alignItems: 'center',
             justifyContent: 'center',
           }}
-          dangerouslySetInnerHTML={{ __html: iconSvg }}
+          dangerouslySetInnerHTML={{ __html: CATEGORY_ICONS[cat] }}
         />
         {cat}
       </button>
@@ -311,15 +306,11 @@ function PublicMapTab({ restaurants, active }) {
       {filtered.length === 0 ? (
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center">
-            {(() => {
-              const iconSvg = CATEGORY_ICONS_ORANGE[selectedCategory]
-              return (
-                <div
-                  style={{ width: 32, height: 32, margin: '0 auto 8px' }}
-                  dangerouslySetInnerHTML={{ __html: iconSvg }}
-                />
-              )
-            })()}
+            <div
+              className="text-[#f97316]"
+              style={{ width: 32, height: 32, margin: '0 auto 8px' }}
+              dangerouslySetInnerHTML={{ __html: CATEGORY_ICONS[selectedCategory] }}
+            />
             <p className="text-gray-500 text-sm">등록된 장소가 없습니다.</p>
           </div>
         </div>

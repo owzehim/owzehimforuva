@@ -109,7 +109,7 @@ export default function StampCardMemberPanel({ restaurantId, spotName, totalStam
       </div>
 
       {/* Body */}
-      <div className="flex-1 overflow-y-auto px-4 py-4">
+      <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4">
         {loading ? (
           <div className="flex justify-center mt-16">
             <div className="w-8 h-8 border-4 border-gray-200 border-t-orange-500 rounded-full animate-spin" />
