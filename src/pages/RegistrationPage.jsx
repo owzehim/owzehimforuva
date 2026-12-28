@@ -2022,25 +2022,28 @@ const s = {
   },
   stageOneFieldStart: {
     position: 'absolute',
-    top: '134px',
+    '--registration-field-top': '134px',
+    top: 'var(--registration-field-top)',
     left: 0,
     right: 0,
   },
   compactStageOneFieldStart: {
-    top: '96px',
+    '--registration-field-top': '96px',
   },
   stageTwoFieldStart: {
     position: 'absolute',
-    top: '141px',
+    '--registration-field-top': '141px',
+    top: 'var(--registration-field-top)',
     left: 0,
     right: 0,
   },
   compactStageTwoFieldStart: {
-    top: '102px',
+    '--registration-field-top': '102px',
   },
   accountProfileSlot: {
     position: 'absolute',
-    top: '80px',
+    '--registration-field-top': '80px',
+    top: 'var(--registration-field-top)',
     left: 0,
     right: 0,
     display: 'flex',
@@ -2048,12 +2051,13 @@ const s = {
   },
   accountFieldStart: {
     position: 'absolute',
-    top: '204px',
+    '--registration-field-top': '204px',
+    top: 'var(--registration-field-top)',
     left: 0,
     right: 0,
   },
   compactAccountFieldStart: {
-    top: '176px',
+    '--registration-field-top': '176px',
   },
   aboutTopGrid: {
     display: 'grid',
