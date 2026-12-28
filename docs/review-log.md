@@ -32,7 +32,7 @@
 
 ## 2026-12-28 — 캠퍼스 사진을 출처가 확인된 사진으로 교체 (LEG-03)
 
-- **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **브랜치 / PR**: `dev` → `main` (PR #128)
 - **항목**: CITS 5차 보고서 LEG-03 (일부)
 - **바꾼 파일**: `src/pages/PublicPage.jsx`, `docs/photo-sources.md`(새 파일), `public/PublicPage_MembershipTab_Images/`의 `uva-campus-1.webp`, `uva-campus-3.webp` 삭제, `uva-campus-roeterseiland.webp` 추가
 - **무엇을**: 출처를 확인할 수 없는 캠퍼스 사진 2장을 빼고, Unsplash 라이선스의 Roeterseiland 캠퍼스 사진 1장을 넣었습니다. 문구는 그대로입니다.
