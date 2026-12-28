@@ -154,9 +154,9 @@ export default function EmailConfirmedPage() {
     : isSuccess
       ? (isEnglish ? copy.successMessageEn : copy.successMessage)
       : visibleStatus === 'registration_error'
-        ? '로그인해 주시면 가입 절차를 다시 시도합니다. 문제가 지속되면 지원팀으로 문의해 주세요.'
+        ? '로그인해 주시면 가입 절차를 다시 시도합니다. 문제가 지속되면 운영진에게 문의해 주세요.'
         : visibleStatus === 'email_change_error'
-          ? '페이지를 새로고침해 다시 시도해 주세요. 문제가 계속되면 지원팀에 문의해 주세요.'
+          ? '페이지를 새로고침해 다시 시도해 주세요. 문제가 계속되면 운영진에게 문의해 주세요.'
         : copy.errorMessage
 
   return (
