@@ -1,5 +1,5 @@
 // OPS-17: a new app version has finished downloading and is waiting.
-// main.jsx reports it here; the UpdatePrompt card shows it. During a session
+// main.jsx reports it here; the UpdatePrompt sheet shows it. During a session
 // the app only switches versions when the member taps 업데이트. A start of the
 // app (opened again or reloaded) switches by itself: src/lib/startupUpdate.js.
 
@@ -28,12 +28,30 @@ export function applyWaitingUpdate() {
   return true
 }
 
-// Screens where the card must not appear: staff look at the scan result, and
-// sign-in, sign-up, password and policy screens must not be interrupted.
-const HIDDEN_PATHS = ['/scan', '/login', '/register', '/reset-password', '/settings/password', '/legal-consent', '/email-confirmed']
+// The sheet covers the screen, so it only opens on the main screens. Staff
+// look at the scan result, and sign-in, sign-up, settings, admin and policy
+// screens must not be interrupted.
+const PROMPT_PATHS = ['/member', '/public']
 
-export function isUpdatePromptHiddenOn(pathname) {
-  return HIDDEN_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`))
+export function isUpdatePromptAllowedOn(pathname) {
+  return PROMPT_PATHS.includes(pathname.replace(/(.)\/$/, '$1'))
+}
+
+// Not now: another popup, the policy screen, a loading screen, the check-in
+// camera, or a part of the page that asks to wait (data-update-wait: the
+// welcome slides, a raised membership card, the events tab, the install sheet).
+const BUSY_SELECTOR = [
+  '[aria-modal="true"]',
+  '[data-legal-consent-screen]',
+  '.app-loading-spinner',
+  '#qr-scanner-container',
+  '[data-update-wait]',
+].join(',')
+
+export function isScreenBusy(doc = globalThis.document) {
+  if (doc.visibilityState === 'hidden') return true
+  if (doc.activeElement?.matches?.('input, textarea, select, [contenteditable="true"]')) return true
+  return Boolean(doc.querySelector(BUSY_SELECTOR))
 }
 
 // ── Loading the newest version on purpose ─────────────────────────────────

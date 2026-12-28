@@ -30,7 +30,7 @@ function renderApp() {
 function startServiceWorker() {
   // Updates download quietly. A start of the app (opened again or reloaded)
   // switches to the newest version (src/lib/startupUpdate.js). Later in a
-  // session the UpdatePrompt card (OPS-17) asks first: a member who is busy
+  // session the UpdatePrompt sheet (OPS-17) asks first: a member who is busy
   // is never reloaded without tapping 업데이트.
   const applyIfStillStarting = createStartupUpdateWindow()
   const updateSW = registerSW({

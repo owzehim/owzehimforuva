@@ -11,7 +11,7 @@
 //   2. Right after start: if a newer version finishes downloading within
 //      STARTUP_WINDOW_MS and the member has not touched or typed anything yet,
 //      switch to it as well.
-// Later in a session the UpdatePrompt card still asks first, and the next
+// Later in a session the UpdatePrompt sheet still asks first, and the next
 // start applies it anyway.
 
 export const STARTUP_RELOAD_FLAG = 'uvain:startup-update-reload'
@@ -79,7 +79,7 @@ export async function switchToWaitingVersionOnStart({
  * Step 2. Returns a function to call when a new version is waiting. It applies
  * the version (and returns true) only while the app has just started and the
  * member has not interacted yet; otherwise it returns false and the caller
- * shows the UpdatePrompt card as before.
+ * shows the UpdatePrompt sheet as before.
  */
 export function createStartupUpdateWindow({
   target = globalThis.window,

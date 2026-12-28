@@ -1,104 +1,110 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { ArrowsClockwise, CircleNotch } from '@phosphor-icons/react'
-import { applyWaitingUpdate, isUpdatePromptHiddenOn, isUpdateReady, onUpdateReady } from '../lib/appUpdate.js'
-import { MEMBER_CARD_WIDTH } from '../lib/memberCardWidth.js'
+import { applyWaitingUpdate, isScreenBusy, isUpdatePromptAllowedOn, isUpdateReady, onUpdateReady } from '../lib/appUpdate.js'
+import { useModalFocus } from '../hooks/useModalFocus.js'
 
-// OPS-17: "새로운 업데이트가 있습니다" card. Shows once a new version is waiting;
-// 나중에 hides it until the app is opened again; 업데이트 switches versions.
+const CHECK_MS = 1000
+const RELOAD_WAIT_MS = 10_000
+
+// OPS-17: "새로운 업데이트가 있습니다" sheet. Opens once a new version is
+// waiting and the member is on a main screen with nothing else going on.
+// 나중에 (or a tap outside) hides it until the app is opened again, which
+// installs the update anyway; 업데이트 switches versions now.
 export default function UpdatePrompt() {
   const location = useLocation()
   const [ready, setReady] = useState(() => isUpdateReady())
   const [dismissed, setDismissed] = useState(false)
-  const [updating, setUpdating] = useState(false)
-  const [legalConsentOpen, setLegalConsentOpen] = useState(false)
-  const [cardWidth, setCardWidth] = useState(null)
+  const [open, setOpen] = useState(false)
+  const allowed = isUpdatePromptAllowedOn(location.pathname)
+  const waiting = ready && !dismissed && !open && allowed
 
   useEffect(() => onUpdateReady(setReady), [])
 
-  // The policy-acceptance screen can appear on any route; it marks itself.
+  // Two quiet checks in a row, so it never opens between two popups.
   useEffect(() => {
-    if (typeof MutationObserver === 'undefined') return undefined
-    const check = () => setLegalConsentOpen(Boolean(document.querySelector('[data-legal-consent-screen]')))
-    check()
-    const observer = new MutationObserver(check)
-    observer.observe(document.body, { childList: true, subtree: true })
-    return () => observer.disconnect()
+    if (!waiting) return undefined
+    let quietChecks = 0
+    const timer = window.setInterval(() => {
+      quietChecks = isScreenBusy() ? 0 : quietChecks + 1
+      if (quietChecks >= 2) setOpen(true)
+    }, CHECK_MS)
+    return () => window.clearInterval(timer)
+  }, [waiting])
+
+  if (!open || !allowed) return null
+  return <UpdateSheet onClose={() => { setOpen(false); setDismissed(true) }} />
+}
+
+function UpdateSheet({ onClose }) {
+  const sheetRef = useRef(null)
+  const [shown, setShown] = useState(false)
+  const [updating, setUpdating] = useState(false)
+  const later = () => { if (!updating) onClose() }
+  const handleKeyDown = useModalFocus(sheetRef, later, { closeOnEscape: !updating })
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setShown(true))
+    return () => window.cancelAnimationFrame(frame)
   }, [])
 
-  // Match the membership card's width: measure it when it is on screen,
-  // otherwise use the same width formula the card uses.
+  // The page normally reloads right away. If it does not, never leave the
+  // member stuck behind the sheet.
+  const closeRef = useRef(onClose)
+  useEffect(() => { closeRef.current = onClose })
   useEffect(() => {
-    if (!ready) return undefined
-    const measure = () => {
-      const frame = document.querySelector('.my-membership-card-frame')
-      const width = frame?.getBoundingClientRect().width
-      setCardWidth(width && width > 0 ? Math.round(width) : null)
-    }
-    measure()
-    window.addEventListener('resize', measure)
-    window.addEventListener('orientationchange', measure)
-    const frame = document.querySelector('.my-membership-card-frame')
-    const observer = typeof ResizeObserver !== 'undefined' && frame ? new ResizeObserver(measure) : null
-    if (observer && frame) observer.observe(frame)
-    return () => {
-      window.removeEventListener('resize', measure)
-      window.removeEventListener('orientationchange', measure)
-      observer?.disconnect()
-    }
-  }, [ready, location.pathname])
-
-  if (!ready || dismissed || legalConsentOpen || isUpdatePromptHiddenOn(location.pathname)) return null
-
-  const aboveTabs = location.pathname === '/member' || location.pathname === '/public'
+    if (!updating) return undefined
+    const timer = window.setTimeout(() => closeRef.current(), RELOAD_WAIT_MS)
+    return () => window.clearTimeout(timer)
+  }, [updating])
 
   const update = () => {
     if (updating) return
     setUpdating(true)
-    if (!applyWaitingUpdate()) setUpdating(false)
+    if (!applyWaitingUpdate()) onClose()
   }
 
+  // Same look as the confirmation sheets (FeedbackProvider).
+  const buttonClass = 'h-[50px] w-full rounded-full text-[15px] font-semibold disabled:opacity-50'
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="fixed left-1/2 -translate-x-1/2 rounded-2xl border border-gray-200 bg-white p-3 shadow-[0_2px_12px_rgba(0,0,0,0.06)] dark:border-[#2c2c2e] dark:shadow-none dark:bg-[#1c1c1e]"
-      style={{
-        width: cardWidth ? `${cardWidth}px` : MEMBER_CARD_WIDTH,
-        bottom: aboveTabs
-          ? 'calc(env(safe-area-inset-bottom) + 108px)'
-          : 'calc(env(safe-area-inset-bottom) + 16px)',
-        zIndex: 1100,
-      }}
-    >
-      <div className="flex items-center gap-3">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-orange-50 text-orange-600 dark:bg-orange-950/40 dark:text-orange-400">
+    <div className="uvain-dialog-layer fixed inset-0" style={{ zIndex: 2100 }}>
+      <div
+        className="absolute inset-0 bg-gray-900/45 transition-opacity duration-200"
+        style={{ opacity: shown ? 1 : 0 }}
+        onClick={later}
+        aria-hidden="true"
+      />
+      <div
+        ref={sheetRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="update-sheet-title"
+        onKeyDown={handleKeyDown}
+        className="uvain-sheet absolute bottom-0 left-1/2 w-full max-w-[480px] rounded-t-3xl bg-white px-5 pt-[26px] text-center shadow-xl outline-none transition-transform duration-300 dark:bg-[#1f1f22]"
+        style={{
+          transform: `translate(-50%, ${shown ? '0' : '100%'})`,
+          paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 24px)',
+          transitionTimingFunction: 'cubic-bezier(0.4,0,0.2,1)',
+        }}
+      >
+        <div className="mx-auto mb-3.5 flex h-14 w-14 items-center justify-center rounded-full bg-orange-50 text-orange-600 dark:bg-orange-500/15 dark:text-orange-400">
           {updating
-            ? <CircleNotch size={18} className="animate-spin" aria-hidden="true" />
-            : <ArrowsClockwise size={18} aria-hidden="true" />}
+            ? <CircleNotch size={28} className="animate-spin" aria-hidden="true" />
+            : <ArrowsClockwise size={28} aria-hidden="true" />}
         </div>
-        <p className="text-sm font-semibold text-gray-900 dark:text-white">
+        <h2 id="update-sheet-title" aria-live="polite" className="break-keep text-lg font-bold leading-snug text-gray-900 dark:text-white">
           {updating ? '업데이트 중…' : '새로운 업데이트가 있습니다'}
-        </p>
-      </div>
-      {!updating && (
-        <div className="mt-3 flex gap-2">
-          <button
-            type="button"
-            onClick={() => setDismissed(true)}
-            className="flex-1 rounded-full border border-gray-200 py-2 text-[13px] text-gray-600 dark:border-[#3a3a3c] dark:text-gray-300"
-          >
-            나중에
-          </button>
-          <button
-            type="button"
-            onClick={update}
-            className="flex-1 rounded-full bg-orange-500 py-2 text-[13px] font-semibold text-white"
-          >
+        </h2>
+        <div className="mt-5 flex flex-col gap-2.5">
+          <button type="button" disabled={updating} onClick={update} className={`${buttonClass} bg-orange-500 text-white active:bg-orange-600`}>
             업데이트
           </button>
+          <button type="button" disabled={updating} onClick={later} className={`${buttonClass} bg-gray-100 text-gray-900 active:bg-gray-200 dark:bg-[#2c2c2e] dark:text-white`}>
+            나중에
+          </button>
         </div>
-      )}
+      </div>
     </div>
   )
 }

@@ -242,6 +242,7 @@ export default function MemberPage({ userId: sessionUserId, userEmail, isAdmin }
 
   return (
     <div
+      data-update-wait={welcomeSlidesOpen || qrCardLifted || activeTab === 'events' ? '' : undefined}
       className={`member-app-shell viewport-height-shell relative flex flex-col bg-white overflow-hidden dark:bg-[#121212] ${lockInteractions ? 'dev-no-selection' : ''}`}
       style={{ height: '100dvh', touchAction: lockInteractions ? 'pan-x pan-y pinch-zoom' : undefined }}
     >

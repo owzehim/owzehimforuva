@@ -64,7 +64,7 @@ export default function InstallBanner() {
   if (isInStandaloneMode() || !show || isEmailConfirmation) return null;
 
   return (
-    <div style={styles.overlay}>
+    <div data-update-wait style={styles.overlay}>
       <div style={styles.banner}>
         <button onClick={dismiss} style={styles.closeBtn} aria-label="닫기">
           <X size={20} color="#999" />
