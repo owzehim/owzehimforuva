@@ -165,7 +165,7 @@ export default function PublicPage() {
       <div
         className="app-landscape-bottom-tabs bg-white flex flex-shrink-0 select-none dark:bg-[#121212]"
         style={{
-          paddingBottom: PUBLIC_BOTTOM_TAB_PADDING,
+          paddingBottom: 'var(--bottom-tab-padding)',
           userSelect: 'none',
           WebkitUserSelect: 'none',
           WebkitTapHighlightColor: 'transparent',
