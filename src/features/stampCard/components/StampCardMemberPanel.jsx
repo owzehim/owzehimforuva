@@ -82,6 +82,7 @@ export default function StampCardMemberPanel({ restaurantId, spotName, totalStam
       aria-label={`${spotName} 스탬프 관리`}
       tabIndex={-1}
       onKeyDown={handleDialogKeyDown}
+      className="slide-motion"
       style={{
         outline: 'none',
         position: 'fixed',
@@ -263,7 +264,7 @@ function MemberRow({ member, isAdmin, stampState, latestReward, totalStamps, res
               className="flex-1 py-1.5 rounded-lg text-sm font-semibold text-white"
               style={{ background: submitting ? '#6b7280' : '#f97316' }}
             >
-              {submitting ? '추가 중...' : '확인'}
+              {submitting ? '추가 중…' : '확인'}
             </button>
             <button
               onClick={() => { setAddOpen(false); setNote(''); setDate(todayString()) }}

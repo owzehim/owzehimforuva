@@ -258,8 +258,8 @@ function Dialog({ dialog, onResolve }) {
         aria-labelledby={titleId}
         aria-describedby={message ? messageId : undefined}
         className={centered
-          ? 'uvain-dialog outline-none absolute left-1/2 top-1/2 w-[calc(100%-56px)] max-w-[340px] rounded-[22px] bg-white px-[22px] pb-5 pt-[26px] text-center shadow-xl transition-all duration-200 dark:bg-[#1f1f22]'
-          : `uvain-sheet outline-none absolute bottom-0 left-1/2 w-full max-w-[480px] rounded-t-3xl bg-white px-5 pt-[26px] shadow-xl transition-transform duration-300 dark:bg-[#1f1f22] ${icon === 'location' ? 'text-left' : 'text-center'}`}
+          ? 'uvain-dialog slide-motion outline-none absolute left-1/2 top-1/2 w-[calc(100%-56px)] max-w-[340px] rounded-[22px] bg-white px-[22px] pb-5 pt-[26px] text-center shadow-xl transition-all duration-200 dark:bg-[#1f1f22]'
+          : `uvain-sheet slide-motion outline-none absolute bottom-0 left-1/2 w-full max-w-[480px] rounded-t-3xl bg-white px-5 pt-[26px] shadow-xl transition-transform duration-300 dark:bg-[#1f1f22] ${icon === 'location' ? 'text-left' : 'text-center'}`}
         style={centered
           ? { transform: `translate(-50%, -50%) scale(${shown ? 1 : 0.96})`, opacity: shown ? 1 : 0 }
           : {

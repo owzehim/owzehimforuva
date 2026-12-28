@@ -9,7 +9,7 @@ test('CAPTCHA options are omitted until a site key is configured', () => {
 test('CAPTCHA-enabled auth requests fail closed without a verified token', () => {
   assert.throws(
     () => getCaptchaOptions('', 'configured-site-key'),
-    /자동 확인을 완료한 뒤 다시 시도해주세요/,
+    /자동 확인을 완료한 뒤 다시 시도해 주세요/,
   )
 })
 

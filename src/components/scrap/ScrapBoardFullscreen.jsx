@@ -87,7 +87,7 @@ export default function ScrapBoardFullscreen({ board, placeName, darkMode = fals
         </button>
       </div>
       <div
-        className="relative mx-auto min-h-0 w-full max-w-[520px] flex-1 overflow-hidden rounded-t-2xl transition-transform duration-300"
+        className="slide-motion relative mx-auto min-h-0 w-full max-w-[520px] flex-1 overflow-hidden rounded-t-2xl transition-transform duration-300"
         style={{
           transform: shown ? undefined : 'translateY(24px)',
           transitionTimingFunction: 'cubic-bezier(0.4,0,0.2,1)',

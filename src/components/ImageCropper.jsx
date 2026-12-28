@@ -212,7 +212,7 @@ export function ImageCropper({
             className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Check size={16} weight="bold" />
-            {isCompressing ? '저장 중...' : '자르기'}
+            {isCompressing ? '저장 중…' : '자르기'}
           </button>
         </div>
       </div>

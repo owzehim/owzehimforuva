@@ -49,9 +49,16 @@ export function hasAppAccessClaim(accessToken) {
  * @returns {string}
  */
 export function validateOtpInput(otp) {
-  if (!otp || otp.trim().length === 0) return 'Please enter the verification code'
-  if (!/^\d{6}$/.test(otp.trim())) return 'The code must be exactly 6 digits'
+  if (!otp || otp.trim().length === 0) return '인증 코드를 입력해 주세요.'
+  if (!/^\d{6}$/.test(otp.trim())) return '인증 코드 6자리를 입력해 주세요.'
   return ''
+}
+
+const GENERIC_AUTH_ERROR = '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.'
+
+/** True when a message is already written for the user. */
+export function hasKorean(message) {
+  return /[가-힣]/.test(String(message || ''))
 }
 
 /**
@@ -61,7 +68,7 @@ export function validateOtpInput(otp) {
  * @returns {string}
  */
 export function mapAuthError(supabaseMessage) {
-  if (!supabaseMessage) return 'Something went wrong. Please try again.'
+  if (!supabaseMessage) return GENERIC_AUTH_ERROR
 
   const msg = supabaseMessage.toLowerCase()
 
@@ -69,14 +76,16 @@ export function mapAuthError(supabaseMessage) {
     return '이메일 주소 또는 비밀번호를 다시 확인해 주세요.'
   if (msg.includes('email not confirmed'))
     return 'EMAIL_NOT_CONFIRMED'   // special sentinel — UI handles this case
-  if (msg.includes('token has expired') || msg.includes('otp expired'))
-    return 'The verification code has expired. Please request a new one.'
-  if (msg.includes('invalid otp') || msg.includes('token is invalid'))
-    return 'Incorrect verification code. Please try again.'
-  if (msg.includes('too many requests'))
-    return 'Too many attempts. Please wait a moment and try again.'
+  // Supabase sends one message for both a wrong and an expired code.
+  if (['token has expired', 'otp expired', 'invalid otp', 'token is invalid'].some((part) => msg.includes(part)))
+    return '인증 코드가 맞지 않거나 만료되었습니다. 다시 확인하거나 새 코드를 받아 주세요.'
+  if (['too many requests', 'rate limit', 'for security purposes'].some((part) => msg.includes(part)))
+    return '시도 횟수가 많습니다. 잠시 후 다시 시도해 주세요.'
+  if (['failed to fetch', 'load failed', 'networkerror', 'network request failed', 'failed to send a request'].some((part) => msg.includes(part)))
+    return '인터넷 연결을 확인한 뒤 다시 시도해 주세요.'
 
-  return supabaseMessage
+  // Our own messages are already in Korean; anything else is a raw server error.
+  return hasKorean(supabaseMessage) ? supabaseMessage : GENERIC_AUTH_ERROR
 }
 
 /** Supabase Auth refuses a new password equal to the current one (error_code same_password). */

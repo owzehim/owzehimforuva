@@ -57,7 +57,7 @@ export default function ScanPage() {
 
     if (!checkinQr) {
       setState(STATE.ERROR)
-      setErrorMsg('유효하지 않은 QR 코드입니다. 매장 QR을 스캔해주세요.')
+      setErrorMsg('유효하지 않은 QR 코드입니다. 매장 QR을 스캔해 주세요.')
       handlingRef.current = false
       return
     }
@@ -292,7 +292,7 @@ export default function ScanPage() {
                 borderTopColor: '#f97316',
               }}
             />
-            <p className="text-gray-500 text-sm">멤버십 확인 중...</p>
+            <p className="text-gray-500 text-sm">멤버십 확인 중…</p>
           </div>
         )}
 

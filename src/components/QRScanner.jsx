@@ -198,7 +198,7 @@ export default function QRScanner({ onScan, darkMode = false }) {
               margin: 0,
             }}
           >
-            카메라 접근 권한을 허용해주세요.
+            카메라 접근 권한을 허용해 주세요.
           </p>
         )}
         <p
@@ -212,7 +212,7 @@ export default function QRScanner({ onScan, darkMode = false }) {
             margin: 0,
           }}
         >
-          매장 QR 코드를 스캔해주세요
+          매장 QR 코드를 스캔해 주세요
         </p>
         <p
           style={{
@@ -223,7 +223,7 @@ export default function QRScanner({ onScan, darkMode = false }) {
             margin: 0,
           }}
         >
-          카메라가 실행되지 않으면 앱을 재시작해주세요
+          카메라가 실행되지 않으면 앱을 재시작해 주세요
         </p>
       </div>
     </div>

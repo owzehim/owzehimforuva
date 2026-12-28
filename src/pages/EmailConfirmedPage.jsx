@@ -268,7 +268,7 @@ export default function EmailConfirmedPage() {
               }}
               style={{ ...styles.returnButton, opacity: resending || !email.trim() || (isCaptchaEnabled && !captchaToken) ? 0.55 : 1 }}
             >
-              {resending ? '전송 중...' : '인증 이메일 다시 보내기'}
+              {resending ? '전송 중…' : '인증 이메일 다시 보내기'}
             </button>
             <button
               type="button"

@@ -68,7 +68,7 @@ export default function CheckinReviewTab() {
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <h2 className="font-semibold text-gray-900">확인이 필요한 Check-IN</h2>
-        <button onClick={load} className="text-sm text-blue-600">새로고침</button>
+        <button onClick={load} className="text-sm text-blue-600 dark:text-blue-400">새로고침</button>
       </div>
       <p className="break-keep text-xs leading-snug text-gray-500">
         최근 30일 동안 아래 패턴이 보인 회원입니다. 부정 사용이 아닐 수도 있으니 매장 기록과 비교해 확인해 주세요.
@@ -124,7 +124,7 @@ export default function CheckinReviewTab() {
                     ? 'rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 disabled:opacity-50'
                     : 'rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50'}
                 >
-                  {savingId === row.user_id ? '저장 중...' : row.reviewed_at ? '다시 검토' : '검토 완료'}
+                  {savingId === row.user_id ? '저장 중…' : row.reviewed_at ? '다시 검토' : '검토 완료'}
                 </button>
               </div>
             </li>

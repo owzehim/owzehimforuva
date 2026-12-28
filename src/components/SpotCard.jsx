@@ -413,7 +413,7 @@ function Lightbox({ imgs, startIndex, onClose, placeName }) {
           to { transform: translateY(-18px) scale(1); }
         }
         .lightbox-zoom-enter {
-          animation: lightboxZoomIn 0.25s cubic-bezier(0.34,1.56,0.64,1) forwards;
+          animation: lightboxZoomIn 0.25s cubic-bezier(0.2,0,0,1) forwards;
         }
       `}</style>
       {zoomBounds && typeof document !== 'undefined' && createPortal(
@@ -1650,7 +1650,7 @@ function SpotCardSheet({
                 aria-label="이미지 없음"
               >
                 <ImageIcon size={30} weight="regular" className="text-gray-400" />
-                <span className="text-xs text-gray-400">No images</span>
+                <span className="text-xs text-gray-400">사진 없음</span>
               </div>
             )}
           </div>}

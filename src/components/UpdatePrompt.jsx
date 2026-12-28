@@ -81,7 +81,7 @@ function UpdateSheet({ onClose }) {
         aria-modal="true"
         aria-labelledby="update-sheet-title"
         onKeyDown={handleKeyDown}
-        className="uvain-sheet absolute bottom-0 left-1/2 w-full max-w-[480px] rounded-t-3xl bg-white px-5 pt-[26px] text-center shadow-xl outline-none transition-transform duration-300 dark:bg-[#1f1f22]"
+        className="uvain-sheet slide-motion absolute bottom-0 left-1/2 w-full max-w-[480px] rounded-t-3xl bg-white px-5 pt-[26px] text-center shadow-xl outline-none transition-transform duration-300 dark:bg-[#1f1f22]"
         style={{
           transform: `translate(-50%, ${shown ? '0' : '100%'})`,
           paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 24px)',

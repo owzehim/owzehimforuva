@@ -308,9 +308,9 @@ export default function MapView({ restaurants, selected, onSelect, active = true
     label.style.cssText = `
       background: ${dark ? '#121212' : 'white'};
       color: ${dark ? '#ffffff' : '#374151'};
-      font-size: 9px;
+      font-size: 11px;
       font-weight: 600;
-      line-height: 12px;
+      line-height: 14px;
       padding: 1px 4px;
       border-radius: 4px;
       white-space: nowrap;

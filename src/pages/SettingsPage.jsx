@@ -345,7 +345,7 @@ export default function SettingsPage() {
       setCroppedAreaPixels(null)
     } catch (err) {
       console.error(err)
-      setError('프로필 사진 변경 중 오류가 발생했습니다.')
+      setError('프로필 사진을 변경하지 못했습니다. 잠시 후 다시 시도해 주세요.')
     } finally {
       setUploading(false)
     }
@@ -366,7 +366,7 @@ export default function SettingsPage() {
       setMember((prev) => prev ? { ...prev, profile_image_url: null } : prev)
     } catch (err) {
       console.error(err)
-      setError('프로필 사진 삭제 중 오류가 발생했습니다.')
+      setError('프로필 사진을 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.')
     } finally {
       setUploading(false)
     }
@@ -413,7 +413,7 @@ export default function SettingsPage() {
       if (err?.code === '23505' || String(err?.message || '').toLowerCase().includes('duplicate')) {
         setUsernameError('중복된 닉네임 입니다')
       } else {
-        setUsernameError('사용자 이름 저장 중 오류가 발생했습니다.')
+        setUsernameError('닉네임을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.')
       }
     } finally {
       setUsernameSaving(false)
@@ -527,7 +527,7 @@ export default function SettingsPage() {
           onClick={() => navigate('/member')}
           className="settings-back-button text-[#374151] dark:text-[#c7c7cc]"
           style={settingsBackButtonStyle}
-          aria-label="Back to member page"
+          aria-label="멤버 화면으로 돌아가기"
         >
           <CaretLeft size={24} weight="bold" />
         </button>
@@ -605,8 +605,8 @@ export default function SettingsPage() {
                 {displayName}
               </p>
               <div className="mt-0.5 flex items-center">
-                <div className="inline-flex min-w-0 items-center">
-                  <span className={`truncate text-[13px] font-medium text-gray-500 dark:text-gray-400 ${username ? '' : 'italic'}`}>
+                <div className="inline-flex min-w-0 max-w-full items-center">
+                  <span className={`min-w-0 break-words text-[13px] font-medium text-gray-500 dark:text-gray-400 ${username ? '' : 'italic'}`}>
                     {usernameDisplay}
                   </span>
                   {isAdminUser && <AdminBadge size={14} />}
@@ -614,7 +614,7 @@ export default function SettingsPage() {
                     type="button"
                     onClick={handleUsernameEditStart}
                     className="-my-1 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-gray-500 dark:text-gray-400"
-                    aria-label="사용자 이름 편집"
+                    aria-label="닉네임 편집"
                   >
                     <PencilSimpleLine size={15} weight="regular" />
                   </button>
@@ -632,7 +632,7 @@ export default function SettingsPage() {
               onChange={handleFileChange}
             />
 
-            {error && <p role="alert" className="text-xs text-red-500 mt-3">{error}</p>}
+            {error && <p role="alert" className="text-xs text-red-600 dark:text-red-400 mt-3">{error}</p>}
           </div>
 
           <div className={GROUP_CLASS}>
@@ -658,7 +658,7 @@ export default function SettingsPage() {
                 />
               </div>
               {exportDataError && (
-                <p role="alert" className="mt-2 px-4 text-xs text-red-500">{exportDataError}</p>
+                <p role="alert" className="mt-2 px-4 text-xs text-red-600 dark:text-red-400">{exportDataError}</p>
               )}
             </div>
 
@@ -765,7 +765,7 @@ export default function SettingsPage() {
                 />
               </label>
               <CaptchaChallenge onVerify={setDeleteCaptchaToken} resetKey={deleteCaptchaResetKey} reserveSpace={false} />
-              {deleteAccountError && <p role="alert" className="mt-3 text-sm text-red-600">{deleteAccountError}</p>}
+              {deleteAccountError && <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">{deleteAccountError}</p>}
               <div className="mt-3 flex gap-2">
                 <button
                   type="button"
@@ -780,7 +780,7 @@ export default function SettingsPage() {
                   disabled={deleteAccountLoading || !deleteAccountPassword || (isCaptchaEnabled && !deleteCaptchaToken)}
                   className="flex-1 rounded-full bg-red-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
                 >
-                  {deleteAccountLoading ? '삭제 중...' : '계정 영구 삭제'}
+                  {deleteAccountLoading ? '삭제 중…' : '계정 영구 삭제'}
                 </button>
               </div>
             </form>
@@ -871,7 +871,7 @@ export default function SettingsPage() {
                 disabled={uploading}
                 className="px-4 py-1.5 rounded-full bg-gray-900 text-white text-xs font-medium disabled:opacity-60 dark:bg-gray-100 dark:text-gray-950"
               >
-                {uploading ? '저장 중...' : '저장'}
+                {uploading ? '저장 중…' : '저장'}
               </button>
             </div>
           </div>

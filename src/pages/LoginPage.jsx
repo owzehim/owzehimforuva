@@ -136,7 +136,7 @@ export default function LoginPage() {
         onClick={isStandaloneStep ? handleBack : closeLogin}
         className="fixed left-[14px] z-10 flex h-11 w-11 items-center justify-center text-[#374151] dark:text-[#c7c7cc]"
         style={{ top: 'calc(env(safe-area-inset-top) + 6px)' }}
-        aria-label={isStandaloneStep ? 'Back to login' : 'Close login'}
+        aria-label={isStandaloneStep ? '로그인으로 돌아가기' : '로그인 닫기'}
       >
         <CaretLeft size={24} weight="bold" />
       </button>
@@ -225,7 +225,7 @@ export default function LoginPage() {
                   </button>
                 </div>
 
-                {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
+                {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
                 <CaptchaChallenge onVerify={setCaptchaToken} resetKey={captchaResetKey} />
 
@@ -234,7 +234,7 @@ export default function LoginPage() {
                   disabled={loading || (isCaptchaEnabled && !captchaToken)}
                   className="login-credentials-submit mt-5 w-full rounded-full bg-orange-500 py-3 font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-50"
                 >
-                  {loading ? '확인 중...' : '로그인'}
+                  {loading ? '확인 중…' : '로그인'}
                 </button>
 
                 <p className="login-signup-prompt pt-2 text-center text-xs text-gray-400 dark:text-gray-500">
@@ -298,7 +298,7 @@ export default function LoginPage() {
                   disabled={loading || (isCaptchaEnabled && !captchaToken)}
                   className="login-forgot-submit mt-5 w-full rounded-full bg-orange-500 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-50"
                 >
-                  {loading ? '전송 중...' : '재설정 링크 보내기'}
+                  {loading ? '전송 중…' : '재설정 링크 보내기'}
                 </button>
 
                 <button
@@ -338,9 +338,9 @@ export default function LoginPage() {
                 />
               </LoginField>
 
-              {error && <p role="alert" className="text-center text-sm text-red-500">{error}</p>}
+              {error && <p role="alert" className="text-center text-sm text-red-600 dark:text-red-400">{error}</p>}
               {resendSuccess && (
-                <p role="status" className="text-center text-sm text-green-600">
+                <p role="status" className="text-center text-sm text-green-700 dark:text-green-500">
                   인증 코드를 다시 보냈습니다.
                 </p>
               )}
@@ -373,12 +373,12 @@ export default function LoginPage() {
               <h2 className="text-xl font-semibold text-gray-900 dark:text-white">이메일 확인이 필요합니다</h2>
               <p className="text-sm leading-relaxed text-gray-500 dark:text-gray-400">
                 <span className="font-medium text-gray-900 dark:text-white">{email}</span>로 보낸<br />
-                인증 링크를 열고 다시 로그인해주세요.
+                인증 링크를 열고 다시 로그인해 주세요.
               </p>
 
-              {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
+              {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
               {resendSuccess && (
-                <p role="status" className="text-sm text-green-600">인증 이메일을 다시 보냈습니다.</p>
+                <p role="status" className="text-sm text-green-700 dark:text-green-500">인증 이메일을 다시 보냈습니다.</p>
               )}
 
               <CaptchaChallenge onVerify={setCaptchaToken} resetKey={captchaResetKey} />
@@ -389,7 +389,7 @@ export default function LoginPage() {
                 disabled={loading || (isCaptchaEnabled && !captchaToken)}
                 className="w-full rounded-full bg-orange-500 py-3 font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-50"
               >
-                {loading ? '전송 중...' : '인증 이메일 다시 보내기'}
+                {loading ? '전송 중…' : '인증 이메일 다시 보내기'}
               </button>
 
               <button
