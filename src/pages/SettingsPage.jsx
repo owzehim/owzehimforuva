@@ -17,7 +17,7 @@ import CaptchaChallenge from '../components/CaptchaChallenge'
 import BugReportDialog from '../components/BugReportDialog'
 import { isCaptchaEnabled } from '../lib/captcha'
 
-const GROUP_CLASS = 'divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-100 bg-white dark:divide-[#2c2c2e] dark:border-[#2c2c2e] dark:bg-[#1c1c1e]'
+const GROUP_CLASS = 'divide-y divide-gray-200 overflow-hidden rounded-2xl border border-gray-100 bg-gray-50 dark:divide-[#2c2c2e] dark:border-[#2c2c2e] dark:bg-[#1c1c1e]'
 
 /** One line in a settings group. `opens` adds the arrow of rows that lead somewhere. */
 function SettingsRow({ icon: Icon, label, onClick, opens = false, busy = false }) {
@@ -26,13 +26,13 @@ function SettingsRow({ icon: Icon, label, onClick, opens = false, busy = false }
       type="button"
       onClick={onClick}
       disabled={busy}
-      className="flex min-h-[52px] w-full items-center gap-3 px-4 py-3 text-left text-[15px] font-medium text-gray-900 outline-none active:bg-gray-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-400 disabled:opacity-60 dark:text-white dark:active:bg-[#2c2c2e]"
+      className="flex min-h-[52px] w-full items-center gap-3 px-4 py-3 text-left text-[15px] font-medium text-gray-900 outline-none active:bg-gray-200 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-400 disabled:opacity-60 dark:text-white dark:active:bg-[#2c2c2e]"
     >
       {busy
         ? <CircleNotch size={21} className="flex-shrink-0 animate-spin text-gray-500 dark:text-gray-400" aria-hidden="true" />
         : <Icon size={21} className="flex-shrink-0 text-gray-500 dark:text-gray-400" aria-hidden="true" />}
       <span className="min-w-0 flex-1">{label}</span>
-      {opens && <CaretRight size={15} weight="bold" className="flex-shrink-0 text-gray-300 dark:text-gray-600" aria-hidden="true" />}
+      {opens && <CaretRight size={15} weight="bold" className="flex-shrink-0 text-gray-400 dark:text-gray-600" aria-hidden="true" />}
     </button>
   )
 }
@@ -445,7 +445,7 @@ export default function SettingsPage() {
 
   return (
     <div
-      className="settings-page phone-app-shell flex flex-col bg-gray-50 no-highlight-zone dark:bg-[#121212]"
+      className="settings-page phone-app-shell flex flex-col bg-white no-highlight-zone dark:bg-[#121212]"
       style={{
         height: '100dvh',
         minHeight: 0,
@@ -516,7 +516,7 @@ export default function SettingsPage() {
       `}</style>
       {/* Header */}
       <div
-        className="settings-header relative z-50 flex flex-shrink-0 items-center gap-2 bg-gray-50 px-4 dark:bg-[#121212]"
+        className="settings-header relative z-50 flex flex-shrink-0 items-center gap-2 bg-white px-4 dark:bg-[#121212]"
         style={settingsHeaderStyle}
       >
         <button
@@ -536,7 +536,7 @@ export default function SettingsPage() {
 
           <div className="settings-profile-column flex flex-col gap-4">
           {/* Profile card */}
-          <div className="rounded-2xl border border-gray-100 bg-white p-4 dark:border-[#2c2c2e] dark:bg-[#1c1c1e]">
+          <div className="rounded-2xl border border-gray-100 bg-gray-50 p-4 dark:border-[#2c2c2e] dark:bg-[#1c1c1e]">
             <div className="flex items-center gap-4">
 
             <button
@@ -615,7 +615,7 @@ export default function SettingsPage() {
                       }}
                       disabled={usernameSaving}
                       autoFocus
-                      className="h-8 w-full min-w-0 max-w-40 rounded-none border-0 border-b border-dotted border-gray-400 bg-transparent px-0 text-xs font-medium text-gray-700 outline-none focus:border-gray-800 dark:border-gray-500 dark:text-gray-200 dark:focus:border-white"
+                      className="h-8 w-full min-w-0 max-w-40 rounded-none border-0 border-b border-dotted border-gray-400 bg-transparent px-0 dark:!bg-transparent text-xs font-medium text-gray-700 outline-none focus:border-gray-800 dark:border-gray-500 dark:text-gray-200 dark:focus:border-white"
                       placeholder="Username"
                     />
                     <button
