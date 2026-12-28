@@ -361,8 +361,7 @@ const MEMBERSHIP_SLIDES = [
     ),
     description: '',
     images: [
-      membershipImage('uva-campus-1.webp'),
-      membershipImage('uva-campus-3.webp'),
+      membershipImage('uva-campus-roeterseiland.webp'),
     ],
   },
   {
