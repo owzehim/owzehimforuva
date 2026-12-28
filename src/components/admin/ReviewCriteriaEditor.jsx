@@ -113,7 +113,7 @@ export default function ReviewCriteriaEditor({ value, onChange, changed }) {
 
   return (
     <div>
-      <label className="text-sm text-gray-500 block mb-1">멤버 평가 항목</label>
+      <span className="text-sm text-gray-500 block mb-1">멤버 평가 항목</span>
       <div className="grid grid-cols-2 gap-2">
         {[
           { key: 'default', label: '기본 (식당)', active: !custom, onClick: () => onChange(null) },

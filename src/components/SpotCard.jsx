@@ -505,6 +505,7 @@ function Lightbox({ imgs, startIndex, onClose, placeName }) {
               transform: `translateX(-${index * 100}%)`,
               transition: 'transform 0.3s ease',
             }}
+            className="slide-motion"
           >
             {imgs.map((src, imgIndex) => (
               <div
@@ -556,8 +557,9 @@ function Lightbox({ imgs, startIndex, onClose, placeName }) {
             style={{
               display: 'flex',
               justifyContent: 'center',
-              gap: 6,
-              paddingTop: 4,
+              // 24px targets around 8px dots; the margins keep the dots in place.
+              marginTop: -4,
+              marginBottom: -8,
             }}
           >
             {imgs.map((_, i) => (
@@ -572,8 +574,8 @@ function Lightbox({ imgs, startIndex, onClose, placeName }) {
                 }}
                 className="flex items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white"
                 style={{
-                  width: 8,
-                  height: 8,
+                  width: 24,
+                  height: 24,
                   border: 0,
                   padding: 0,
                 }}
@@ -639,9 +641,10 @@ function SpotImageThumbnail({ url, index, onTap, darkMode, placeName }) {
   const revealImage = () => setLoaded(true)
 
   return (
-    <div
+    <button
+      type="button"
       onClick={onTap}
-      className="spot-card-short-photo-thumbnail relative flex-shrink-0 overflow-hidden rounded-xl"
+      className="spot-card-short-photo-thumbnail relative block flex-shrink-0 overflow-hidden rounded-xl"
       style={{
         width: '100px',
         height: '125px',
@@ -684,7 +687,7 @@ function SpotImageThumbnail({ url, index, onTap, darkMode, placeName }) {
         }}
         draggable={false}
       />
-    </div>
+    </button>
   )
 }
 
@@ -1022,10 +1025,33 @@ function SpotCardSheet({
     return () => observer.disconnect()
   }, [])
 
+  // Opened from a map marker with the keyboard: continue inside the card, and
+  // return to that marker when the card closes. Taps never move focus.
+  const keyboardMarkerIdRef = useRef(null)
+  useEffect(() => {
+    if (!selectedId) return
+    const marker = document.activeElement
+    if (!marker?.matches?.('.custom-marker:focus-visible')) return
+    keyboardMarkerIdRef.current = String(selectedId)
+    cardRef.current?.focus({ preventScroll: true })
+  }, [selectedId])
+
+  const returnFocusToMarker = () => {
+    const markerId = keyboardMarkerIdRef.current
+    if (!markerId) return
+    const active = document.activeElement
+    if (active && active !== document.body && !cardRef.current?.contains(active)) return
+    document.querySelector(`.custom-marker[data-id="${CSS.escape(markerId)}"]`)
+      ?.focus({ preventScroll: true })
+  }
+
   const triggerClose = () => {
     onClosingStart?.()
     setClosing(true)
-    setTimeout(() => onClose(), 320)
+    setTimeout(() => {
+      returnFocusToMarker()
+      onClose()
+    }, 320)
   }
 
   const snapTo = (height) => setCardHeight(height)
@@ -1451,7 +1477,18 @@ function SpotCardSheet({
 
       <div
         ref={cardRef}
-        className="spot-card-sheet absolute bottom-0 left-0 right-0 bg-white"
+        role="region"
+        aria-label={selected.name}
+        tabIndex={-1}
+        onKeyDown={(event) => {
+          if (event.key !== 'Escape' || event.defaultPrevented || event.nativeEvent.isComposing || closing) return
+          // Dialogs opened from the card are portals: their Escape is theirs.
+          if (!cardRef.current?.contains(event.target)) return
+          if (event.target.closest?.('.info-tip-button[aria-expanded="true"]')) return
+          event.preventDefault()
+          triggerClose()
+        }}
+        className="spot-card-sheet absolute bottom-0 left-0 right-0 bg-white outline-none"
         data-resting-offset={sheetRestingOffset}
         style={{
           ...sheetStyle,
@@ -1506,9 +1543,18 @@ function SpotCardSheet({
         }}
       >
         {/* Drag handle */}
-        <div className="flex justify-center pt-2.5 pb-2 flex-shrink-0">
-          <div className="w-10 h-1 bg-gray-300 rounded-full" />
-        </div>
+        <button
+          type="button"
+          aria-label={spotCardHeightMode === 'full' ? '장소 상세 정보' : '장소 정보 닫기'}
+          aria-expanded={spotCardHeightMode === 'full' ? !isCollapsed : undefined}
+          onClick={() => {
+            if (spotCardHeightMode !== 'full') triggerClose()
+            else snapTo(isCollapsed ? MAX_HEIGHT : MIN_HEIGHT)
+          }}
+          className="spot-card-handle flex w-full justify-center pt-2.5 pb-2 flex-shrink-0"
+        >
+          <span className="block w-10 h-1 bg-gray-300 rounded-full" />
+        </button>
 
         <div
           className={
@@ -1626,7 +1672,7 @@ function SpotCardSheet({
                 }}
               >
               <div
-                className="flex min-h-0 w-[200%] flex-1 transition-transform duration-300 ease-out"
+                className="slide-motion flex min-h-0 w-[200%] flex-1 transition-transform duration-300 ease-out"
                 style={{
                   transform: reviewBoxPanel === 'notes'
                     ? 'translateX(-50%)'
@@ -1635,6 +1681,7 @@ function SpotCardSheet({
               >
                 {reviewBoxType === REVIEW_BOX_TYPES.SCRAP ? (
                   <div
+                    inert={reviewBoxPanel !== 'guide'}
                     className="spot-card-scrap-panel relative w-1/2 flex-shrink-0 cursor-pointer overflow-hidden"
                     {...scrapOpenProps}
                   >
@@ -1642,7 +1689,7 @@ function SpotCardSheet({
                     <span className="scrap-pill pointer-events-none absolute left-2.5 top-2.5 z-10 flex items-center gap-1 px-[11px] py-[5px] text-xs font-semibold">낙서장<ArrowsOutSimple size={11} weight="bold" aria-hidden="true" /></span>
                   </div>
                 ) : reviewBoxType === REVIEW_BOX_TYPES.SCRAP_RATING ? (
-                  <div className="spot-card-scrap-panel flex w-1/2 flex-shrink-0 flex-col overflow-hidden">
+                  <div inert={reviewBoxPanel !== 'guide'} className="spot-card-scrap-panel flex w-1/2 flex-shrink-0 flex-col overflow-hidden">
                     <div className="relative min-h-0 flex-1 cursor-pointer overflow-hidden" {...scrapOpenProps}>
                       <ScrapBoardViewer board={scrapBoard} darkMode={darkMode} placeName={selected.name} />
                       <span className="scrap-pill pointer-events-none absolute left-2.5 top-2.5 z-10 flex items-center gap-1 px-[11px] py-[5px] text-xs font-semibold">낙서장<ArrowsOutSimple size={11} weight="bold" aria-hidden="true" /></span>
@@ -1656,7 +1703,7 @@ function SpotCardSheet({
                     </div>
                   </div>
                 ) : (
-                <div className="spot-card-review-guide w-1/2 flex-shrink-0 px-4 pt-1">
+                <div inert={reviewBoxPanel !== 'guide'} className="spot-card-review-guide w-1/2 flex-shrink-0 px-4 pt-1">
                   {guideContent}
                   <div className="spot-card-landscape-member-evaluation">
                     <TagBarChart
@@ -1667,7 +1714,7 @@ function SpotCardSheet({
                   </div>
                 </div>
                 )}
-                <div className={`w-1/2 flex-shrink-0 px-4 ${reviewBoxType === REVIEW_BOX_TYPES.SCRAP ? 'pb-10' : ''}`}>
+                <div inert={reviewBoxPanel !== 'notes'} className={`w-1/2 flex-shrink-0 px-4 ${reviewBoxType === REVIEW_BOX_TYPES.SCRAP ? 'pb-10' : ''}`}>
                   {reviewAudience === 'member' ? (
                     <GoodToKnowNotesPanel
                       restaurantId={selected.id}
@@ -1690,11 +1737,13 @@ function SpotCardSheet({
                   )}
                 </div>
               </div>
-              <div
+              <button
+                type="button"
+                aria-label={reviewBoxPanel === 'guide' ? '가본 사람 한마디 보기' : '첫 번째 장 보기'}
+                onClick={() => setReviewBoxPanel(reviewBoxPanel === 'guide' ? 'notes' : 'guide')}
                 className={reviewBoxType === REVIEW_BOX_TYPES.SCRAP
-                  ? 'spot-card-review-pagination spot-card-review-pagination-floating scrap-pill pointer-events-none absolute bottom-2.5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 px-2.5 py-1.5'
-                  : 'spot-card-review-pagination relative z-10 flex flex-shrink-0 justify-center gap-1.5 bg-gray-50 pb-4 pt-4'}
-                aria-hidden="true"
+                  ? "spot-card-review-pagination spot-card-review-pagination-floating scrap-pill after:absolute after:-inset-1 after:content-[''] absolute bottom-2.5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 px-2.5 py-1.5"
+                  : 'spot-card-review-pagination relative z-10 flex w-full flex-shrink-0 justify-center gap-1.5 bg-gray-50 pb-4 pt-4'}
               >
                 <span className={
                   'h-1.5 rounded-full transition-all ' +
@@ -1704,7 +1753,7 @@ function SpotCardSheet({
                   'h-1.5 rounded-full transition-all ' +
                   (reviewBoxPanel === 'notes' ? 'w-4 bg-orange-500' : 'w-1.5 bg-gray-300')
                 } />
-              </div>
+              </button>
               </section>
             )}
             {scrapFullscreenOpen && (

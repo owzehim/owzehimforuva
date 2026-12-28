@@ -64,11 +64,11 @@ export default function ContentReportPage() {
         </p>
         <label className="block text-sm text-gray-700 dark:text-gray-200">
           {copy.name}
-          <input required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} className="mt-1.5 w-full rounded-lg border border-gray-200 bg-transparent p-2.5" />
+          <input required maxLength={100} autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} className="mt-1.5 w-full rounded-lg border border-gray-200 bg-transparent p-2.5" />
         </label>
         <label className="block text-sm text-gray-700 dark:text-gray-200">
           {copy.email}
-          <input required type="email" maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1.5 w-full rounded-lg border border-gray-200 bg-transparent p-2.5" />
+          <input required type="email" autoComplete="email" maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1.5 w-full rounded-lg border border-gray-200 bg-transparent p-2.5" />
         </label>
         <label className="block text-sm text-gray-700 dark:text-gray-200">
           {copy.location}

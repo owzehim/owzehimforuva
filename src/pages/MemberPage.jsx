@@ -24,6 +24,7 @@ import { createProfileImageSignedUrl } from '../lib/profileImageStorage'
 import { PLACE_LIST_COLUMNS } from '../domain/placeColumns'
 import { useDevInteractionLock } from '../lib/devInteractionLock'
 import { useModalFocus } from '../hooks/useModalFocus'
+import { focusHeading } from '../lib/focusHeading'
 import { getPlaceReviewCriteria } from '../domain/reviewCriteria'
 
 const MapView = lazy(() => import('../components/MapView'))
@@ -34,6 +35,8 @@ const MEMBER_TABS = ['qr', 'events', 'map']
 const MEMBER_EVENT_LIST_OPEN_KEY = 'uvain_member_event_list_open'
 const MEMBER_BOTTOM_TAB_PADDING = 'clamp(28px, 9.8vw, 42px)'
 const REOPEN_WELCOME_SLIDES_KEY = 'uvain_reopen_welcome_slides'
+const prefersReducedMotion = () =>
+  Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
 
 function getStoredMemberTab() {
   if (typeof window === 'undefined') return 'qr'
@@ -423,6 +426,7 @@ export default function MemberPage({ userId: sessionUserId, userEmail, isAdmin }
             <button
               key={tab.key}
               onClick={() => handleTabChange(tab.key)}
+              aria-current={active ? 'page' : undefined}
               className={
                 'flex-1 py-3 flex flex-col items-center gap-0.5 text-xs font-medium transition-colors select-none ' +
                 (active ? 'text-orange-500' : 'text-gray-400 dark:text-gray-500')
@@ -510,6 +514,16 @@ export function WelcomeSlides({ member, onFinish, onBack }) {
     return () => window.clearTimeout(timer)
   }, [isLast])
 
+  const tourRef = useRef(null)
+  const handleTourKeyDown = useModalFocus(tourRef, () => onBack?.(), { closeOnEscape: Boolean(onBack) })
+  // Each slide replaces the last one, so focus follows to its title.
+  const focusedSlideRef = useRef(index)
+  useEffect(() => {
+    if (focusedSlideRef.current === index) return
+    focusedSlideRef.current = index
+    focusHeading(tourRef.current)
+  }, [index])
+
   const finishTour = () => {
     setClosing(true)
     window.setTimeout(onFinish, 260)
@@ -517,8 +531,14 @@ export function WelcomeSlides({ member, onFinish, onBack }) {
 
   return (
     <div
+      ref={tourRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="welcome-tour-title"
+      tabIndex={-1}
+      onKeyDown={handleTourKeyDown}
       className={
-        'welcome-tour-overlay fixed inset-0 z-[120] flex select-none flex-col bg-white text-gray-950 transition-opacity duration-300 dark:bg-[#121212] dark:text-white ' +
+        'welcome-tour-overlay outline-none fixed inset-0 z-[120] flex select-none flex-col bg-white text-gray-950 transition-opacity duration-300 dark:bg-[#121212] dark:text-white ' +
         (closing ? 'opacity-0' : 'opacity-100')
       }
       style={{
@@ -557,7 +577,7 @@ export function WelcomeSlides({ member, onFinish, onBack }) {
           }}
         >
           {slide.demo ? (
-            <div className="welcome-tour-animation welcome-tour-demo-shell" style={{ marginBottom: tourLayout.animationTextGap }}>
+            <div aria-hidden="true" className="welcome-tour-animation welcome-tour-demo-shell" style={{ marginBottom: tourLayout.animationTextGap }}>
               {slide.demo === 'membership-card' ? (
                 <MembershipCardTourDemo member={member} bottomGap="0px" />
               ) : slide.demo === 'events' ? (
@@ -588,7 +608,7 @@ export function WelcomeSlides({ member, onFinish, onBack }) {
             <p className="mb-3 text-xs font-black tracking-[0.22em] text-orange-500">
               {slide.eyebrow}
             </p>
-            <h1 className="welcome-tour-title font-black tracking-normal">
+            <h1 id="welcome-tour-title" className="welcome-tour-title font-black tracking-normal">
               {TitleIcon && <TitleIcon size={30} weight="bold" className="mr-2 inline-block align-[-0.1em] text-gray-950 dark:text-white" />}
               {slide.title}
             </h1>
@@ -601,7 +621,7 @@ export function WelcomeSlides({ member, onFinish, onBack }) {
 
       <div className="welcome-tour-controls px-8" style={{ paddingBottom: tourLayout.controlsBottomOffset }}>
         <div className="welcome-tour-actions-stack mx-auto flex max-w-sm flex-col gap-5">
-          <div className="welcome-tour-dots flex items-center justify-center gap-1.5">
+          <div role="img" aria-label={`${slides.length}개 중 ${index + 1}번째`} className="welcome-tour-dots flex items-center justify-center gap-1.5">
             {slides.map((_, dotIndex) => (
               <span
                 key={dotIndex}
@@ -624,6 +644,7 @@ export function WelcomeSlides({ member, onFinish, onBack }) {
               <input
                 type="checkbox"
                 checked={benefitsAcknowledged}
+                disabled={!benefitsAcknowledgementVisible}
                 onChange={(event) => setBenefitsAcknowledged(event.target.checked)}
                 className="h-4 w-4 rounded border-gray-300 accent-orange-500"
               />
@@ -939,7 +960,7 @@ function MembershipCardTourDemo({ member, bottomGap = '32px' }) {
         <div
           className="relative h-full w-full"
           style={{
-            animation: `tourCardFlip ${animationDuration} ease-in-out infinite`,
+            animation: `tourCardFlip ${animationDuration} ease-in-out forwards`,
             transformStyle: 'preserve-3d',
           }}
         >
@@ -1037,7 +1058,7 @@ function MembershipCardTourDemo({ member, bottomGap = '32px' }) {
               ))}
               <span
                 className="absolute left-0 right-0 top-1/2 h-0.5 rounded-full bg-orange-500"
-                style={{ animation: `tourScanLine ${animationDuration} ease-in-out infinite` }}
+                style={{ animation: `tourScanLine ${animationDuration} ease-in-out forwards` }}
               />
               <QrCode
                 size={40}
@@ -1054,22 +1075,22 @@ function MembershipCardTourDemo({ member, bottomGap = '32px' }) {
 
       <span
         className="absolute left-1/2 top-[124px] h-16 w-16 rounded-full bg-orange-500/20"
-        style={{ animation: `tourTapPulse ${animationDuration} ease-in-out infinite` }}
+        style={{ animation: `tourTapPulse ${animationDuration} ease-in-out forwards` }}
       />
       <HandPointing
         size={64}
         weight="fill"
         className="absolute left-1/2 top-[140px] text-orange-500 drop-shadow-sm"
-        style={{ animation: `tourHandTap ${animationDuration} ease-in-out infinite` }}
+        style={{ animation: `tourHandTap ${animationDuration} ease-in-out forwards` }}
       />
     </div>
   )
 }
 
 function EventsTourDemo({ bottomGap = '32px' }) {
-  // This longer loop leaves a 1.5s pause after the sheet closes before the
-  // info resets. Individual transition percentages preserve their prior speeds.
-  const animationDuration = '6s'
+  // Tour animations play once and stop within 5 seconds, so they need no
+  // pause control. With reduced motion only the end state shows (index.css).
+  const animationDuration = '5s'
 
   return (
     <div className="relative h-[360px] w-full max-w-sm" style={{ marginBottom: bottomGap }}>
@@ -1079,7 +1100,7 @@ function EventsTourDemo({ bottomGap = '32px' }) {
 
         <div
           className="absolute left-5 right-5 top-16"
-          style={{ animation: `eventInfoA ${animationDuration} ease-in-out infinite` }}
+          style={{ animation: `eventInfoA ${animationDuration} ease-in-out forwards` }}
         >
           <div className="flex h-[44px] items-end">
             <div className="text-[44px] font-black leading-none text-gray-950 dark:text-white">31</div>
@@ -1101,7 +1122,7 @@ function EventsTourDemo({ bottomGap = '32px' }) {
 
         <div
           className="absolute left-5 right-5 top-16"
-          style={{ animation: `eventInfoB ${animationDuration} ease-in-out infinite` }}
+          style={{ animation: `eventInfoB ${animationDuration} ease-in-out forwards` }}
         >
           <div className="flex h-[44px] items-end">
             <div className="text-[44px] font-black leading-none text-gray-950 dark:text-white">14</div>
@@ -1123,7 +1144,7 @@ function EventsTourDemo({ bottomGap = '32px' }) {
 
         <div
           className="absolute bottom-0 left-0 right-0 h-[290px] rounded-t-[20px] bg-white px-5 pt-4 dark:bg-[#1c1c1e]"
-          style={{ animation: `eventSheetReveal ${animationDuration} ease-in-out infinite` }}
+          style={{ animation: `eventSheetReveal ${animationDuration} ease-in-out forwards` }}
         >
           <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-gray-200 dark:bg-gray-700" />
           <div className="relative aspect-square w-full overflow-hidden rounded-[12px] border border-gray-200 bg-white dark:border-gray-700 dark:bg-[#1c1c1e]">
@@ -1144,14 +1165,14 @@ function EventsTourDemo({ bottomGap = '32px' }) {
         size={64}
         weight="fill"
         className="absolute left-1/2 top-0 text-orange-500 drop-shadow-sm"
-        style={{ animation: `eventHandGesture ${animationDuration} ease-in-out infinite` }}
+        style={{ animation: `eventHandGesture ${animationDuration} ease-in-out forwards` }}
       />
     </div>
   )
 }
 
 function SpotTourDemo({ bottomGap = '32px' }) {
-  const animationDuration = '6s'
+  const animationDuration = '5s'
   const categories = [0, 1, 2, 3]
 
   return (
@@ -1183,7 +1204,7 @@ function SpotTourDemo({ bottomGap = '32px' }) {
         <div className="absolute left-[72px] top-[126px] z-[2]">
           <span
             className="absolute left-1/2 top-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-500/20"
-            style={{ animation: `spotMarkerPulse ${animationDuration} ease-in-out infinite` }}
+            style={{ animation: `spotMarkerPulse ${animationDuration} ease-in-out forwards` }}
           />
           <div className="relative flex h-12 w-12 items-center justify-center rounded-full bg-orange-500 text-white shadow-sm">
             <MapPin size={28} weight="fill" />
@@ -1193,7 +1214,7 @@ function SpotTourDemo({ bottomGap = '32px' }) {
         <div
           className="absolute bottom-0 left-0 right-0 z-[3] h-[294px] rounded-t-[20px] bg-white px-5 pt-4 dark:bg-[#1c1c1e]"
           style={{
-            animation: `spotCardReveal ${animationDuration} ease-in-out infinite, spotCardShape ${animationDuration} ease-in-out infinite`,
+            animation: `spotCardReveal ${animationDuration} ease-in-out forwards, spotCardShape ${animationDuration} ease-in-out forwards`,
           }}
         >
           <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-gray-200 dark:bg-gray-700" />
@@ -1224,7 +1245,7 @@ function SpotTourDemo({ bottomGap = '32px' }) {
         size={64}
         weight="fill"
         className="absolute left-1/2 top-0 text-orange-500 drop-shadow-sm"
-        style={{ animation: `spotHandGesture ${animationDuration} ease-in-out infinite` }}
+        style={{ animation: `spotHandGesture ${animationDuration} ease-in-out forwards` }}
       />
     </div>
   )
@@ -1761,6 +1782,7 @@ function MembershipCard({
         margin: '0 auto',
         perspective: '1200px',
         flexShrink: 0,
+        position: 'relative',
         cursor: disabled ? 'default' : 'pointer',
       }}
       onClick={() => {
@@ -1769,6 +1791,7 @@ function MembershipCard({
       }}
     >
       <div
+        className="membership-card-flipper"
         style={{
           width: '100%',
           height: '100%',
@@ -1780,6 +1803,7 @@ function MembershipCard({
       >
         {/* Front face */}
         <div
+          aria-hidden={flipped}
           style={{
             position: 'absolute',
             inset: 0,
@@ -1835,6 +1859,14 @@ function MembershipCard({
           </div>
         </div>
       </div>
+      {/* Keyboard and screen reader control. Touches pass through to the card,
+          so tapping and swiping are unchanged; its click bubbles to the card. */}
+      <button
+        type="button"
+        className="membership-card-flip-button"
+        disabled={disabled}
+        aria-label={flipped ? '눌러서 돌아가기' : '눌러서 Check-IN 하기'}
+      />
     </div>
   )
 }
@@ -1967,6 +1999,14 @@ function QRTab({ member, isValid, scannerOpenSignal = 0, onLiftChange }) {
     touchStartY.current = null
   }
 
+  // Tap or keyboard alternative to swiping the card.
+  const toggleLift = () => {
+    const nextLifted = !liftedRef.current
+    liftedRef.current = nextLifted
+    setCardLiftOffset(nextLifted ? getMaxLift() : 0)
+    setLifted(nextLifted)
+  }
+
   useEffect(() => {
     setCardLiftOffset(lifted ? getMaxLift() : 0)
     if (onLiftChange) onLiftChange(lifted)
@@ -2065,6 +2105,7 @@ function QRTab({ member, isValid, scannerOpenSignal = 0, onLiftChange }) {
       {/* Recent activity + long fade when lifted */}
       <div
         className="my-qr-activity-panel"
+        inert={!(lifted || landscapeCardShifted)}
         style={{
           position: 'absolute',
           bottom: 0,
@@ -2099,7 +2140,7 @@ function QRTab({ member, isValid, scannerOpenSignal = 0, onLiftChange }) {
           justifyContent: 'center',
           padding: '0 16px',
           transform: `translate3d(${landscapeCardShifted ? 'var(--my-card-slide-offset)' : '0px'}, calc(${cardRestingOffsetY} - ${cardLiftOffset}px + var(--my-card-center-offset, 0px)), 0)`,
-          transition: isCardDragging
+          transition: isCardDragging || prefersReducedMotion()
             ? 'none'
             : 'transform 0.28s cubic-bezier(0.4,0,0.2,1)',
           willChange: 'transform',
@@ -2138,9 +2179,14 @@ function QRTab({ member, isValid, scannerOpenSignal = 0, onLiftChange }) {
           >
             {!cardFlipped && (
               <>
-                <span
+                <button
+                  type="button"
+                  onClick={toggleLift}
+                  aria-expanded={lifted}
                   className="my-qr-guide-portrait"
                   style={{
+                    padding: 8,
+                    margin: -8,
                     fontSize: fs.guide,
                     lineHeight: 1,
                     color: darkMode ? '#FAFAFA' : 'rgba(44,42,39,0.35)',
@@ -2149,7 +2195,7 @@ function QRTab({ member, isValid, scannerOpenSignal = 0, onLiftChange }) {
                   }}
                 >
                   {lifted ? '내려서 Check-IN 하기' : '위로 올려서 최근 활동 보기'}
-                </span>
+                </button>
               </>
             )}
             {cardFlipped && (
@@ -2168,13 +2214,26 @@ function QRTab({ member, isValid, scannerOpenSignal = 0, onLiftChange }) {
         </div>
       </div>
 
-      <div className="my-qr-landscape-hint-anchor" aria-hidden="true">
-        <span
-          className="my-qr-landscape-hint"
-          style={{ color: darkMode ? '#FAFAFA' : 'rgba(44,42,39,0.35)' }}
-        >
-          {cardFlipped ? '눌러서 돌아가기' : '왼쪽으로 밀어서 최근 활동 보기'}
-        </span>
+      <div className="my-qr-landscape-hint-anchor">
+        {cardFlipped ? (
+          <span
+            className="my-qr-landscape-hint"
+            style={{ color: darkMode ? '#FAFAFA' : 'rgba(44,42,39,0.35)' }}
+          >
+            눌러서 돌아가기
+          </span>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setLandscapeCardShifted((shifted) => !shifted)}
+            aria-expanded={landscapeCardShifted}
+            aria-label={landscapeCardShifted ? '멤버십 카드로 돌아가기' : undefined}
+            className="my-qr-landscape-hint"
+            style={{ color: darkMode ? '#FAFAFA' : 'rgba(44,42,39,0.35)' }}
+          >
+            왼쪽으로 밀어서 최근 활동 보기
+          </button>
+        )}
       </div>
 
       <div className="my-card-left-edge-fade" aria-hidden="true" />
@@ -2378,6 +2437,7 @@ function EventLightbox({ imgs, startIndex = 0, onClose, onIndexChange }) {
             }}
           >
             <div
+              className="slide-motion"
               style={{
                 display: 'flex',
                 width: '100%',
@@ -2436,8 +2496,8 @@ function EventLightbox({ imgs, startIndex = 0, onClose, onIndexChange }) {
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
-                gap: 6,
-                paddingTop: 4,
+                marginTop: -4,
+                marginBottom: -8,
               }}
             >
               {imgs.map((_, i) => (
@@ -2452,8 +2512,8 @@ function EventLightbox({ imgs, startIndex = 0, onClose, onIndexChange }) {
                   aria-current={i === index ? 'true' : undefined}
                   className="flex items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white"
                   style={{
-                    width: 8,
-                    height: 8,
+                    width: 24,
+                    height: 24,
                     padding: 0,
                     border: 0,
                     background: 'transparent',
@@ -3917,11 +3977,16 @@ const isNextSelected =
             )}
 
             <div
-              className={`event-card-sheet absolute left-0 right-0 bg-white dark:bg-[#121212] ${eventCardOpen ? 'is-expanded' : 'is-collapsed'}`}
+              className={`event-card-sheet slide-motion absolute left-0 right-0 bg-white dark:bg-[#121212] ${eventCardOpen ? 'is-expanded' : 'is-collapsed'}`}
               onTouchStart={handleEventCardTouchStart}
               onTouchMove={handleEventCardTouchMove}
               onTouchEnd={handleEventCardTouchEnd}
               onWheel={handleEventCardWheel}
+              onKeyDown={(event) => {
+                if (event.key !== 'Escape' || !eventCardOpen) return
+                event.preventDefault()
+                closeEventCard()
+              }}
               style={{
                 bottom: 0,
                 height: '100%',
@@ -3938,9 +4003,15 @@ const isNextSelected =
                 backfaceVisibility: 'hidden',
               }}
             >
-              <div className="event-card-handle flex justify-center pb-3 pt-2.5">
-                <div className="h-1 w-10 rounded-full bg-gray-300" />
-              </div>
+              <button
+                type="button"
+                aria-label="이벤트 상세 정보"
+                aria-expanded={eventCardOpen}
+                onClick={() => (eventCardOpen ? closeEventCard() : setEventCardOpen(true))}
+                className="event-card-handle flex w-full justify-center pb-3 pt-2.5"
+              >
+                <span className="block h-1 w-10 rounded-full bg-gray-300" />
+              </button>
 
               <div
                 ref={eventCardScrollRef}
@@ -3958,7 +4029,7 @@ const isNextSelected =
               >
                 <div
                   key={`event-card-${displayEvent.id}`}
-                  className="mx-auto max-w-md"
+                  className="slide-motion mx-auto max-w-md"
                   style={{
                     animation:
                       eventSwipeDirection === 0
@@ -4033,6 +4104,7 @@ const isNextSelected =
                         )}
                         <div
                           key={`event-preview-images-${displayEvent.id}`}
+                          className="slide-motion"
                           style={{
                             position: 'relative',
                             zIndex: 1,
@@ -4114,7 +4186,6 @@ const isNextSelected =
                         display: 'flex',
                         justifyContent: 'center',
                         alignItems: 'center',
-                        gap: '6px',
                         height: '8px',
                         marginTop: '10px',
                         marginBottom: eventCardOpen ? 0 : '2px',
@@ -4125,7 +4196,9 @@ const isNextSelected =
                         <button
                           key={index}
                           type="button"
-                          aria-label={`Show event image ${index + 1}`}
+                          aria-label={`사진 ${index + 1} 보기`}
+                          aria-current={index === displayImageSlide ? 'true' : undefined}
+                          tabIndex={eventCardOpen ? 0 : -1}
                           onClick={(e) => {
                             e.stopPropagation()
                             if (eventCardOpen && displayEvent) {
@@ -4133,8 +4206,9 @@ const isNextSelected =
                             }
                           }}
                           style={{
-                            width: 8,
-                            height: 8,
+                            width: 24,
+                            height: 24,
+                            flexShrink: 0,
                             border: 0,
                             padding: 0,
                             display: 'flex',
@@ -4501,6 +4575,7 @@ function MapTab({ restaurants, member, isValid, isAdmin, authUserId, userEmail, 
           return (
             <button
               key={cat}
+              aria-pressed={isActive}
               onClick={() => {
                 setActiveCategory(cat)
                 setSelected(null)

@@ -655,6 +655,7 @@ export function GoodToKnowNotesPanel({
               onChange={(event) => setBody(event.target.value)}
               maxLength={MAX_NOTE_LENGTH}
               rows={3}
+              aria-labelledby="note-composer-dialog-title"
               placeholder="추천 메뉴나 매장 분위기, 다음 사람을 위한 꿀팁을 남겨주세요!"
               className="good-to-know-note-textarea w-full resize-none rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-blue-600 focus-visible:border-blue-600 dark:focus-visible:border-blue-400"
             />

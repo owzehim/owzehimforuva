@@ -225,7 +225,7 @@ export default function LoginPage() {
                   </button>
                 </div>
 
-                {error && <p className="text-sm text-red-500">{error}</p>}
+                {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
 
                 <CaptchaChallenge onVerify={setCaptchaToken} resetKey={captchaResetKey} />
 
@@ -338,9 +338,9 @@ export default function LoginPage() {
                 />
               </LoginField>
 
-              {error && <p className="text-center text-sm text-red-500">{error}</p>}
+              {error && <p role="alert" className="text-center text-sm text-red-500">{error}</p>}
               {resendSuccess && (
-                <p className="text-center text-sm text-green-600">
+                <p role="status" className="text-center text-sm text-green-600">
                   인증 코드를 다시 보냈습니다.
                 </p>
               )}
@@ -376,9 +376,9 @@ export default function LoginPage() {
                 인증 링크를 열고 다시 로그인해주세요.
               </p>
 
-              {error && <p className="text-sm text-red-500">{error}</p>}
+              {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
               {resendSuccess && (
-                <p className="text-sm text-green-600">인증 이메일을 다시 보냈습니다.</p>
+                <p role="status" className="text-sm text-green-600">인증 이메일을 다시 보냈습니다.</p>
               )}
 
               <CaptchaChallenge onVerify={setCaptchaToken} resetKey={captchaResetKey} />
@@ -407,7 +407,7 @@ export default function LoginPage() {
         <button
           type="button"
           onClick={() => navigate('/legal?lang=ko')}
-          className="fixed inset-x-4 z-20 mx-auto max-w-sm text-center text-[11px] font-medium text-gray-400 underline underline-offset-2 dark:text-gray-500"
+          className="login-legal-link fixed inset-x-4 z-20 mx-auto max-w-sm text-center text-[11px] font-medium text-gray-400 underline underline-offset-2 dark:text-gray-500"
           style={{ bottom: 'calc(env(safe-area-inset-bottom) + 24px)' }}
         >
           이용약관 · 개인정보 처리방침 · 커뮤니티 가이드라인

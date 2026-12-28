@@ -20,6 +20,7 @@ import { isCaptchaEnabled } from '../lib/captcha';
 import { checkSignupEmailConfirmation, resendConfirmationEmail, sendEmailConfirmationReturnSignal } from '../api/authRepository';
 import { watchEmailConfirmation } from '../domain/auth/emailConfirmationReturn';
 import { useModalFocus } from '../hooks/useModalFocus';
+import { focusHeading } from '../lib/focusHeading';
 
 const isMobileChromeBrowser = typeof navigator !== 'undefined'
   && /(?:Chrome|CriOS)\//.test(navigator.userAgent)
@@ -232,9 +233,12 @@ const translations = {
 function TypeaheadSelect({ name, value, onChange, options, placeholder = '', allowCustom = false }) {
   const [searchText, setSearchText] = useState('');
   const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const [dropdownMaxHeight, setDropdownMaxHeight] = useState(114);
   const containerRef = useRef(null);
   const inputRef = useRef(null);
+  const listRef = useRef(null);
+  const listId = `${name}-options`;
 
   useEffect(() => {
     const handler = (e) => {
@@ -281,9 +285,25 @@ function TypeaheadSelect({ name, value, onChange, options, placeholder = '', all
     };
   }, [open, filtered.length]);
 
-  const handleSelect = (val) => {
+  const listOpen = open && filtered.length > 0;
+
+  useEffect(() => {
+    if (!listOpen || activeIndex < 0) return;
+    listRef.current?.children[activeIndex]?.scrollIntoView({ block: 'nearest' });
+  }, [listOpen, activeIndex]);
+
+  const openList = () => {
+    setSearchText(value || '');
+    setActiveIndex(-1);
+    setOpen(true);
+  };
+
+  // A tap closes the phone keyboard; a choice made with the keyboard keeps
+  // focus in the box so Tab continues to the next one.
+  const handleSelect = (val, { keepFocus = false } = {}) => {
     setOpen(false);
-    inputRef.current?.blur();
+    setActiveIndex(-1);
+    if (!keepFocus) inputRef.current?.blur();
     if (allowCustom && val === CUSTOM_TYPE_OPTION) {
       setSearchText('');
       onChange({ target: { name, value: '' } });
@@ -296,9 +316,39 @@ function TypeaheadSelect({ name, value, onChange, options, placeholder = '', all
   const handleInputChange = (e) => {
     const val = e.target.value;
     setSearchText(val);
+    setActiveIndex(-1);
     setOpen(true);
     if (allowCustom || val === '') {
       onChange({ target: { name, value: val } });
+    }
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.nativeEvent.isComposing) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!open) {
+        openList();
+        return;
+      }
+      if (filtered.length === 0) return;
+      const step = e.key === 'ArrowDown' ? 1 : -1;
+      setActiveIndex((current) => (
+        current < 0
+          ? (step > 0 ? 0 : filtered.length - 1)
+          : (current + step + filtered.length) % filtered.length
+      ));
+      return;
+    }
+    if (e.key === 'Enter' && listOpen && filtered[activeIndex]) {
+      e.preventDefault();
+      handleSelect(filtered[activeIndex], { keepFocus: true });
+      return;
+    }
+    if (e.key === 'Escape' && open) {
+      e.preventDefault();
+      setOpen(false);
+      setActiveIndex(-1);
     }
   };
 
@@ -310,10 +360,14 @@ function TypeaheadSelect({ name, value, onChange, options, placeholder = '', all
         name={name}
         value={open ? searchText : value || ''}
         onChange={handleInputChange}
-        onFocus={() => {
-          setSearchText(value || '');
-          setOpen(true);
-        }}
+        onFocus={openList}
+        onBlur={() => setOpen(false)}
+        onKeyDown={handleKeyDown}
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={listOpen}
+        aria-controls={listId}
+        aria-activedescendant={listOpen && filtered[activeIndex] ? `${listId}-${activeIndex}` : undefined}
         placeholder={placeholder}
         style={{ ...s.input, ...s.typeaheadInputSpacer }}
         autoComplete="off"
@@ -321,15 +375,24 @@ function TypeaheadSelect({ name, value, onChange, options, placeholder = '', all
       <span style={s.dropdownIcon}>
         <CaretDown size={16} weight="bold" />
       </span>
-      {open && filtered.length > 0 && (
+      {listOpen && (
         <div
+          ref={listRef}
+          id={listId}
+          role="listbox"
+          aria-labelledby={`${name}-label`}
+          tabIndex={-1}
+          onMouseDown={(e) => e.preventDefault()}
           className="registration-typeahead-list"
           style={{ ...s.typeaheadList, maxHeight: `${dropdownMaxHeight}px` }}
         >
-          {filtered.map((opt) => (
+          {filtered.map((opt, index) => (
             <div
               key={opt}
-              style={s.typeaheadItem}
+              id={`${listId}-${index}`}
+              role="option"
+              aria-selected={index === activeIndex}
+              style={index === activeIndex ? { ...s.typeaheadItem, ...s.typeaheadItemActive } : s.typeaheadItem}
               onMouseDown={(e) => {
                 e.preventDefault();
                 handleSelect(opt);
@@ -467,6 +530,13 @@ export default function RegistrationPage() {
   } = useRegisterMember();
 
   const visibleStep = step;
+  // A new step replaces the whole form, so focus follows to its heading.
+  const focusedStepRef = useRef(visibleStep);
+  useEffect(() => {
+    if (focusedStepRef.current === visibleStep) return;
+    focusedStepRef.current = visibleStep;
+    focusHeading(document.querySelector('.registration-page-enter') || document);
+  }, [visibleStep]);
   const visibleConfirmationResult = confirmationResult;
 
   const t = translations[language];
@@ -794,6 +864,7 @@ export default function RegistrationPage() {
             onClick={() => navigate('/public')}
             style={s.backButton}
             title="Go back"
+          aria-label={language === 'ko' ? '뒤로' : 'Go back'}
           >
             <CaretLeft size={24} weight="bold" />
           </button>
@@ -901,7 +972,7 @@ export default function RegistrationPage() {
             language={language}
             appearance="always"
           />
-          {error && <div style={{ ...s.errorBanner, marginTop: '12px' }}>{error}</div>}
+          {error && <div role="alert" style={{ ...s.errorBanner, marginTop: '12px' }}>{error}</div>}
         </div>
       </div>
     );
@@ -928,6 +999,7 @@ export default function RegistrationPage() {
           onClick={handleTopBack}
           style={s.backButton}
           title="Go back"
+          aria-label={language === 'ko' ? '뒤로' : 'Go back'}
         >
           <CaretLeft size={24} weight="bold" />
         </button>
@@ -947,7 +1019,7 @@ export default function RegistrationPage() {
         style={{ display: 'none' }}
       />
 
-      {error && <div style={s.errorBanner}>{error}</div>}
+      {error && <div role="alert" style={s.errorBanner}>{error}</div>}
 
       {visibleStep === 'about' && (
         <div key="about" className="registration-step" style={s.stepShell}>
@@ -1098,6 +1170,7 @@ function NameStep({ compactViewport, formData, handleChange, goNext, language, t
               <input
                 id="firstName"
                 name="firstName"
+                autoComplete="given-name"
                 value={formData.firstName}
                 onChange={handleChange}
                 style={s.input}
@@ -1107,6 +1180,7 @@ function NameStep({ compactViewport, formData, handleChange, goNext, language, t
               <input
                 id="lastName"
                 name="lastName"
+                autoComplete="family-name"
                 value={formData.lastName}
                 onChange={handleChange}
                 style={s.input}
@@ -1151,6 +1225,7 @@ function NameStep({ compactViewport, formData, handleChange, goNext, language, t
                   id="yearOfBirth"
                   type="number"
                   name="yearOfBirth"
+                  autoComplete="bday-year"
                   value={formData.yearOfBirth}
                   onChange={handleChange}
                   style={s.input}
@@ -1206,10 +1281,20 @@ function ProfileCropModal({
   onCancel,
   onConfirm,
 }) {
+  const dialogRef = useRef(null);
+  const handleDialogKeyDown = useModalFocus(dialogRef, onCancel);
   return (
     <div style={s.cropOverlay}>
-      <div style={s.cropModal}>
-        <h2 style={s.cropTitle}>프로필 사진 자르기</h2>
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="registration-crop-title"
+        tabIndex={-1}
+        onKeyDown={handleDialogKeyDown}
+        style={{ ...s.cropModal, outline: 'none' }}
+      >
+        <h2 id="registration-crop-title" style={s.cropTitle}>프로필 사진 자르기</h2>
         <div style={s.cropFrame}>
           <Cropper
             image={imageSrc}
@@ -1230,6 +1315,7 @@ function ProfileCropModal({
           step={0.1}
           value={zoom}
           onChange={(e) => setZoom(Number(e.target.value))}
+          aria-label="확대"
           style={s.zoomSlider}
         />
         <div style={s.cropActions}>
@@ -1308,6 +1394,7 @@ function AcademicStep({
                   {programmeOptions.map((level) => (
                     <label
                       key={level}
+                      className="registration-programme-option"
                       style={{
                         ...s.programmeOption,
                         ...(formData.educationLevel === level ? s.programmeOptionActive : {}),
@@ -1404,6 +1491,7 @@ function AccountStep({
               id="email"
               type="email"
               name="email"
+              autoComplete="email"
               value={formData.email}
               onChange={handleChange}
               style={s.input}
@@ -1477,7 +1565,7 @@ function AccountStep({
           </Row>
 
               {formData.password && formData.confirmPassword && formData.password !== formData.confirmPassword && (
-                <p style={{ ...s.helperText, color: 'var(--reg-danger-text)' }}>
+                <p role="alert" style={{ ...s.helperText, color: 'var(--reg-danger-text)' }}>
                   {t.passwordMismatch}
                 </p>
               )}
@@ -1659,7 +1747,7 @@ function Field({ label, children, variant = 'input', style, id, className = '' }
       {variant === 'group' ? (
         <div id={labelId} style={labelStyle}>{label}</div>
       ) : (
-        <label htmlFor={id} style={labelStyle}>{label}</label>
+        <label id={id ? `${id}-label` : undefined} htmlFor={id} style={labelStyle}>{label}</label>
       )}
       {children}
     </div>
@@ -1779,6 +1867,12 @@ html.dark select option {
 
 .registration-step {
   opacity: 1;
+}
+
+/* The radio itself is invisible, so its pill shows the keyboard focus. */
+.registration-programme-option:has(> input:focus-visible) {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
 }
 `;
 
@@ -2380,6 +2474,9 @@ const s = {
     // Keep choices selectable when the fixed Next action overlaps the list.
     zIndex: 30,
     border: '1px solid var(--reg-soft-border)',
+  },
+  typeaheadItemActive: {
+    backgroundColor: 'var(--reg-soft-border)',
   },
   typeaheadItem: {
     padding: '8px 10px',
