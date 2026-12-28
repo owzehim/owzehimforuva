@@ -3384,3 +3384,52 @@ select {
     margin: 0 auto;
   }
 }
+
+/* Phone browser tab, portrait: 로그인 sits at the same place on the public page and
+   the login screen. The public button starts --login-button-lift above the space
+   under the tabs (62px tabs + the gap in PublicPage + 48px button). That space grows to lift the button and the
+   tabs together to the login screen's place, up to what the installed app has; past
+   that, and on short screens, the login screen follows the public page instead.
+   --login-button-offset is the distance from the screen centre to the button
+   (205px with the captcha, 120px without). */
+@media (display-mode: browser) and (max-width: 600px) {
+  :where(:root.vp-portrait) {
+    .login-button-anchor {
+      --login-button-lift: calc(62px + clamp(28px, 9.8vw, 42px) + 3px + 48px);
+      --public-tab-padding: clamp(
+        max(6px, min(env(safe-area-inset-bottom, 0px), 34px)),
+        calc(50dvh - var(--login-button-lift) - var(--login-button-offset, 120px)),
+        38px
+      );
+      --login-button-top: calc(100dvh - var(--login-button-lift) - var(--public-tab-padding));
+      /* Everything above the fields: half of their 120px is in the offset. */
+      --login-brand-row: calc(
+        var(--login-button-top) - 60px - var(--login-button-offset, 120px) - env(safe-area-inset-top, 0px)
+      );
+    }
+
+    .login-landscape-credentials .login-content-shell,
+    .login-landscape-forgot .login-content-shell {
+      grid-template-rows: minmax(min-content, var(--login-brand-row)) auto minmax(min-content, 1fr);
+    }
+
+    .login-landscape-credentials .login-brand {
+      padding-top: 12px;
+    }
+
+    /* The heading gives up space under it before it reaches the back button. */
+    .login-landscape-forgot .login-forgot-heading {
+      margin-bottom: clamp(16px, calc(var(--login-brand-row) - 176px), 73.5px);
+    }
+
+    .reset-expired-action {
+      top: var(--login-button-top);
+    }
+  }
+
+  :where(:root.vp-portrait.vp-h660) {
+    .login-landscape-credentials .login-brand-copy {
+      margin-bottom: 16px;
+    }
+  }
+}

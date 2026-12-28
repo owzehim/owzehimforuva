@@ -41,3 +41,16 @@ test('bottom tabs keep home-indicator room in the installed app but not in a bro
   assert.match(css, /@media \(display-mode: browser\) \{\s*:root \{\s*--bottom-tab-padding: clamp\(6px, env\(safe-area-inset-bottom, 0px\), 34px\)/)
   for (const page of ['MemberPage', 'PublicPage']) assert.match(read(`src/pages/${page}.jsx`), /var\(--bottom-tab-padding\)/)
 })
+
+test('로그인 has the same text size and browser position on the public page and the login screen', () => {
+  const publicPage = read('src/pages/PublicPage.jsx')
+  const loginPage = read('src/pages/LoginPage.jsx')
+  assert.match(publicPage, /max-w-\[368px\] rounded-full bg-orange-500 py-3 text-base font-semibold/)
+  for (const page of [publicPage, loginPage]) {
+    assert.match(page, /login-button-anchor phone-app-shell/)
+    assert.match(page, /'--login-button-offset': isCaptchaEnabled \? '205px' : '120px'/)
+  }
+  const css = read('src/index.css')
+  assert.match(css, /@media \(display-mode: browser\) and \(max-width: 600px\)/)
+  assert.match(css, /--login-button-top: calc\(100dvh - var\(--login-button-lift\) - var\(--public-tab-padding\)\)/)
+})

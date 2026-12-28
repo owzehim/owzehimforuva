@@ -318,7 +318,7 @@ export default function ResetPasswordPage() {
           <button
             type="button"
             onClick={() => navigate('/login', { replace: true, state: { step: 'forgot' } })}
-            className="reset-expired-action mt-8 w-full rounded-full bg-orange-500 py-3 font-semibold text-white transition-colors hover:bg-orange-600"
+            className="reset-expired-action mt-8 w-full rounded-full bg-orange-500 py-3 font-semibold text-white transition-colors hover:bg-orange-600 login-button-anchor"
             style={{ '--login-button-offset': isCaptchaEnabled ? '205px' : '120px' }}
           >
             재설정 링크 보내기

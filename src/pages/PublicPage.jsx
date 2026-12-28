@@ -4,9 +4,10 @@ import { supabase } from '../lib/supabase'
 import { SpotCard } from '../components/SpotCard'
 import { MAP_CATEGORIES, CATEGORY_ICONS } from '../lib/mapCategories'
 import { getVisibleMapCategories } from '../lib/mapCategoryVisibility'
-import { MapPin, Lock, ForkKnife, CalendarDots, Users, Pause, Play } from '@phosphor-icons/react'
+import { MapPin, Lock, ForkKnife, CalendarDots, Users } from '@phosphor-icons/react'
 import { primeStoreReviewSummaries } from '../hooks/useStoreReviewSummary'
 import { PLACE_LIST_COLUMNS } from '../domain/placeColumns'
+import { isCaptchaEnabled } from '../lib/captcha'
 import { useDevInteractionLock } from '../lib/devInteractionLock'
 
 const MapView = lazy(() => import('../components/MapView'))
@@ -81,13 +82,14 @@ export default function PublicPage() {
   return (
     <div
       className={
-        'phone-app-shell viewport-height-shell flex flex-col overflow-hidden no-highlight-zone ' +
+        'login-button-anchor phone-app-shell viewport-height-shell flex flex-col overflow-hidden no-highlight-zone ' +
         (lockInteractions ? 'dev-no-selection ' : '') +
         (activeTab === 'membership'
           ? 'bg-black'
           : 'bg-white dark:bg-[#121212]')
       }
       style={{
+        '--login-button-offset': isCaptchaEnabled ? '205px' : '120px',
         height: '100dvh',
         WebkitTapHighlightColor: 'transparent',
         touchAction: lockInteractions ? 'pan-x pan-y pinch-zoom' : undefined,
@@ -165,7 +167,7 @@ export default function PublicPage() {
       <div
         className="app-landscape-bottom-tabs bg-white flex flex-shrink-0 select-none dark:bg-[#121212]"
         style={{
-          paddingBottom: 'var(--bottom-tab-padding)',
+          paddingBottom: 'var(--public-tab-padding, var(--bottom-tab-padding))',
           userSelect: 'none',
           WebkitUserSelect: 'none',
           WebkitTapHighlightColor: 'transparent',
@@ -414,9 +416,8 @@ function MembershipCarousel() {
   )
   const [dragOffset, setDragOffset] = useState(0)
   const [isDragging, setIsDragging] = useState(false)
-  // LEG-16: automatic changes can be stopped, and start stopped for people
-  // who asked their device for less motion.
-  const [autoPlayStopped, setAutoPlayStopped] = useState(() =>
+  // Automatic changes stay off for people who asked their device for less motion.
+  const [autoPlayStopped] = useState(() =>
     Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches),
   )
   const interactionPausedRef = useRef(false)
@@ -624,21 +625,10 @@ function MembershipCarousel() {
             />
           </button>
         ))}
-        {/* Negative margins: the 24px touch area must not move the dots. */}
-        <button
-          type="button"
-          aria-label={autoPlayStopped ? '자동 넘김 시작' : '자동 넘김 정지'}
-          onClick={() => setAutoPlayStopped((stopped) => !stopped)}
-          className="pointer-events-auto -my-2 -mr-6 flex h-6 w-6 items-center justify-center text-gray-500 dark:text-gray-300"
-        >
-          {autoPlayStopped
-            ? <Play size={12} weight="fill" aria-hidden="true" />
-            : <Pause size={12} weight="fill" aria-hidden="true" />}
-        </button>
       </div>
 
       <div
-        className="membership-slide-login absolute left-0 right-0 px-5"
+        className="membership-slide-login absolute left-0 right-0 px-6"
         style={{
           bottom: `calc(${BOTTOM_TAB_OFFSET} - 42px)`,
           zIndex: 30,
@@ -647,7 +637,7 @@ function MembershipCarousel() {
         <button
           type="button"
           onClick={() => navigate('/login')}
-          className="mx-auto block w-full max-w-sm rounded-full bg-orange-500 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-orange-600"
+          className="mx-auto block w-full max-w-[368px] rounded-full bg-orange-500 py-3 text-base font-semibold text-white transition-colors hover:bg-orange-600"
         >
           로그인
         </button>

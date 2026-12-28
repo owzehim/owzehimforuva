@@ -127,9 +127,9 @@ export default function LoginPage() {
 
   return (
     <main
-      className={`phone-app-shell login-page scrollbar-hidden relative min-h-[100dvh] overflow-y-auto bg-white px-4 dark:bg-[#121212] ${step === 'credentials' ? 'login-landscape-credentials' : ''} ${step === 'forgot' ? 'login-landscape-forgot' : ''}`}
+      className={`login-button-anchor phone-app-shell login-page scrollbar-hidden relative min-h-[100dvh] overflow-y-auto bg-white px-4 dark:bg-[#121212] ${step === 'credentials' ? 'login-landscape-credentials' : ''} ${step === 'forgot' ? 'login-landscape-forgot' : ''}`}
       onDragStart={(event) => event.preventDefault()}
-      style={{ WebkitTapHighlightColor: 'transparent' }}
+      style={{ '--login-button-offset': isCaptchaEnabled ? '205px' : '120px', WebkitTapHighlightColor: 'transparent' }}
     >
       <button
         type="button"
