@@ -1766,7 +1766,7 @@ function MembershipCard({
                 color: darkMode ? '#8e8e93' : '#6b7280', // LEG-10: readable contrast
               }}
             >
-              멤버십 갱신은 임원에게 문의해주세요
+              멤버십 갱신은 임원에게 문의해 주세요
             </span>
           </div>
         </div>
@@ -3852,7 +3852,7 @@ const isNextSelected =
                     <span className={isNextSelected ? 'text-orange-500' : ''}>{getEventStatus(displayEvent)}</span>
                   </button>
                 )}
-                <h1 className="event-landscape-title">{displayEvent.title || 'Untitled event'}</h1>
+                <h1 className="event-landscape-title">{displayEvent.title || '제목 없는 이벤트'}</h1>
                 <div className="event-landscape-metadata">
                   {getPrimaryEventDate(displayEvent) && (
                     <div className="flex items-center gap-2">
@@ -3917,7 +3917,7 @@ const isNextSelected =
                 }}
               >
                 <h1 className="event-compact-title mt-3 text-[34px] font-black leading-tight tracking-normal text-gray-950 dark:text-white">
-                  {displayEvent.title || 'Untitled event'}
+                  {displayEvent.title || '제목 없는 이벤트'}
                 </h1>
 
                 <div className="event-compact-metadata mt-3 space-y-1 text-[13px] font-medium text-gray-700 dark:text-gray-200">
@@ -4168,7 +4168,7 @@ const isNextSelected =
                     {!hasImages && (
                       <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-gray-400 dark:text-gray-500">
                         <ImageIcon size={30} weight="regular" />
-                        <span className="text-xs">No images</span>
+                        <span className="text-xs">사진 없음</span>
                       </div>
                     )}
                   </div>
@@ -4421,7 +4421,7 @@ const isNextSelected =
                               />
                               <div className="min-w-0 flex-1">
                                 <p className="truncate text-sm font-semibold">
-                                  {ev.title || 'Untitled event'}
+                                  {ev.title || '제목 없는 이벤트'}
                                 </p>
                                 {ev.location && (
                                   <p
@@ -4454,7 +4454,7 @@ const isNextSelected =
                       color: eventListMutedColor,
                     }}
                   >
-                    No events yet.
+                    아직 이벤트 없음
                   </div>
                 )}
               </div>

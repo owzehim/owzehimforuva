@@ -345,7 +345,7 @@ export default function SettingsPage() {
       setCroppedAreaPixels(null)
     } catch (err) {
       console.error(err)
-      setError('프로필 사진 변경 중 오류가 발생했습니다.')
+      setError('프로필 사진을 변경하지 못했습니다. 잠시 후 다시 시도해 주세요.')
     } finally {
       setUploading(false)
     }
@@ -366,7 +366,7 @@ export default function SettingsPage() {
       setMember((prev) => prev ? { ...prev, profile_image_url: null } : prev)
     } catch (err) {
       console.error(err)
-      setError('프로필 사진 삭제 중 오류가 발생했습니다.')
+      setError('프로필 사진을 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.')
     } finally {
       setUploading(false)
     }
@@ -413,7 +413,7 @@ export default function SettingsPage() {
       if (err?.code === '23505' || String(err?.message || '').toLowerCase().includes('duplicate')) {
         setUsernameError('중복된 닉네임 입니다')
       } else {
-        setUsernameError('사용자 이름 저장 중 오류가 발생했습니다.')
+        setUsernameError('닉네임을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.')
       }
     } finally {
       setUsernameSaving(false)
@@ -780,7 +780,7 @@ export default function SettingsPage() {
                   disabled={deleteAccountLoading || !deleteAccountPassword || (isCaptchaEnabled && !deleteCaptchaToken)}
                   className="flex-1 rounded-full bg-red-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
                 >
-                  {deleteAccountLoading ? '삭제 중...' : '계정 영구 삭제'}
+                  {deleteAccountLoading ? '삭제 중…' : '계정 영구 삭제'}
                 </button>
               </div>
             </form>
@@ -871,7 +871,7 @@ export default function SettingsPage() {
                 disabled={uploading}
                 className="px-4 py-1.5 rounded-full bg-gray-900 text-white text-xs font-medium disabled:opacity-60 dark:bg-gray-100 dark:text-gray-950"
               >
-                {uploading ? '저장 중...' : '저장'}
+                {uploading ? '저장 중…' : '저장'}
               </button>
             </div>
           </div>

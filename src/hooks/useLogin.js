@@ -235,7 +235,7 @@ export function useLogin() {
         clearOtpPendingEmail()
         setOtp('')
         setStep('credentials')
-        setError('인증 시간이 지났습니다. 비밀번호를 다시 입력해주세요.')
+        setError('인증 시간이 지났습니다. 비밀번호를 다시 입력해 주세요.')
       } else {
         setError(mapAuthError(err.message))
       }
@@ -260,7 +260,7 @@ export function useLogin() {
         clearOtpPendingEmail()
         setOtp('')
         setStep('credentials')
-        setError('인증 시간이 지났습니다. 비밀번호를 다시 입력해주세요.')
+        setError('인증 시간이 지났습니다. 비밀번호를 다시 입력해 주세요.')
       } else {
         setError(mapAuthError(err.message))
       }
@@ -298,7 +298,7 @@ export function useLogin() {
     setResetSuccess(false)
 
     if (!email.trim()) {
-      setError('이메일을 입력해주세요.')
+      setError('이메일을 입력해 주세요.')
       return
     }
 

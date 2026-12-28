@@ -140,10 +140,10 @@ export default function ScanPageStampBox({
             <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-white">
               <CheckCircle size={15} weight="fill" />
               {redeeming
-                ? '혜택 적용 처리 중...'
+                ? '혜택 적용 처리 중…'
                 : effectivePendingReward
                   ? 'Staff Only: Tap to Apply Benefits'
-                  : '혜택 정보 불러오는 중...'}
+                  : '혜택 정보 불러오는 중…'}
             </div>
           )}
 

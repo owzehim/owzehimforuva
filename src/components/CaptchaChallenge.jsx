@@ -97,7 +97,7 @@ export default function CaptchaChallenge({ onVerify, resetKey = 0, language = 'k
       {loadFailed && (
         <p role="alert" className="text-center text-xs text-red-600 dark:text-red-400">
           {language === 'ko'
-            ? '자동 확인을 불러오지 못했습니다. 인터넷 연결을 확인해주세요.'
+            ? '자동 확인을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'
             : 'Could not load the security check. Check your internet connection.'}
         </p>
       )}

@@ -124,7 +124,7 @@ export default function CheckinReviewTab() {
                     ? 'rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 disabled:opacity-50'
                     : 'rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50'}
                 >
-                  {savingId === row.user_id ? '저장 중...' : row.reviewed_at ? '다시 검토' : '검토 완료'}
+                  {savingId === row.user_id ? '저장 중…' : row.reviewed_at ? '다시 검토' : '검토 완료'}
                 </button>
               </div>
             </li>

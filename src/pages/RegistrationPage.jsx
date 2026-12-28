@@ -163,7 +163,7 @@ const translations = {
     next: 'Next',
     back: 'Back',
     createAccount: 'Create account',
-    creatingAccount: 'Creating account...',
+    creatingAccount: 'Creating account…',
     requiredFields: '* Required fields',
     passwordMismatch: 'Passwords do not match',
     checkEmail: 'Check your email',
@@ -209,7 +209,7 @@ const translations = {
     next: '다음',
     back: '뒤로',
     createAccount: '계정 만들기',
-    creatingAccount: '계정 생성 중...',
+    creatingAccount: '계정 생성 중…',
     requiredFields: '* 필수 항목',
     passwordMismatch: '비밀번호가 일치하지 않습니다',
     checkEmail: '이메일 확인',
@@ -833,7 +833,7 @@ export default function RegistrationPage() {
                   style={{ ...s.submitBtn, opacity: resendingConfirmation || !retryEmail.trim() || (isCaptchaEnabled && !retryCaptchaToken) ? 0.55 : 1 }}
                 >
                   {resendingConfirmation
-                    ? (language === 'ko' ? '전송 중...' : 'Sending...')
+                    ? (language === 'ko' ? '전송 중…' : 'Sending…')
                     : (language === 'ko' ? '인증 이메일 다시 보내기' : 'Resend confirmation email')}
                 </button>
                 <button
@@ -1160,7 +1160,7 @@ function NameStep({ compactViewport, formData, handleChange, goNext, language, t
       <div style={{ ...s.formContent, ...s.promptFormContent }}>
         <h1 className="registration-name-step-heading" style={s.registrationPrompt}>
           {language === 'ko'
-            ? '회원가입에 필요한 정보들을 입력해주세요'
+            ? '회원가입에 필요한 정보들을 입력해 주세요'
             : 'Please fill in your information to sign up'}
         </h1>
 

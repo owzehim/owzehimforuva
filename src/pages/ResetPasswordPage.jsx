@@ -7,7 +7,7 @@ import { passwordRecoverySupabase } from '../lib/passwordRecoverySupabase'
 import { isEmailLinkSession } from '../domain/auth/recoverySession'
 import { shakeElement, INVALID_FIELD_CLASS } from '../lib/fieldShake'
 import { isCaptchaEnabled } from '../lib/captcha'
-import { isSamePasswordError, SAME_PASSWORD_MESSAGE } from '../domain/auth/authRules'
+import { hasKorean, isSamePasswordError, SAME_PASSWORD_MESSAGE } from '../domain/auth/authRules'
 
 // Let a long address wrap after the @ before breaking inside a word.
 function formatEmailForWrapping(email) {
@@ -202,7 +202,7 @@ export default function ResetPasswordPage() {
     setError('')
 
     if (!recoveryReady) {
-      setError('재설정 링크가 만료되었거나 유효하지 않습니다. 새 링크를 요청해주세요.')
+      setError('재설정 링크가 만료되었거나 유효하지 않습니다. 새 링크를 요청해 주세요.')
       return
     }
 
@@ -221,7 +221,7 @@ export default function ResetPasswordPage() {
       const recoverySession = await getVerifiedRecoverySession()
       if (!recoverySession) {
         setRecoveryReady(false)
-        throw new Error('재설정 링크가 만료되었거나 유효하지 않습니다. 새 링크를 요청해주세요.')
+        throw new Error('재설정 링크가 만료되었거나 유효하지 않습니다. 새 링크를 요청해 주세요.')
       }
 
       await updatePasswordFromRecovery(password)
@@ -254,7 +254,7 @@ export default function ResetPasswordPage() {
       }, 5000)
     } catch (err) {
       if (isSamePasswordError(err?.message)) showFieldError('new', SAME_PASSWORD_MESSAGE)
-      else setError(err.message || '비밀번호 변경 중 오류가 발생했습니다.')
+      else setError(hasKorean(err?.message) ? err.message : '비밀번호를 변경하지 못했습니다. 잠시 후 다시 시도해 주세요.')
     } finally {
       setLoading(false)
     }
@@ -335,7 +335,7 @@ export default function ResetPasswordPage() {
           <div className="reset-password-heading mb-8 min-h-[176px] pt-[54px] text-left">
             <h1 className="text-2xl font-semibold text-gray-900">새 비밀번호 설정</h1>
             <p className="mt-3 text-sm leading-relaxed text-gray-500">
-              새 비밀번호를 입력해주세요
+              새 비밀번호를 입력해 주세요
             </p>
             {recoveryReady && recoveryEmail && (
               <div className="reset-password-account mt-4 rounded-lg bg-gray-50 px-3 py-2.5">
@@ -416,7 +416,7 @@ export default function ResetPasswordPage() {
               disabled={loading}
               className="reset-password-submit mt-5 w-full rounded-full bg-orange-500 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-50"
             >
-              {loading ? '변경 중...' : '비밀번호 변경'}
+              {loading ? '변경 중…' : '비밀번호 변경'}
             </button>
           </form>
         </div>

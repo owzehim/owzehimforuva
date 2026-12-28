@@ -20,11 +20,11 @@ export function validateReviewInput({ rating, tags }) {
   const errors = {}
 
   if (!rating || rating < 0.5 || rating > 5 || (rating * 2) !== Math.floor(rating * 2)) {
-    errors.rating = '별점을 선택해주세요.'
+    errors.rating = '별점을 선택해 주세요.'
   }
 
   if (!tags || tags.length === 0) {
-    errors.tags = '하나 이상의 항목을 선택해주세요.'
+    errors.tags = '하나 이상의 항목을 선택해 주세요.'
   } else {
     const invalidTags = tags.filter((t) => !VALID_TAG_KEYS.includes(t))
     if (invalidTags.length > 0) {

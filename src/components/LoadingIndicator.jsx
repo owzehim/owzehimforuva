@@ -1,4 +1,4 @@
-export default function LoadingIndicator({ label = '로딩 중...', fullScreen = false }) {
+export default function LoadingIndicator({ label = '로딩 중…', fullScreen = false }) {
   return (
     <div
       className={fullScreen

@@ -25,7 +25,7 @@ export default function EventListPreview({ event, backgroundColor, onSelect }) {
           type="button"
           className="event-list-landscape-image-button"
           disabled={!event}
-          aria-label={`${event?.title || '이벤트'} 열기`}
+          aria-label={`${event?.title || '제목 없는 이벤트'} 열기`}
           onPointerDown={(e) => {
             if (!e.isPrimary || e.button !== 0) return
             gesture.current = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false }
@@ -55,7 +55,7 @@ export default function EventListPreview({ event, backgroundColor, onSelect }) {
           ) : (
             <div className="event-list-landscape-no-image flex flex-col gap-3 bg-white text-gray-400 dark:bg-[#121212] dark:text-gray-500">
               <ImageIcon size={34} weight="regular" />
-              <span className="text-xs">No images</span>
+              <span className="text-xs">사진 없음</span>
             </div>
           )}
         </button>

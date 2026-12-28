@@ -44,7 +44,7 @@ function decodeAccessToken(accessToken) {
 function ensureAppAccess(session) {
   const claims = session?.access_token ? decodeAccessToken(session.access_token) : null
   if (claims?.app_access !== true) {
-    throw new Error('서버 로그인 보안 설정을 확인할 수 없습니다. 잠시 후 다시 시도해주세요.')
+    throw new Error('서버 로그인 보안 설정을 확인할 수 없습니다. 잠시 후 다시 시도해 주세요.')
   }
 }
 
@@ -124,7 +124,7 @@ export async function checkSignupEmailConfirmation(email, password, captchaToken
 /** Persist an allowlisted test/admin password session after the Auth Hook grants it. */
 export async function completePasswordOnlyLogin() {
   if (!passwordProofSession || !passwordAuthClient) {
-    throw new Error('로그인 정보가 만료되었습니다. 비밀번호를 다시 입력해주세요.')
+    throw new Error('로그인 정보가 만료되었습니다. 비밀번호를 다시 입력해 주세요.')
   }
 
   const promotedClient = passwordAuthClient
@@ -143,7 +143,7 @@ export async function completePasswordOnlyLogin() {
 export async function sendLoginOtp(email, captchaToken) {
   const normalizedEmail = email.trim().toLowerCase()
   if (!hasPendingLogin(normalizedEmail)) {
-    throw new Error('비밀번호 확인이 만료되었습니다. 다시 로그인해주세요.')
+    throw new Error('비밀번호 확인이 만료되었습니다. 다시 로그인해 주세요.')
   }
 
   if (!otpAuthClient) otpAuthClient = createEphemeralAuthClient()
@@ -159,7 +159,7 @@ export async function sendLoginOtp(email, captchaToken) {
 export async function verifyLoginOtp(email, otp) {
   const normalizedEmail = email.trim().toLowerCase()
   if (!hasPendingLogin(normalizedEmail) || !otpAuthClient) {
-    throw new Error('비밀번호 확인이 만료되었습니다. 다시 로그인해주세요.')
+    throw new Error('비밀번호 확인이 만료되었습니다. 다시 로그인해 주세요.')
   }
 
   const { data, error } = await otpAuthClient.auth.verifyOtp({
@@ -168,7 +168,7 @@ export async function verifyLoginOtp(email, otp) {
     type: 'email',
   })
   if (error) throw new Error(error.message)
-  if (!data.session) throw new Error('인증 세션을 만들지 못했습니다. 다시 시도해주세요.')
+  if (!data.session) throw new Error('인증 세션을 만들지 못했습니다. 다시 시도해 주세요.')
 
   // A previous confirmation attempt may have confirmed the email but failed
   // to create the member row. Retry that idempotent server-side completion
@@ -181,7 +181,7 @@ export async function verifyLoginOtp(email, otp) {
       throw new Error(
         registrationResult?.message ||
           registrationError?.message ||
-          '이메일 인증은 완료되었지만 회원가입 정보를 저장하지 못했습니다. 코드를 다시 받아 로그인해주세요.',
+          '이메일 인증은 완료되었지만 회원가입 정보를 저장하지 못했습니다. 코드를 다시 받아 로그인해 주세요.',
       )
     }
   }
@@ -284,7 +284,7 @@ export async function updatePasswordFromRecovery(password) {
   const { data: { session } } = await passwordRecoverySupabase.auth.getSession()
   await allowPasswordChange(
     session?.access_token,
-    '재설정 링크가 만료되었거나 유효하지 않습니다. 새 링크를 요청해주세요.',
+    '재설정 링크가 만료되었거나 유효하지 않습니다. 새 링크를 요청해 주세요.',
   )
   const { error } = await passwordRecoverySupabase.auth.updateUser({ password })
   if (error) throw new Error(error.message)
@@ -293,13 +293,13 @@ export async function updatePasswordFromRecovery(password) {
 /** Change a password after verifying the current password in a fresh, non-persistent session. */
 export async function updatePassword(password, currentPassword, captchaToken) {
   if (typeof currentPassword !== 'string' || !currentPassword) {
-    throw new Error('현재 비밀번호를 입력해주세요.')
+    throw new Error('현재 비밀번호를 입력해 주세요.')
   }
 
   const { data: { user }, error: userError } = await supabase.auth.getUser()
   const email = user?.email?.trim().toLowerCase()
   if (userError || !email) {
-    throw new Error('로그인 정보를 확인하지 못했습니다. 다시 로그인해주세요.')
+    throw new Error('로그인 정보를 확인하지 못했습니다. 다시 로그인해 주세요.')
   }
 
   const verifier = createEphemeralAuthClient()
@@ -315,7 +315,7 @@ export async function updatePassword(password, currentPassword, captchaToken) {
     const { data: { session: appSession } } = await supabase.auth.getSession()
     await allowPasswordChange(
       appSession?.access_token,
-      '로그인 정보를 확인하지 못했습니다. 다시 로그인해주세요.',
+      '로그인 정보를 확인하지 못했습니다. 다시 로그인해 주세요.',
     )
 
     const { error } = await verifier.auth.updateUser({
@@ -336,7 +336,7 @@ export async function deleteAccountWithPassword(currentPassword, captchaToken) {
   }
   const { data: { user }, error: userError } = await supabase.auth.getUser()
   if (userError || !user?.email) {
-    throw new Error('계정 정보를 확인하지 못했습니다. 잠시 후 다시 시도해주세요.')
+    throw new Error('계정 정보를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.')
   }
 
   const verifier = createEphemeralAuthClient()
@@ -349,10 +349,10 @@ export async function deleteAccountWithPassword(currentPassword, captchaToken) {
     if (error) {
       throw new Error(error.code === 'invalid_credentials'
         ? '비밀번호가 올바르지 않습니다.'
-        : '비밀번호를 확인하지 못했습니다. 자동 확인을 완료한 뒤 다시 시도해주세요.')
+        : '비밀번호를 확인하지 못했습니다. 자동 확인을 완료한 뒤 다시 시도해 주세요.')
     }
     if (data.user?.id !== user.id || !data.session?.access_token) {
-      throw new Error('비밀번호 확인에 실패했습니다. 다시 시도해주세요.')
+      throw new Error('비밀번호 확인에 실패했습니다. 다시 시도해 주세요.')
     }
     return await supabase.functions.invoke('delete-my-account', {
       body: { passwordAccessToken: data.session.access_token },

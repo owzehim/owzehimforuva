@@ -2,9 +2,9 @@ import { Desktop, Moon, Sun } from '@phosphor-icons/react'
 import { useTheme } from '../hooks/useTheme'
 
 const OPTIONS = [
-  { value: 'light', label: 'Light', name: '라이트 모드', icon: Sun },
-  { value: 'dark', label: 'Dark', name: '다크 모드', icon: Moon },
-  { value: 'system', label: 'System', name: '시스템 설정과 같게', icon: Desktop },
+  { value: 'light', label: '라이트', name: '라이트 모드', icon: Sun },
+  { value: 'dark', label: '다크', name: '다크 모드', icon: Moon },
+  { value: 'system', label: '시스템', name: '시스템 설정과 같게', icon: Desktop },
 ]
 
 export default function ThemeToggle({ disabled = false }) {

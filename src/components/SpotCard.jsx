@@ -1650,7 +1650,7 @@ function SpotCardSheet({
                 aria-label="이미지 없음"
               >
                 <ImageIcon size={30} weight="regular" className="text-gray-400" />
-                <span className="text-xs text-gray-400">No images</span>
+                <span className="text-xs text-gray-400">사진 없음</span>
               </div>
             )}
           </div>}

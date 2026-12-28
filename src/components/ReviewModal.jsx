@@ -271,7 +271,7 @@ export default function ReviewModal({
               disabled={submitting}
               className="w-full py-3.5 bg-orange-500 text-white font-semibold rounded-2xl text-sm hover:bg-orange-600 enabled:active:scale-[0.96] transition disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              {submitting ? '저장 중...' : '추가'}
+              {submitting ? '저장 중…' : '추가'}
             </button>
             <button
               onClick={handleClose}

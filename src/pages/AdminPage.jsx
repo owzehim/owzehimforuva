@@ -1590,7 +1590,7 @@ function MembersTab() {
                         onChange={(e) =>
                           setForm({ ...form, gender: e.target.value })
                         }
-                        placeholder="male / female / ..."
+                        placeholder="male / female / …"
                         className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm"
                       />
                     </div>
@@ -1989,7 +1989,7 @@ function EventForm({
           disabled={uploading}
           className="flex-1 bg-blue-600 text-white rounded-lg py-2 text-sm hover:bg-blue-700 disabled:opacity-50"
         >
-          {uploading ? '업로드 중...' : editTarget ? '수정 완료' : '추가'}
+          {uploading ? '업로드 중…' : editTarget ? '수정 완료' : '추가'}
         </button>
         <button
           onClick={resetForm}
@@ -2974,7 +2974,7 @@ function RestaurantForm({
           disabled={uploading}
           className="flex-1 bg-blue-600 text-white rounded-lg py-2 text-sm hover:bg-blue-700 disabled:opacity-50"
         >
-          {uploading ? '업로드 중...' : editTarget ? '수정 완료' : '추가'}
+          {uploading ? '업로드 중…' : editTarget ? '수정 완료' : '추가'}
         </button>
         <button
           onClick={resetForm}

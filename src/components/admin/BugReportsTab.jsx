@@ -132,7 +132,7 @@ export default function BugReportsTab() {
                     ? 'border border-gray-200 bg-white text-gray-600'
                     : 'bg-blue-600 text-white'}`}
                 >
-                  {savingId === row.id ? '저장 중...' : row.reviewed_at ? '다시 검토' : '검토 완료'}
+                  {savingId === row.id ? '저장 중…' : row.reviewed_at ? '다시 검토' : '검토 완료'}
                 </button>
                 </div>
               </div>

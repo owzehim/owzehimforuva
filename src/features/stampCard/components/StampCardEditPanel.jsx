@@ -169,7 +169,7 @@ export default function StampCardEditPanel({ restaurantId, spotName, onClose }) 
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold border border-red-200 bg-red-50 text-red-600"
           >
             <ClockCounterClockwise size={15} weight="bold" />
-            {resetting ? '초기화 중...' : '스탬프 초기화'}
+            {resetting ? '초기화 중…' : '스탬프 초기화'}
           </button>
           <button
             onClick={handleSave}
@@ -177,7 +177,7 @@ export default function StampCardEditPanel({ restaurantId, spotName, onClose }) 
             className="px-4 py-1.5 rounded-lg text-sm font-semibold text-white"
             style={{ background: saving ? '#6b7280' : '#f97316' }}
           >
-            {saving ? '저장 중...' : '저장'}
+            {saving ? '저장 중…' : '저장'}
           </button>
         </div>
       </div>
@@ -318,7 +318,7 @@ export default function StampCardEditPanel({ restaurantId, spotName, onClose }) 
                   className="flex items-center gap-2 text-sm text-gray-600 font-medium px-4 py-2 rounded-lg border border-gray-200 bg-gray-50 hover:bg-gray-100"
                 >
                   <UploadSimple size={16} weight="bold" />
-                  {uploading ? '업로드 중...' : '이미지 업로드'}
+                  {uploading ? '업로드 중…' : '이미지 업로드'}
                 </button>
               )}
               <input
