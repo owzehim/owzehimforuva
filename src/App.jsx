@@ -104,7 +104,7 @@ function App() {
           ? data.requiredVersion
           : LEGAL_DOCUMENT_VERSION
         const accepted = hasCurrentLegalConsent(data.receipts, requiredVersion)
-        setLegalConsentState({ userId, status: accepted ? 'accepted' : 'required' })
+        setLegalConsentState({ userId, status: accepted ? 'accepted' : 'required', requiredVersion })
       })
       .catch(() => {
         if (!cancelled) failed()
@@ -236,6 +236,7 @@ function App() {
     if (consentForCurrentUser === 'accepted') return <Navigate to="/member" replace />
     return (
       <LegalConsentPage
+        requiredVersion={legalConsentState.requiredVersion}
         onAccepted={() => setLegalConsentState({ userId, status: 'accepted' })}
       />
     )
