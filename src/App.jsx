@@ -7,6 +7,7 @@ import MemberPage from './pages/MemberPage'
 import PublicPage from './pages/PublicPage'
 import InstallBanner from './components/InstallBanner'
 import UpdatePrompt from './components/UpdatePrompt'
+import RouteAnnouncer from './components/RouteAnnouncer'
 import LegalConsentPage from './pages/LegalConsentPage'
 import { useSingleDeviceSession } from './hooks/useSingleDeviceSession'
 import { useTheme } from './hooks/useTheme'
@@ -246,6 +247,7 @@ function App() {
 
   return (
     <BrowserRouter>
+      <RouteAnnouncer />
       <InstallBanner />
       <UpdatePrompt />
       <ZoomViewportMinimap />

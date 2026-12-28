@@ -207,6 +207,10 @@ export default function ScanPage() {
         backgroundColor: isLoading ? loadingBg : undefined,
       }}
     >
+      {/* Always present, so the result is announced when its text appears. */}
+      <p role="status" className="sr-only">
+        {state === STATE.SUCCESS ? `${testMode ? 'TEST' : 'Check-IN'} 완료! @${storeName}` : ''}
+      </p>
       {/* Header – white */}
       <div
         className="bg-white px-2 py-3 flex items-center flex-shrink-0"
@@ -259,6 +263,7 @@ export default function ScanPage() {
               style={{ top: 4, left: 16, zIndex: 10 }}
             >
               <span
+                className="scan-recording-dot"
                 style={{
                   display: 'inline-block',
                   width: 8,

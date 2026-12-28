@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useState, useRef } from 'react'
+import { useCallback, useEffect, useId, useState, useRef } from 'react'
 import { supabase } from '../lib/supabase'
 import { hasAdminRole } from '../lib/adminRoles'
 import { sanitizeRichText } from '../lib/sanitizeHtml'
 import LoadingIndicator from '../components/LoadingIndicator'
 import { useNavigate } from 'react-router-dom'
 import { ImageCropper } from '../components/ImageCropper'
-import { Plus, MapPin, Ticket, StarFour, UserCircle, CaretDown } from '@phosphor-icons/react'
+import { Plus, MapPin, Ticket, StarFour, UserCircle, CaretDown, CaretLeft, CaretRight } from '@phosphor-icons/react'
 import StampCardEditPanel from '../features/stampCard/components/StampCardEditPanel'
 import StampCardMemberPanel from '../features/stampCard/components/StampCardMemberPanel'
 import { fetchConfigBySpot } from '../features/stampCard/api/config'
@@ -152,7 +152,8 @@ function koreanSort(arr, key) {
 
 // ─── Time Input ───────────────────────────────────────────────────────────────
 
-function TimeInput({ value, onChange, className = '' }) {
+function TimeInput({ id, value, onChange, className = '' }) {
+  const errorId = useId()
   const [draft, setDraft] = useState(value || '')
   const [error, setError] = useState(false)
 
@@ -184,8 +185,11 @@ function TimeInput({ value, onChange, className = '' }) {
   return (
     <div>
       <input
+        id={id}
         type="text"
         inputMode="numeric"
+        aria-invalid={error}
+        aria-describedby={error ? errorId : undefined}
         placeholder="HH:MM"
         value={draft}
         onChange={handleChange}
@@ -195,7 +199,7 @@ function TimeInput({ value, onChange, className = '' }) {
         }`}
       />
       {error && (
-        <p className="text-xs text-red-500 mt-1">
+        <p id={errorId} role="alert" className="text-xs text-red-500 mt-1">
           올바른 시간 형식을 입력하세요 (예: 14:30)
         </p>
       )}
@@ -304,6 +308,7 @@ export default function AdminPage() {
               window.sessionStorage.setItem(ADMIN_ACTIVE_TAB_KEY, tab.key)
               setActiveTab(tab.key)
             }}
+            aria-current={activeTab === tab.key ? 'page' : undefined}
             className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
               activeTab === tab.key
                 ? 'border-blue-500 text-blue-600'
@@ -871,7 +876,19 @@ const COLORS = [
   '#ffffff',
 ]
 
-function RichEditor({ value, onChange, placeholder, rows = 3 }) {
+const COLOR_NAMES = {
+  '#000000': '검정',
+  '#ef4444': '빨강',
+  '#f97316': '주황',
+  '#eab308': '노랑',
+  '#22c55e': '초록',
+  '#3b82f6': '파랑',
+  '#8b5cf6': '보라',
+  '#ec4899': '분홍',
+  '#ffffff': '흰색',
+}
+
+function RichEditor({ value, onChange, placeholder, label, rows = 3 }) {
   const ref = useRef(null)
   const [showColors, setShowColors] = useState(false)
   const isInitialized = useRef(false)
@@ -906,6 +923,10 @@ function RichEditor({ value, onChange, placeholder, rows = 3 }) {
     onChange(safeValue)
   }
 
+  // The pointer must not take the text selection away; the action itself is a
+  // click, so Enter and Space work too.
+  const keepSelection = (event) => event.preventDefault()
+
   const applyColor = (color) => {
     exec('foreColor', color)
     setShowColors(false)
@@ -916,20 +937,18 @@ function RichEditor({ value, onChange, placeholder, rows = 3 }) {
       <div className="flex items-center gap-1 px-2 py-1 border-b border-gray-100 bg-gray-50 flex-wrap">
         <button
           type="button"
-          onMouseDown={(e) => {
-            e.preventDefault()
-            exec('bold')
-          }}
+          onMouseDown={keepSelection}
+          onClick={() => exec('bold')}
+          aria-label="굵게"
           className="text-xs px-2 py-1 bg-white border border-gray-200 rounded font-bold hover:bg-gray-100"
         >
           B
         </button>
         <button
           type="button"
-          onMouseDown={(e) => {
-            e.preventDefault()
-            exec('italic')
-          }}
+          onMouseDown={keepSelection}
+          onClick={() => exec('italic')}
+          aria-label="기울임"
           className="text-xs px-2 py-1 bg-white border border-gray-200 rounded italic hover:bg-gray-100"
         >
           I
@@ -937,10 +956,10 @@ function RichEditor({ value, onChange, placeholder, rows = 3 }) {
         <div className="relative">
           <button
             type="button"
-            onMouseDown={(e) => {
-              e.preventDefault()
-              setShowColors((v) => !v)
-            }}
+            onMouseDown={keepSelection}
+            onClick={() => setShowColors((v) => !v)}
+            aria-label="글자 색"
+            aria-expanded={showColors}
             className="text-xs px-2 py-1 bg-white border border-gray-200 rounded hover:bg-gray-100"
           >
             🎨
@@ -954,10 +973,9 @@ function RichEditor({ value, onChange, placeholder, rows = 3 }) {
                 <button
                   key={c}
                   type="button"
-                  onMouseDown={(e) => {
-                    e.preventDefault()
-                    applyColor(c)
-                  }}
+                  onMouseDown={keepSelection}
+                  onClick={() => applyColor(c)}
+                  aria-label={COLOR_NAMES[c]}
                   className="w-6 h-6 rounded-full border border-gray-300 hover:scale-110 transition-transform"
                   style={{ backgroundColor: c }}
                 />
@@ -967,10 +985,9 @@ function RichEditor({ value, onChange, placeholder, rows = 3 }) {
         </div>
         <button
           type="button"
-          onMouseDown={(e) => {
-            e.preventDefault()
-            exec('removeFormat')
-          }}
+          onMouseDown={keepSelection}
+          onClick={() => exec('removeFormat')}
+          aria-label="서식 지우기"
           className="text-xs px-2 py-1 bg-white border border-gray-200 rounded hover:bg-gray-100 text-gray-500"
         >
           ✕
@@ -979,6 +996,9 @@ function RichEditor({ value, onChange, placeholder, rows = 3 }) {
       <div
         ref={ref}
         contentEditable
+        role="textbox"
+        aria-multiline="true"
+        aria-label={label || placeholder}
         suppressContentEditableWarning
         onInput={handleInput}
         onBlur={handleInput}
@@ -1043,12 +1063,16 @@ function ImageUploadPanel({
     dragIdx.current = idx
   }
 
+  const moveExisting = (from, to) => {
+    const reordered = [...(existingUrls || [])]
+    const [moved] = reordered.splice(from, 1)
+    reordered.splice(to, 0, moved)
+    onReorder && onReorder(reordered)
+  }
+
   const handleDrop = (idx) => {
     if (dragIdx.current === null || dragIdx.current === idx) return
-    const reordered = [...(existingUrls || [])]
-    const [moved] = reordered.splice(dragIdx.current, 1)
-    reordered.splice(idx, 0, moved)
-    onReorder && onReorder(reordered)
+    moveExisting(dragIdx.current, idx)
     dragIdx.current = null
   }
 
@@ -1070,13 +1094,19 @@ function ImageUploadPanel({
               onDragOver={(e) => e.preventDefault()}
               onDrop={() => handleDrop(idx)}
             >
-              <img
-                src={getDisplayUrl(idx)}
-                alt=""
+              <button
+                type="button"
                 onClick={() => handleTapExisting(idx)}
-                className="w-20 h-20 object-cover rounded-lg border-2 border-gray-200 cursor-pointer hover:border-blue-400 transition-colors"
-              />
-              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 rounded-lg transition-colors pointer-events-none flex items-center justify-center">
+                aria-label={`사진 ${idx + 1} 자르기`}
+                className="block rounded-lg"
+              >
+                <img
+                  src={getDisplayUrl(idx)}
+                  alt=""
+                  className="w-20 h-20 object-cover rounded-lg border-2 border-gray-200 cursor-pointer hover:border-blue-400 transition-colors"
+                />
+              </button>
+              <div className="absolute inset-x-0 top-0 h-20 bg-black/0 group-hover:bg-black/30 rounded-lg transition-colors pointer-events-none flex items-center justify-center">
                 <span className="text-white text-xs font-semibold opacity-0 group-hover:opacity-100 drop-shadow">
                   ✂️
                 </span>
@@ -1084,10 +1114,33 @@ function ImageUploadPanel({
               <button
                 type="button"
                 onClick={() => onRemoveExisting(existingUrls[idx])}
+                aria-label={`사진 ${idx + 1} 삭제`}
                 className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs hover:bg-red-600 z-10"
               >
                 ✕
               </button>
+              {existingUrls.length > 1 && (
+                <div className="mt-1 flex justify-between">
+                  <button
+                    type="button"
+                    onClick={() => moveExisting(idx, idx - 1)}
+                    disabled={idx === 0}
+                    aria-label={`사진 ${idx + 1} 앞으로 이동`}
+                    className="flex h-6 w-9 items-center justify-center rounded bg-gray-100 text-gray-600 disabled:opacity-40"
+                  >
+                    <CaretLeft size={12} weight="bold" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => moveExisting(idx, idx + 1)}
+                    disabled={idx === existingUrls.length - 1}
+                    aria-label={`사진 ${idx + 1} 뒤로 이동`}
+                    className="flex h-6 w-9 items-center justify-center rounded bg-gray-100 text-gray-600 disabled:opacity-40"
+                  >
+                    <CaretRight size={12} weight="bold" />
+                  </button>
+                </div>
+              )}
             </div>
           ))}
           {imagePreviews.map((preview, idx) => (
@@ -1100,6 +1153,7 @@ function ImageUploadPanel({
               <button
                 type="button"
                 onClick={() => onRemoveNew(idx)}
+                aria-label={`새 사진 ${idx + 1} 삭제`}
                 className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs hover:bg-red-600"
               >
                 ✕
@@ -1419,10 +1473,11 @@ function MembersTab() {
 
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="text-sm text-gray-700 block mb-1">
+                      <label htmlFor="member-first-name" className="text-sm text-gray-700 block mb-1">
                         First Name *
                       </label>
                       <input
+                        id="member-first-name"
                         value={form.first_name}
                         onChange={(e) =>
                           setForm({
@@ -1434,10 +1489,11 @@ function MembersTab() {
                       />
                     </div>
                     <div>
-                      <label className="text-sm text-gray-700 block mb-1">
+                      <label htmlFor="member-last-name" className="text-sm text-gray-700 block mb-1">
                         Last Name *
                       </label>
                       <input
+                        id="member-last-name"
                         value={form.last_name}
                         onChange={(e) =>
                           setForm({
@@ -1452,10 +1508,11 @@ function MembersTab() {
 
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="text-sm text-gray-700 block mb-1">
+                      <label htmlFor="member-student-number" className="text-sm text-gray-700 block mb-1">
                         학번 (확정)
                       </label>
                       <input
+                        id="member-student-number"
                         value={form.student_number}
                         onChange={(e) =>
                           setForm({
@@ -1482,10 +1539,11 @@ function MembersTab() {
                       )}
                     </div>
                     <div>
-                      <label className="text-sm text-gray-700 block mb-1">
+                      <label htmlFor="member-faculty" className="text-sm text-gray-700 block mb-1">
                         단과대학 *
                       </label>
                       <select
+                        id="member-faculty"
                         value={form.faculty}
                         onChange={(e) =>
                           setForm({ ...form, faculty: e.target.value })
@@ -1502,10 +1560,11 @@ function MembersTab() {
 
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="text-sm text-gray-700 block mb-1">
+                      <label htmlFor="member-birth-year-group" className="text-sm text-gray-700 block mb-1">
                         출생 연도 구간
                       </label>
                       <select
+                        id="member-birth-year-group"
                         value={form.birth_year_group}
                         onChange={(e) =>
                           setForm({
@@ -1522,10 +1581,11 @@ function MembersTab() {
                       </select>
                     </div>
                     <div>
-                      <label className="text-sm text-gray-700 block mb-1">
+                      <label htmlFor="member-gender" className="text-sm text-gray-700 block mb-1">
                         Gender
                       </label>
                       <input
+                        id="member-gender"
                         value={form.gender}
                         onChange={(e) =>
                           setForm({ ...form, gender: e.target.value })
@@ -1537,10 +1597,11 @@ function MembersTab() {
                   </div>
 
                   <div>
-                    <label className="text-sm text-gray-700 block mb-1">
+                    <label htmlFor="member-region-of-origin" className="text-sm text-gray-700 block mb-1">
                       출신 지역
                     </label>
                     <select
+                      id="member-region-of-origin"
                       value={form.region_of_origin}
                       onChange={(e) =>
                         setForm({
@@ -1559,10 +1620,11 @@ function MembersTab() {
 
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="text-sm text-gray-700 block mb-1">
+                      <label htmlFor="member-university" className="text-sm text-gray-700 block mb-1">
                         University
                       </label>
                       <input
+                        id="member-university"
                         value={form.University}
                         onChange={(e) =>
                           setForm({
@@ -1574,10 +1636,11 @@ function MembersTab() {
                       />
                     </div>
                     <div>
-                      <label className="text-sm text-gray-700 block mb-1">
+                      <label htmlFor="member-education-level" className="text-sm text-gray-700 block mb-1">
                         Programme level
                       </label>
                       <input
+                        id="member-education-level"
                         value={form.education_level}
                         onChange={(e) =>
                           setForm({
@@ -1612,10 +1675,11 @@ function MembersTab() {
                   </div>
 
                   <div>
-                    <label className="text-sm text-gray-500 block mb-1">
+                    <label htmlFor="member-membership-valid-until" className="text-sm text-gray-500 block mb-1">
                       유효기간
                     </label>
                     <input
+                      id="member-membership-valid-until"
                       type="date"
                       value={form.membership_valid_until}
                       onChange={(e) =>
@@ -1681,6 +1745,7 @@ function EventForm({
       </h3>
       <div>
         <input
+          aria-label="이벤트 제목"
           placeholder="이벤트 제목"
           value={form.title}
           onChange={(e) => {
@@ -1694,8 +1759,9 @@ function EventForm({
         <FieldError id="event-title-error">{fieldError}</FieldError>
       </div>
       <div>
-        <label className="text-sm text-gray-500 block mb-1">내용</label>
+        <span className="text-sm text-gray-500 block mb-1">내용</span>
         <RichEditor
+          label="내용"
           key={richEditorKey}
           value={form.description}
           onChange={(v) => setForm((f) => ({ ...f, description: v }))}
@@ -1704,8 +1770,9 @@ function EventForm({
         />
       </div>
       <div>
-        <label className="text-sm text-gray-500 block mb-1">장소</label>
+        <span className="text-sm text-gray-500 block mb-1">장소</span>
         <RichEditor
+          label="장소"
           key={richEditorKey + 50}
           value={form.location}
           onChange={(v) => setForm((f) => ({ ...f, location: v }))}
@@ -1714,8 +1781,9 @@ function EventForm({
         />
       </div>
       <div>
-        <label className="text-sm text-gray-500 block mb-1">장소 description</label>
+        <label htmlFor="event-location-description" className="text-sm text-gray-500 block mb-1">장소 description</label>
         <textarea
+          id="event-location-description"
           value={form.location_description}
           onChange={(e) =>
             setForm((f) => ({ ...f, location_description: e.target.value }))
@@ -1727,12 +1795,13 @@ function EventForm({
       </div>
       <div className="space-y-2">
         <div>
-          <label className="text-sm text-gray-500 block mb-1">날짜</label>
+          <span className="text-sm text-gray-500 block mb-1">날짜</span>
           <div className="space-y-2">
             {(form.eventDates || ['']).map((date, idx) => (
               <div key={idx} className="flex gap-2">
                 <input
                   type="date"
+                  aria-label={`날짜 ${idx + 1}`}
                   value={date}
                   onChange={(e) =>
                     setForm((f) => {
@@ -1772,20 +1841,22 @@ function EventForm({
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <div>
-          <label className="text-sm text-gray-500 block mb-1">
+          <label htmlFor="event-eventtime" className="text-sm text-gray-500 block mb-1">
             시작 시간 (HH:MM)
           </label>
           <TimeInput
+            id="event-eventtime"
             value={form.eventTime}
             onChange={(v) => setForm((f) => ({ ...f, eventTime: v }))}
             className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm"
           />
         </div>
         <div>
-          <label className="text-sm text-gray-500 block mb-1">
+          <label htmlFor="event-eventendtime" className="text-sm text-gray-500 block mb-1">
             종료 시간 (HH:MM)
           </label>
           <TimeInput
+            id="event-eventendtime"
             value={form.eventEndTime}
             onChange={(v) => setForm((f) => ({ ...f, eventEndTime: v }))}
             className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm"
@@ -1794,9 +1865,9 @@ function EventForm({
         </div>
         {(form.eventDates || []).filter(Boolean).length > 1 && (
           <div>
-            <label className="text-sm text-gray-500 block mb-1">
+            <span className="text-sm text-gray-500 block mb-1">
               캘린더 표시
-            </label>
+            </span>
             <div className="grid grid-cols-2 gap-2">
               {[
                 { value: 'separate', label: '각 날짜 따로' },
@@ -1806,6 +1877,7 @@ function EventForm({
                   key={option.value}
                   type="button"
                   onClick={() => setForm((f) => ({ ...f, calendarHighlightMode: option.value }))}
+                  aria-pressed={form.calendarHighlightMode === option.value}
                   className={`rounded-lg border px-3 py-2 text-xs font-semibold ${
                     form.calendarHighlightMode === option.value
                       ? 'border-orange-400 bg-orange-50 text-orange-600'
@@ -1820,6 +1892,7 @@ function EventForm({
         )}
       </div>
       <input
+        aria-label="인스타그램 URL (선택)"
         placeholder="인스타그램 URL (선택)"
         value={form.instagram_url}
         onChange={(e) =>
@@ -1828,6 +1901,7 @@ function EventForm({
         className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm"
       />
       <input
+        aria-label="Google Form 참가 링크 (선택)"
         placeholder="Google Form 참가 링크 (선택)"
         value={form.participation_url}
         onChange={(e) =>
@@ -1845,6 +1919,7 @@ function EventForm({
               is_registration_closed: !f.is_registration_closed,
             }))
           }
+          aria-label={`참가 마감: ${form.is_registration_closed ? '마감' : '접수중'}`}
           className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ${
             form.is_registration_closed
               ? 'bg-gray-900 text-white border-gray-900'
@@ -1864,6 +1939,7 @@ function EventForm({
               show_participation_button: !f.show_participation_button,
             }))
           }
+          aria-label={`참여하기 버튼 표시: ${form.show_participation_button ? '표시' : '숨김'}`}
           className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ${
             form.show_participation_button
               ? 'bg-orange-500 text-white border-orange-500'
@@ -1874,7 +1950,7 @@ function EventForm({
         </button>
       </div>
       <div>
-        <label className="text-sm text-gray-500 block mb-1">사진</label>
+        <span className="text-sm text-gray-500 block mb-1">사진</span>
         <div className="mb-3 flex items-center justify-between rounded-lg border border-gray-100 bg-gray-50 px-3 py-2">
           <span className="text-sm text-gray-600">신청 없이 참여</span>
           <button
@@ -1885,6 +1961,7 @@ function EventForm({
                 participation_without_signup: !f.participation_without_signup,
               }))
             }
+            aria-label={`신청 없이 참여: ${form.participation_without_signup ? '표시' : '해제'}`}
             className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ${
               form.participation_without_signup
                 ? 'bg-orange-500 text-white border-orange-500'
@@ -2027,6 +2104,7 @@ function EventsTab() {
   }
 
   const resetForm = () => {
+    toast.clearActions()
     setShowForm(false)
     setEditTarget(null)
     setForm({
@@ -2051,6 +2129,7 @@ function EventsTab() {
   }
 
   const handleSave = async () => {
+    toast.clearActions()
     if (!form.title?.trim()) {
       setFieldError('이벤트 제목을 입력해 주세요')
       return
@@ -2428,7 +2507,7 @@ function ReviewBoxSettings({ form, setForm, onOpenScrapEditor }) {
   const board = form.scrap_board || emptyScrapBoard()
   return (
     <div>
-      <label className="text-sm text-gray-500 block mb-1">리뷰 박스 (첫 번째 장)</label>
+      <span className="text-sm text-gray-500 block mb-1">리뷰 박스 (첫 번째 장)</span>
       <div className="grid grid-cols-3 gap-2">
         {REVIEW_BOX_TYPE_OPTIONS.map((option) => (
           <button
@@ -2518,6 +2597,7 @@ function RestaurantForm({
       </h3>
       <div>
         <input
+          aria-label="장소 이름"
           placeholder="장소 이름"
           value={form.name}
           onChange={(e) => {
@@ -2531,6 +2611,7 @@ function RestaurantForm({
         <FieldError id="place-name-error">{fieldError}</FieldError>
       </div>
       <input
+        aria-label="지도 표시 이름"
         placeholder="지도 표시 이름"
         value={form.map_label}
         onChange={(e) =>
@@ -2539,6 +2620,7 @@ function RestaurantForm({
         className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm"
       />
       <select
+        aria-label="카테고리"
         value={form.category}
         onChange={(e) =>
           setForm((f) => ({ ...f, category: e.target.value }))
@@ -2552,6 +2634,7 @@ function RestaurantForm({
         ))}
       </select>
       <textarea
+        aria-label="설명"
         placeholder="설명"
         value={form.description}
         onChange={(e) =>
@@ -2561,6 +2644,7 @@ function RestaurantForm({
         className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm resize-none"
       />
       <input
+        aria-label="주소"
         placeholder="주소"
         value={form.address}
         onChange={(e) =>
@@ -2570,8 +2654,9 @@ function RestaurantForm({
       />
       <div className="grid grid-cols-2 gap-2">
         <div>
-          <label className="text-sm text-gray-500 block mb-1">위도</label>
+          <label htmlFor="place-latitude" className="text-sm text-gray-500 block mb-1">위도</label>
           <input
+            id="place-latitude"
             placeholder="위도"
             value={form.latitude}
             onChange={(e) =>
@@ -2581,8 +2666,9 @@ function RestaurantForm({
           />
         </div>
         <div>
-          <label className="text-sm text-gray-500 block mb-1">경도</label>
+          <label htmlFor="place-longitude" className="text-sm text-gray-500 block mb-1">경도</label>
           <input
+            id="place-longitude"
             placeholder="경도"
             value={form.longitude}
             onChange={(e) =>
@@ -2593,8 +2679,9 @@ function RestaurantForm({
         </div>
       </div>
       <div>
-        <label className="text-sm text-gray-500 block mb-1">할인 정보</label>
+        <span className="text-sm text-gray-500 block mb-1">할인 정보</span>
         <RichEditor
+          label="할인 정보"
           key={richEditorKey}
           value={form.discount_info}
           onChange={(v) =>
@@ -2605,8 +2692,9 @@ function RestaurantForm({
         />
       </div>
       <div>
-        <label className="text-sm text-gray-500 block mb-1">할인 조건</label>
+        <span className="text-sm text-gray-500 block mb-1">할인 조건</span>
         <RichEditor
+          label="할인 조건"
           key={richEditorKey + 100}
           value={form.discount_terms}
           onChange={(v) =>
@@ -2624,6 +2712,7 @@ function RestaurantForm({
     onClick={() =>
       setForm((f) => ({ ...f, show_rating: !f.show_rating }))
     }
+    aria-label={`별점 표시: ${form.show_rating ? '켜짐' : '꺼짐'}`}
     className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ${
       form.show_rating
         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
@@ -2645,6 +2734,7 @@ function RestaurantForm({
         show_google_maps_button: !f.show_google_maps_button,
       }))
     }
+    aria-label={`Google Maps 버튼 표시: ${form.show_google_maps_button ? '켜짐' : '꺼짐'}`}
     className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ${
       form.show_google_maps_button
         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
@@ -2656,9 +2746,9 @@ function RestaurantForm({
 </div>
 
 <div>
-  <label className="text-sm text-gray-500 block mb-1">
+  <span className="text-sm text-gray-500 block mb-1">
     SpotCard preview height
-  </label>
+  </span>
   <div className="grid grid-cols-2 gap-2">
     {[
       { value: 'compact', label: 'Compact' },
@@ -2670,6 +2760,7 @@ function RestaurantForm({
         onClick={() =>
           setForm((f) => ({ ...f, spot_card_height: option.value }))
         }
+        aria-pressed={form.spot_card_height === option.value}
         className={
           'rounded-lg border px-3 py-2 text-sm font-medium transition-colors ' +
           (form.spot_card_height === option.value
@@ -2688,6 +2779,7 @@ function RestaurantForm({
   <button
     type="button"
     onClick={() => setForm(f => ({ ...f, stamp_card_enabled: !f.stamp_card_enabled }))}
+    aria-label={`스탬프 카드 사용: ${form.stamp_card_enabled ? '켜짐' : '꺼짐'}`}
     className={
       'inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ' +
       (form.stamp_card_enabled
@@ -2721,8 +2813,9 @@ function RestaurantForm({
 
 {/* 가격대 */}
 <div>
-  <label className="text-sm text-gray-500 block mb-1">가격대</label>
+  <label htmlFor="place-price-range" className="text-sm text-gray-500 block mb-1">가격대</label>
   <select
+    id="place-price-range"
     value={form.price_range}
     onChange={(e) =>
       setForm((f) => ({ ...f, price_range: e.target.value }))
@@ -2782,8 +2875,9 @@ function RestaurantForm({
 
       {/* 한 줄 평가 */}
 <div>
-  <label className="text-sm text-gray-500 block mb-1">한 줄 평가</label>
+  <span className="text-sm text-gray-500 block mb-1">한 줄 평가</span>
   <RichEditor
+    label="한 줄 평가"
     key={richEditorKey + 200}
     value={form.one_line_review}
     onChange={v =>
@@ -2795,7 +2889,7 @@ function RestaurantForm({
 </div>
 
 <div>
-  <label className="text-sm text-gray-500 block mb-1">우슐랭 별점</label>
+  <span className="text-sm text-gray-500 block mb-1">우슐랭 별점</span>
   <div className="mb-2 flex items-center justify-between">
     <span className="text-xs text-gray-400">SpotCard에 표시</span>
     <button
@@ -2860,7 +2954,7 @@ function RestaurantForm({
 />
 
       <div>
-        <label className="text-sm text-gray-500 block mb-1">사진</label>
+        <span className="text-sm text-gray-500 block mb-1">사진</span>
         <ImageUploadPanel
           imagePreviews={imagePreviews}
           existingUrls={editTarget?.image_urls || []}
@@ -3012,6 +3106,7 @@ function RestaurantsTab() {
   }
 
   const resetForm = () => {
+    toast.clearActions()
     setShowForm(false)
     setEditTarget(null)
     setForm({
@@ -3073,6 +3168,7 @@ function RestaurantsTab() {
   }
 
   const handleSave = async () => {
+    toast.clearActions()
     if (!form.name?.trim()) {
       setFieldError('장소 이름을 입력해 주세요')
       return

@@ -633,7 +633,7 @@ export default function SettingsPage() {
               onChange={handleFileChange}
             />
 
-            {error && <p className="text-xs text-red-500 mt-3">{error}</p>}
+            {error && <p role="alert" className="text-xs text-red-500 mt-3">{error}</p>}
           </div>
 
           <div className={GROUP_CLASS}>
@@ -853,6 +853,7 @@ export default function SettingsPage() {
             <div className="flex items-center gap-2 pt-1">
               <input
                 type="range" min={1} max={3} step={0.1} value={zoom}
+                aria-label="확대"
                 onChange={(e) => setZoom(Number(e.target.value))}
                 className="flex-1"
               />

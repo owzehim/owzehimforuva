@@ -45,7 +45,8 @@ function StarRow({ rating, onSelect, error }) {
               key={value}
               onClick={() => handleStarClick(value)}
               className="p-1 transition-transform active:scale-90"
-              aria-label={`${value}점`}
+              aria-label={rating === value - 0.5 ? `${value}점, 현재 ${rating}점` : `${value}점`}
+              aria-pressed={weight !== 'regular'}
             >
               {weight === 'half' ? (
                 <StarHalf size={36} weight="fill" color="#f97316" />
@@ -70,6 +71,7 @@ function TagChip({ tag, selected, onToggle }) {
   return (
     <button
       onClick={() => onToggle(tag.key)}
+      aria-pressed={selected}
       className={`
         flex items-center justify-center gap-1.5 py-2.5 rounded-2xl border text-sm font-medium
         transition-all active:scale-95
@@ -239,12 +241,13 @@ export default function ReviewModal({
 
           {/* Comment */}
           <div className="flex flex-col gap-2">
-            <p className="text-sm font-medium text-gray-700">
+            <p id="review-comment-label" className="text-sm font-medium text-gray-700">
               한 줄 후기{' '}
               <span className="text-gray-400 font-normal ml-1">(선택)</span>
             </p>
             <textarea
               value={comment}
+              aria-labelledby="review-comment-label"
               onChange={(e) => onCommentChange(e.target.value)}
               placeholder="이곳에서의 경험을 공유해 주세요."
               maxLength={200}

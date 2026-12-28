@@ -9,7 +9,8 @@ import { FeedbackContext } from './feedbackContext.js'
 // dark mode and keep clear of the notch and home indicator.
 
 const TOAST_TIMEOUT_MS = 3200
-const ACTION_TOAST_TIMEOUT_MS = 6500
+// Problems and messages with a button stay until dismissed.
+const staysOpen = (type, action) => Boolean(action) || type === 'error' || type === 'warning'
 const LAYER = 2000
 
 const TOAST_ICONS = {
@@ -88,7 +89,7 @@ function Toast({ toast, onDismiss, edge = 'top' }) {
   return (
     <div
       role={type === 'error' || type === 'warning' ? 'alert' : 'status'}
-      className="uvain-toast pointer-events-auto flex w-full touch-none select-none items-center gap-2.5 rounded-2xl bg-white px-3.5 py-3 text-left shadow-[0_8px_24px_rgba(0,0,0,0.14)] dark:bg-[#1f1f22] dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
+      className="uvain-toast pointer-events-auto relative flex w-full touch-none select-none items-center gap-2.5 rounded-2xl bg-white px-3.5 py-3 text-left shadow-[0_8px_24px_rgba(0,0,0,0.14)] dark:bg-[#1f1f22] dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
       style={{
         transform: offset ? `translateY(${offset}px)` : undefined,
         opacity: leaving ? 0 : 1,
@@ -123,6 +124,17 @@ function Toast({ toast, onDismiss, edge = 'top' }) {
         >
           {action.label}
         </button>
+      )}
+      {staysOpen(type, action) && (
+        <button
+          type="button"
+          className="uvain-toast-close sr-only"
+          aria-label="알림 닫기"
+          onClick={(event) => {
+            event.stopPropagation()
+            dismiss()
+          }}
+        />
       )}
     </div>
   )
@@ -279,8 +291,9 @@ export default function FeedbackProvider({ children }) {
     const id = nextId++
     const toast = { id, type, title, message: options.message, action: options.action }
     setToasts((current) => [...current.filter((item) => item.title !== title).slice(-2), toast])
-    const timeout = options.action ? ACTION_TOAST_TIMEOUT_MS : (options.duration ?? TOAST_TIMEOUT_MS)
-    timers.current.set(id, window.setTimeout(() => dismissToast(id), timeout))
+    if (!staysOpen(type, options.action)) {
+      timers.current.set(id, window.setTimeout(() => dismissToast(id), options.duration ?? TOAST_TIMEOUT_MS))
+    }
     return id
   }, [dismissToast])
 
@@ -307,6 +320,10 @@ export default function FeedbackProvider({ children }) {
       info: (title, options) => showToast('info', title, options),
       error: (title, options) => showToast('error', title, options),
       warning: (title, options) => showToast('warning', title, options),
+      /** Removes messages whose button (다시 시도) no longer applies. */
+      clearActions: () => setToasts((current) => (
+        current.some((toast) => toast.action) ? current.filter((toast) => !toast.action) : current
+      )),
     },
     /** Resolves true when confirmed, false when cancelled. */
     confirm: (options) => openDialog({ ...options, kind: 'confirm' }),

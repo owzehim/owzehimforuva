@@ -343,6 +343,8 @@ export default function MapView({ restaurants, selected, onSelect, active = true
   const renderMarkers = useCallback((data) => {
     if (!map.current || !mapReadyRef.current) return
 
+    // Rebuilding the markers must not drop the keyboard position.
+    const focusedSpotId = document.activeElement?.closest?.('.custom-marker')?.dataset.id
     markersRef.current.forEach(({ marker }) => marker.remove())
     markersRef.current.clear()
     selectedMarkerIdRef.current = null
@@ -377,6 +379,7 @@ export default function MapView({ restaurants, selected, onSelect, active = true
         isSponsored: r.is_sponsored,
         isPaidAd: r.commercial_display_type === 'paid_ad',
       })
+      if (focusedSpotId === String(r.id)) el.focus({ preventScroll: true })
     })
 
     selectedMarkerIdRef.current = markersRef.current.has(selectedId) ? selectedId : null

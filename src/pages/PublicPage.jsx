@@ -188,6 +188,7 @@ export default function PublicPage() {
                 setActiveTab(tab.key)
                 if (tab.key === 'map') setHasOpenedMap(true)
               }}
+              aria-current={activeTab === tab.key ? 'page' : undefined}
               className={
                 'flex-1 py-3 flex flex-col items-center gap-0.5 text-xs font-medium transition-colors select-none ' +
                 (activeTab === tab.key ? 'text-orange-500' : 'text-gray-400')
@@ -274,6 +275,7 @@ function PublicMapTab({ restaurants, active }) {
     return (
       <button
         key={cat}
+        aria-pressed={isActive}
         onClick={() => {
           setActiveCategory(cat)
           setSelected(null)
@@ -541,7 +543,7 @@ function MembershipCarousel() {
       onPointerLeave={handlePointerUp}
     >
       <div
-        className="flex h-full"
+        className="slide-motion flex h-full"
         style={{
           width: `${slides.length * 100}%`,
           transform: `translateX(calc(-${activeSlide * (100 / slides.length)}% + ${dragOffset}px))`,
@@ -603,7 +605,7 @@ function MembershipCarousel() {
       </div>
 
       <div
-        className="membership-slide-dots pointer-events-none absolute left-0 right-0 flex justify-center gap-1.5"
+        className="membership-slide-dots pointer-events-none absolute left-0 right-0 flex justify-center"
         style={{
           bottom: `calc(${BOTTOM_TAB_OFFSET} + clamp(18px, 5.6vw, 24px))`,
           zIndex: 25,
@@ -614,24 +616,29 @@ function MembershipCarousel() {
             key={slide.key}
             type="button"
             aria-label={`${index + 1}번째 소개 화면`}
+            aria-current={index === realActiveSlide ? 'true' : undefined}
             onClick={() => goToSlide(index)}
-            className="pointer-events-auto rounded-full transition-all"
-            style={{
-              width: index === realActiveSlide ? 8 : 6,
-              height: index === realActiveSlide ? 8 : 6,
-              background:
-                index === realActiveSlide
-                  ? 'var(--membership-dot-active)'
-                  : 'var(--membership-dot-idle)',
-            }}
-          />
+            className="pointer-events-auto -my-2 flex h-6 w-6 items-center justify-center"
+          >
+            <span
+              className="rounded-full transition-all"
+              style={{
+                width: index === realActiveSlide ? 8 : 6,
+                height: index === realActiveSlide ? 8 : 6,
+                background:
+                  index === realActiveSlide
+                    ? 'var(--membership-dot-active)'
+                    : 'var(--membership-dot-idle)',
+              }}
+            />
+          </button>
         ))}
         {/* Negative margins: the 24px touch area must not move the dots. */}
         <button
           type="button"
           aria-label={autoPlayStopped ? '자동 넘김 시작' : '자동 넘김 정지'}
           onClick={() => setAutoPlayStopped((stopped) => !stopped)}
-          className="pointer-events-auto -my-2 -mr-[30px] flex h-6 w-6 items-center justify-center text-gray-500 dark:text-gray-300"
+          className="pointer-events-auto -my-2 -mr-6 flex h-6 w-6 items-center justify-center text-gray-500 dark:text-gray-300"
         >
           {autoPlayStopped
             ? <Play size={12} weight="fill" aria-hidden="true" />

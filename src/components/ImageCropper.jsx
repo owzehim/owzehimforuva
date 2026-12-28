@@ -149,6 +149,7 @@ export function ImageCropper({
           <button
             type="button"
             onClick={() => setZoom((value) => Math.max(1, +(value - 0.1).toFixed(2)))}
+            aria-label="축소"
             className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200"
           >
             <Minus size={14} />
@@ -160,11 +161,13 @@ export function ImageCropper({
             step="0.05"
             value={zoom}
             onChange={(event) => setZoom(Number(event.target.value))}
+            aria-label="확대 비율"
             className="flex-1 accent-blue-600"
           />
           <button
             type="button"
             onClick={() => setZoom((value) => Math.min(4, +(value + 0.1).toFixed(2)))}
+            aria-label="확대"
             className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200"
           >
             <Plus size={14} />
@@ -179,6 +182,7 @@ export function ImageCropper({
                 key={ratio}
                 type="button"
                 onClick={() => handleRatioChange(ratio)}
+                aria-pressed={selectedRatio === ratio}
                 className={
                   'flex-1 rounded-lg py-2 text-sm font-medium transition-colors ' +
                   (selectedRatio === ratio

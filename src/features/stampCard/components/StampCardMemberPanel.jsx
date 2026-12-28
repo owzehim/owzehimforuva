@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { ArrowLeft, Plus } from '@phosphor-icons/react'
 import { fetchAllMemberStampData } from '../api/rewards'
 import { adminInsertVisit } from '../api/visits'
@@ -6,6 +6,7 @@ import { isPendingRewardAvailable } from '../rewardAvailability'
 import { supabase } from '../../../lib/supabase'
 import AdminBadge from '../../../components/AdminBadge'
 import { useFeedback } from '../../../components/feedback/feedbackContext.js'
+import { useModalFocus } from '../../../hooks/useModalFocus'
 
 export default function StampCardMemberPanel({ restaurantId, spotName, totalStamps, onClose }) {
   const [rows, setRows] = useState([])
@@ -70,9 +71,19 @@ export default function StampCardMemberPanel({ restaurantId, spotName, totalStam
     }
   }
 
+  const dialogRef = useRef(null)
+  const handleDialogKeyDown = useModalFocus(dialogRef, onClose)
+
   return (
     <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${spotName} 스탬프 관리`}
+      tabIndex={-1}
+      onKeyDown={handleDialogKeyDown}
       style={{
+        outline: 'none',
         position: 'fixed',
         inset: 0,
         zIndex: 2000,
@@ -88,7 +99,7 @@ export default function StampCardMemberPanel({ restaurantId, spotName, totalStam
         className="flex items-center gap-3 px-4 py-3 border-b border-gray-100 flex-shrink-0"
         style={{ paddingTop: 'calc(env(safe-area-inset-top) + 12px)' }}
       >
-        <button onClick={onClose} className="text-gray-500">
+        <button type="button" onClick={onClose} aria-label="뒤로" className="text-gray-500">
           <ArrowLeft size={20} weight="bold" />
         </button>
         <div>
@@ -144,6 +155,7 @@ function MemberRow({ member, isAdmin, stampState, latestReward, totalStamps, res
   const [date, setDate] = useState(todayString())
   const [note, setNote] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const fieldId = useId()
 
   const fullName = `${member.first_name || ''} ${member.last_name || ''}`.trim() || '(이름 없음)'
   const { currentCycle, stampsInCurrentCycle } = stampState
@@ -208,6 +220,7 @@ function MemberRow({ member, isAdmin, stampState, latestReward, totalStamps, res
         <div className="flex gap-2 flex-shrink-0">
           <button
             onClick={() => setAddOpen((o) => !o)}
+            aria-expanded={addOpen}
             className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-orange-200 bg-orange-50 text-orange-600"
           >
             <Plus size={13} weight="bold" />
@@ -221,8 +234,9 @@ function MemberRow({ member, isAdmin, stampState, latestReward, totalStamps, res
         <div className="mt-3 pt-3 border-t border-gray-100 flex flex-col gap-2">
           <div className="flex gap-2">
             <div className="flex flex-col gap-1 flex-1">
-              <label className="text-xs text-gray-400">날짜</label>
+              <label htmlFor={`${fieldId}-date`} className="text-xs text-gray-400">날짜</label>
               <input
+                id={`${fieldId}-date`}
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
@@ -231,8 +245,9 @@ function MemberRow({ member, isAdmin, stampState, latestReward, totalStamps, res
             </div>
             <div className="flex flex-col gap-1 flex-1">
               {/* GDPR-24: the note is part of the member's own data (export, stamp history). */}
-              <label className="text-xs text-gray-400">사유 (선택 · 회원에게도 표시)</label>
+              <label htmlFor={`${fieldId}-note`} className="text-xs text-gray-400">사유 (선택 · 회원에게도 표시)</label>
               <input
+                id={`${fieldId}-note`}
                 type="text"
                 placeholder="사유 입력"
                 value={note}

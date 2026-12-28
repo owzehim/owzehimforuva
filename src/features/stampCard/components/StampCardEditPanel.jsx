@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { sanitizeRichText } from '../../../lib/sanitizeHtml'
 import { ArrowLeft, ClockCounterClockwise, Trash, UploadSimple } from '@phosphor-icons/react'
 import {
@@ -11,6 +11,7 @@ import {
 import { resetStampCardProgress } from '../api/visits'
 import StampCard from './StampCard'
 import { useFeedback } from '../../../components/feedback/feedbackContext.js'
+import { useModalFocus } from '../../../hooks/useModalFocus'
 
 export default function StampCardEditPanel({ restaurantId, spotName, onClose }) {
   const { toast, confirm } = useFeedback()
@@ -21,6 +22,7 @@ export default function StampCardEditPanel({ restaurantId, spotName, onClose }) 
   const [resetting, setResetting] = useState(false)
   const [uploading, setUploading] = useState(false)
   const fileInputRef = useRef(null)
+  const dialogRef = useRef(null)
 
   useEffect(() => {
     const t = setTimeout(() => setSlideIn(true), 30)
@@ -51,7 +53,12 @@ export default function StampCardEditPanel({ restaurantId, spotName, onClose }) 
     onClose()
   }
 
+  // A failed save's 다시 시도 must not outlive this editor or a newer save.
+  const { clearActions } = toast
+  useEffect(() => () => clearActions(), [clearActions])
+
   const handleSave = async () => {
+    clearActions()
     setSaving(true)
     try {
       await upsertConfig(restaurantId, draft)
@@ -118,9 +125,21 @@ export default function StampCardEditPanel({ restaurantId, spotName, onClose }) 
     }
   }
 
+  const handleDialogKeyDown = useModalFocus(dialogRef, handleBack)
+
   return (
     <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${spotName} 스탬프 카드 편집`}
+      tabIndex={-1}
+      onKeyDown={(event) => {
+        // A confirmation opened from here is a portal and handles its own keys.
+        if (event.currentTarget.contains(event.target)) handleDialogKeyDown(event)
+      }}
       style={{
+        outline: 'none',
         position: 'fixed',
         inset: 0,
         zIndex: 2000,
@@ -173,6 +192,7 @@ export default function StampCardEditPanel({ restaurantId, spotName, onClose }) 
               <input
                 type="number"
                 min="1"
+                aria-label="총 스탬프 수"
                 value={draft.total_stamps}
                 onChange={(e) => set('total_stamps', Math.max(1, parseInt(e.target.value, 10) || 1))}
                 className="input-base"
@@ -183,6 +203,7 @@ export default function StampCardEditPanel({ restaurantId, spotName, onClose }) 
               <input
                 type="number"
                 min="1"
+                aria-label="행당 스탬프 수"
                 value={draft.stamps_per_row}
                 onChange={(e) => set('stamps_per_row', Math.max(1, parseInt(e.target.value, 10) || 1))}
                 onBlur={() => {
@@ -194,6 +215,7 @@ export default function StampCardEditPanel({ restaurantId, spotName, onClose }) 
 
             <Field label="카드 제목">
               <RichTextField
+                label="카드 제목"
                 placeholder="카드 제목"
                 value={draft.title}
                 onChange={(value) => set('title', value)}
@@ -202,6 +224,7 @@ export default function StampCardEditPanel({ restaurantId, spotName, onClose }) 
 
             <Field label="부제목">
               <RichTextField
+                label="부제목"
                 placeholder="부제목"
                 value={draft.subtitle}
                 onChange={(value) => set('subtitle', value)}
@@ -210,6 +233,7 @@ export default function StampCardEditPanel({ restaurantId, spotName, onClose }) 
 
             <Field label="리워드 문구">
               <RichTextField
+                label="리워드 문구"
                 placeholder="예: 음료 1잔 무료"
                 value={draft.reward_text}
                 onChange={(value) => set('reward_text', value)}
@@ -221,6 +245,7 @@ export default function StampCardEditPanel({ restaurantId, spotName, onClose }) 
                 <div className="flex items-center gap-2">
                   <input
                     type="color"
+                    aria-label="강조 색상"
                     value={draft.accent_color}
                     onChange={(e) => set('accent_color', e.target.value)}
                     className="w-10 h-10 rounded cursor-pointer border border-gray-200"
@@ -233,6 +258,7 @@ export default function StampCardEditPanel({ restaurantId, spotName, onClose }) 
                 <div className="flex items-center gap-2">
                   <input
                     type="color"
+                    aria-label="배경 색상"
                     value={draft.background_color || '#ffffff'}
                     onChange={(e) => set('background_color', e.target.value)}
                     className="w-10 h-10 rounded cursor-pointer border border-gray-200"
@@ -245,6 +271,7 @@ export default function StampCardEditPanel({ restaurantId, spotName, onClose }) 
                 <div className="flex items-center gap-2">
                   <input
                     type="color"
+                    aria-label="텍스트 색상"
                     value={draft.text_color}
                     onChange={(e) => set('text_color', e.target.value)}
                     className="w-10 h-10 rounded cursor-pointer border border-gray-200"
@@ -257,6 +284,7 @@ export default function StampCardEditPanel({ restaurantId, spotName, onClose }) 
                 <div className="flex items-center gap-2">
                   <input
                     type="color"
+                    aria-label="스탬프 색상"
                     value={draft.stamp_color || draft.text_color || '#111827'}
                     onChange={(e) => set('stamp_color', e.target.value)}
                     className="w-10 h-10 rounded cursor-pointer border border-gray-200"
@@ -345,15 +373,16 @@ export default function StampCardEditPanel({ restaurantId, spotName, onClose }) 
 }
 
 function Field({ label, children }) {
+  const labelId = useId()
   return (
-    <div className="flex flex-col gap-1.5">
-      <label className="text-xs font-medium text-gray-500">{label}</label>
+    <div role="group" aria-labelledby={labelId} className="flex flex-col gap-1.5">
+      <span id={labelId} className="text-xs font-medium text-gray-500">{label}</span>
       {children}
     </div>
   )
 }
 
-function RichTextField({ value, onChange, placeholder }) {
+function RichTextField({ value, onChange, placeholder, label }) {
   const editorRef = useRef(null)
 
   useEffect(() => {
@@ -384,6 +413,7 @@ function RichTextField({ value, onChange, placeholder }) {
           onClick={() => format('bold')}
           className="w-7 h-7 rounded text-xs font-bold text-gray-700 hover:bg-white"
           title="Bold"
+          aria-label="굵게"
         >
           B
         </button>
@@ -393,6 +423,7 @@ function RichTextField({ value, onChange, placeholder }) {
           onClick={() => format('italic')}
           className="w-7 h-7 rounded text-xs italic font-semibold text-gray-700 hover:bg-white"
           title="Italic"
+          aria-label="기울임"
         >
           I
         </button>
@@ -402,6 +433,7 @@ function RichTextField({ value, onChange, placeholder }) {
           onClick={() => format('underline')}
           className="w-7 h-7 rounded text-xs underline font-semibold text-gray-700 hover:bg-white"
           title="Underline"
+          aria-label="밑줄"
         >
           U
         </button>
@@ -410,7 +442,7 @@ function RichTextField({ value, onChange, placeholder }) {
         ref={editorRef}
         contentEditable
         role="textbox"
-        aria-label={placeholder}
+        aria-label={label || placeholder}
         data-placeholder={placeholder}
         className="rich-text-box min-h-9 px-3 py-2 text-sm text-gray-900 outline-none"
         onInput={emitChange}

@@ -17,6 +17,25 @@
 
 ---
 
+## 2026-12-28 — 접근성 개선 (키보드·스크린 리더·동작 줄이기)
+
+- **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **바꾼 파일**: `src/components/RouteAnnouncer.jsx`·`src/lib/focusHeading.js`·`tests/accessibilityFixes.test.js`(새 파일), `src/App.jsx`, `src/index.css`, `src/pages/`(Admin, ContentReport, Login, Member, Public, Registration, ResetPassword, Scan, Settings), `src/components/`(CaptchaChallenge, GoodToKnowNotesPanel, ImageCropper, MapView, ReviewModal, SpotCard, ReviewCriteriaEditor, FeedbackProvider, ScrapBoardEditor), `src/features/stampCard/components/`(StampCardEditPanel, StampCardMemberPanel), `tests/forgotPasswordLayout.test.js`
+- **무엇을**:
+  - 회원가입 선택 목록, 멤버십 카드, 장소·이벤트 카드, 관리자 서식 버튼과 사진 자르기를 키보드로 쓸 수 있음. 장소 카드는 Esc로 닫히고 포커스가 지도 핀으로 돌아감.
+  - 이름 없는 버튼·입력칸에 화면에 보이지 않는 이름(aria-label)을 붙이고, 선택 상태·오류·Check-IN 결과를 스크린 리더에 알림.
+  - 오류·경고와 버튼이 있는 알림은 직접 닫을 때까지 남음(성공 알림은 그대로 3.2초). 새로 저장하거나 편집 창을 닫으면 이전 "다시 시도" 알림은 사라짐.
+  - 브라우저 탭 제목이 페이지마다 다름(예: "로그인 | UvA-IN 멤버십"). 페이지가 바뀌면 포커스가 제목으로 감.
+  - 슬라이드 점을 누르는 영역이 24px로 커짐(점 크기는 같고 간격만 조금 넓어짐). 관리자 사진 순서를 화살표 버튼으로도 바꿀 수 있음.
+  - 작은 휴대폰(높이 660px 이하)의 로그인 화면에서 약관 링크가 회원가입 문구와 겹치지 않음.
+  - 가입 안내 애니메이션은 한 번만 재생됨. 기기에서 "동작 줄이기"를 켠 사람에게는 움직임을 줄임.
+- **왜**: 접근성 점검(WCAG 2.2 A/AA) 결과. 주황색 글자·버튼의 색 대비는 운영자 결정으로 이번에 바꾸지 않음.
+- **확인 방법**: `npm test`, `npm run lint`, `npm run build`. 로컬 브라우저에서 시험용 데이터로 로그인(320×568, 360×640, 375×667), 회원가입 목록, 멤버십 카드, 장소·이벤트 카드, 가입 안내, 관리자 멤버·이벤트·장소 수정, 스탬프 카드 편집, 알림을 확인함. 실제 휴대폰, 실제 스크린 리더, 실제 Check-IN, 다크 모드, 가로 화면에서는 확인하지 않음.
+- **배포·설정 필요 사항**: 없음(화면만 바뀜, Edge Function 배포 불필요).
+- **영향 범위 / 위험**: 화면 동작만 해당. DB·권한 변경 없음. 되돌리려면 커밋을 revert.
+
+---
+
 ## 2026-12-28 — 프로필 사진 메뉴 추가
 
 - **브랜치 / PR**: `dev` → `main` (PR 예정)

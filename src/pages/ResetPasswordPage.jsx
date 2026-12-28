@@ -362,6 +362,7 @@ export default function ResetPasswordPage() {
                     clearFieldError('both')
                   }}
                   className={`${inputClass} pr-9`}
+                  autoComplete="new-password"
                   required
                 />
               </ResetField>
@@ -390,6 +391,7 @@ export default function ResetPasswordPage() {
                     clearFieldError('confirm')
                   }}
                   className={`${inputClass} pr-9`}
+                  autoComplete="new-password"
                   required
                 />
               </ResetField>
@@ -407,7 +409,7 @@ export default function ResetPasswordPage() {
             )}
             </div>
 
-            {error && <p className="text-sm text-red-500">{error}</p>}
+            {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
 
             <button
               type="submit"
