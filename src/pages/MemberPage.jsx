@@ -3893,7 +3893,12 @@ const isNextSelected =
               className="event-compact-details absolute left-0 right-0 px-6"
               style={{
                 top: eventDetailsTop,
-                bottom: eventCardOpen ? '48%' : '250px',
+                // Ends above the button, so a long title scrolls instead of running under it.
+                bottom: eventCardOpen
+                  ? '48%'
+                  : showParticipationButton
+                    ? `calc(${eventCollapsedCardHeight} + 56px)`
+                    : '250px',
                 transition: 'bottom 0.28s ease',
                 zIndex: 5,
               }}
