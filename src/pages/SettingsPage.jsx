@@ -15,6 +15,7 @@ import { useModalFocus } from '../hooks/useModalFocus'
 import { deleteAccountWithPassword } from '../api/authRepository'
 import CaptchaChallenge from '../components/CaptchaChallenge'
 import BugReportDialog from '../components/BugReportDialog'
+import ProfilePhotoSheet from '../components/ProfilePhotoSheet'
 import UsernameDialog from '../components/UsernameDialog'
 import { isCaptchaEnabled } from '../lib/captcha'
 
@@ -113,6 +114,7 @@ export default function SettingsPage() {
   const [deleteCaptchaResetKey, setDeleteCaptchaResetKey] = useState(0)
   const [deleteAccountLoading, setDeleteAccountLoading] = useState(false)
   const [deleteAccountError, setDeleteAccountError] = useState('')
+  const [photoMenuOpen, setPhotoMenuOpen] = useState(false)
   const [usernameEditing, setUsernameEditing] = useState(false)
   const [usernameDraft, setUsernameDraft] = useState('')
   const [usernameSaving, setUsernameSaving] = useState(false)
@@ -542,7 +544,7 @@ export default function SettingsPage() {
 
             <button
               type="button"
-              onClick={() => fileInputRef.current?.click()}
+              onClick={() => (hasProfileImage ? setPhotoMenuOpen(true) : fileInputRef.current?.click())}
               disabled={uploading}
               aria-label="프로필 사진 변경"
               style={{
@@ -620,16 +622,6 @@ export default function SettingsPage() {
                 </div>
               </div>
               <p className="mt-0.5 break-all text-xs text-gray-500 dark:text-gray-400">{member?.email}</p>
-              {hasProfileImage && (
-                <button
-                  type="button"
-                  onClick={handleDeleteProfileImage}
-                  disabled={uploading}
-                  className="-mb-2 py-2 text-xs font-medium text-gray-500 underline underline-offset-2 disabled:opacity-60 dark:text-gray-400"
-                >
-                  프로필 사진 지우기
-                </button>
-              )}
             </div>
             </div>
 
@@ -706,6 +698,21 @@ export default function SettingsPage() {
           </div>
         </div>
       </div>
+
+      {photoMenuOpen && (
+        <ProfilePhotoSheet
+          onPick={() => {
+            // Straight from the tap: phones only open the photo picker then.
+            fileInputRef.current?.click()
+            setPhotoMenuOpen(false)
+          }}
+          onDelete={() => {
+            setPhotoMenuOpen(false)
+            handleDeleteProfileImage()
+          }}
+          onClose={() => setPhotoMenuOpen(false)}
+        />
+      )}
 
       {usernameEditing && (
         <UsernameDialog
