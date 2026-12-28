@@ -124,8 +124,8 @@ function TagBarChart({ tagCounts = {}, reviewCount = 0, criteria = DEFAULT_PLACE
             return (
               <div key={tag.key} className="spot-card-tag-chart-row flex items-center gap-2">
                 <div className="spot-card-tag-chart-label flex items-center gap-1 w-28 flex-shrink-0">
-                  <PlaceIcon name={tag.icon} size={13} weight="fill" color="#f97316" />
-                  <span className="text-xs text-gray-600 truncate">
+                  <PlaceIcon name={tag.icon} size={13} weight="fill" color="#f97316" className="flex-shrink-0" />
+                  <span className="min-w-0 break-keep text-xs text-gray-600 [overflow-wrap:anywhere]">
                     {tag.label}
                   </span>
                 </div>
@@ -778,6 +778,7 @@ function SpotCardSheet({
   const startHeightRef = useRef(0)
   const lastYRef = useRef(0)
   const cardRef = useRef(null)
+  const contentRef = useRef(null)
   const previousSpotRef = useRef(null)
   const reviewBoxTouchStartRef = useRef(null)
   // 낙서장 full screen: remembers which place it was opened for.
@@ -1078,7 +1079,7 @@ function SpotCardSheet({
       scrollableContent &&
       spotCardHeightMode === 'full' &&
       !isCollapsed &&
-      viewportMatches({ orientation: 'portrait', maxWidth: 380, maxHeight: 660 }),
+      viewportMatches({ orientation: 'portrait' }),
     ) || canScrollLandscapeGuide
     contentScrollTouchRef.current = canScrollCardContent
       ? { element: canScrollLandscapeGuide ? landscapeReviewGuide : scrollableContent, mode: 'content' }
@@ -1161,6 +1162,12 @@ function SpotCardSheet({
   const isCollapsed = spotCardHeightMode === 'full'
     ? !cardIsExpanded
     : cardHeight < MAX_HEIGHT * 0.85
+  // A closed card, or another place, starts from the top again.
+  useEffect(() => {
+    if (contentRef.current) contentRef.current.scrollTop = 0
+  }, [isCollapsed, selectedId])
+  const isTitleClamped =
+    spotCardHeightMode === 'full' && isCollapsed && !isLandscapeFullSpotCard
   const isLandscapeExpandedSpotCard =
     spotCardHeightMode === 'full' &&
     !isCollapsed &&
@@ -1527,7 +1534,7 @@ function SpotCardSheet({
             scrollableContent &&
             spotCardHeightMode === 'full' &&
             !isCollapsed &&
-            viewportMatches({ orientation: 'portrait', maxWidth: 380, maxHeight: 660 }) &&
+            viewportMatches({ orientation: 'portrait' }) &&
             ((e.deltaY > 0 && scrollableContent.scrollTop + scrollableContent.clientHeight < scrollableContent.scrollHeight - 1) ||
               (e.deltaY < 0 && scrollableContent.scrollTop > 0)),
           )
@@ -1559,6 +1566,7 @@ function SpotCardSheet({
         </button>
 
         <div
+          ref={contentRef}
           className={
             'flex-1 px-5 ' +
             (spotCardHeightMode === 'full' && !isCollapsed
@@ -1579,7 +1587,7 @@ function SpotCardSheet({
           <div className="spot-card-place-info pt-1 pb-3">
             {/* Store name */}
             <div className="flex items-center gap-2">
-              <p className="spot-card-title font-semibold text-gray-900">
+              <p className={`spot-card-title font-semibold text-gray-900 ${isTitleClamped ? 'is-clamped' : ''}`}>
                 {selected.name}
               </p>
             </div>

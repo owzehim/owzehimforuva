@@ -1308,14 +1308,37 @@ html:not(.dark) .text-gray-400 {
     margin-left: 0 !important;
     margin-right: 0 !important;
     padding: 12px 0 20px !important;
-    justify-content: flex-start !important;
+    /* Fields and messages in the middle, the sign-up line level with 로그인 at the
+       bottom. The rows push each other down, so nothing overlaps on short screens. */
+    height: 100dvh;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(44px, 1fr) repeat(4, auto) minmax(min-content, 1fr);
+    align-items: start !important;
   }
 
-  .login-landscape-credentials .login-content-panel {
-    width: var(--landscape-login-panel-width) !important;
-    margin-left: 0 !important;
-    margin-right: auto !important;
-    transform: none !important;
+  .login-landscape-credentials :is(.login-content-panel, .login-credentials-form, .login-credential-actions) {
+    display: contents;
+  }
+
+  .login-landscape-credentials .login-credential-fields {
+    grid-row: 2;
+    width: var(--landscape-login-panel-width);
+    margin: 0;
+  }
+
+  .login-landscape-credentials .login-credential-actions > * {
+    grid-row: 5;
+    width: var(--landscape-login-panel-width);
+    margin-block: 12px 0;
+  }
+
+  .login-landscape-credentials .login-credential-actions > .login-forgot-password {
+    grid-row: 3;
+  }
+
+  .login-landscape-credentials .login-credential-actions > [role='alert'] {
+    grid-row: 4;
   }
 
   .login-landscape-credentials > button:first-of-type {
@@ -1383,20 +1406,15 @@ html:not(.dark) .text-gray-400 {
   }
 
   .login-landscape-credentials .login-signup-prompt {
-    position: fixed !important;
-    left: calc(env(safe-area-inset-left, 0px) + var(--landscape-content-gutter)) !important;
-    right: calc(
-      env(safe-area-inset-right, 0px) +
-      var(--landscape-safe-width) / 2 +
-      var(--landscape-content-gutter)
-    ) !important;
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 54px + 38px) !important;
-    z-index: 30 !important;
+    grid-row: 6 !important;
+    align-self: end;
+    width: calc(var(--landscape-safe-width) / 2 - var(--landscape-content-gutter) * 2) !important;
     display: flex !important;
     height: 36px !important;
     align-items: center !important;
     justify-content: center !important;
-    margin: 0 !important;
+    /* 20px is the shell's own bottom padding. */
+    margin: 0 0 calc(env(safe-area-inset-bottom, 0px) + 54px + 38px - 20px) !important;
     padding: 0 !important;
     white-space: nowrap !important;
   }
@@ -2434,10 +2452,30 @@ html:not(.dark) .text-gray-400 {
   }
 }
 
+/* The photo card sits lower when the title, time, place and button need the room.
+   100% is the height of the event screen. */
+@media (max-width: 480px) {
+:where(:root.vp-portrait) .event-tab-screen {
+  --event-card-drop: clamp(
+    0px,
+    var(--member-screen-width, min(calc(100vw - 32px), 398px)) * 1.12 + 213px - 100%,
+    var(--member-screen-width, min(calc(100vw - 32px), 398px)) * 0.4
+  );
+}
+}
+
 /* Keep event details and photos clear of the bottom tab bar on short phones. */
 /* Stable viewport (keyboard ignored), see src/lib/stableViewport.js: was @media (orientation: portrait) and (max-width: 480px) and (max-height: 700px) */
 @media (max-width: 480px) {
 :where(:root.vp-portrait.vp-h700) {
+  .event-tab-screen {
+    --event-card-drop: clamp(
+      56px,
+      var(--member-screen-width, min(calc(100vw - 32px), 398px)) * 1.12 + 147px - 100%,
+      var(--member-screen-width, min(calc(100vw - 32px), 398px)) * 0.4
+    );
+  }
+
   .event-date-number {
     font-size: clamp(62px, 20vw, 78px) !important;
   }
@@ -2458,13 +2496,6 @@ html:not(.dark) .text-gray-400 {
 
   .event-compact-details {
     top: clamp(128px, 40vw, 156px) !important;
-    bottom: calc(
-      var(--member-screen-width, min(calc(100vw - 32px), 398px)) * 0.653 + 56px
-    ) !important;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
     padding-bottom: 4px;
   }
 
@@ -2476,20 +2507,11 @@ html:not(.dark) .text-gray-400 {
     margin-top: 0.5rem !important;
     font-size: clamp(27px, 8.4vw, 32px) !important;
     line-height: 1.08 !important;
-    min-height: 2.16em !important;
+    min-height: 0 !important;
   }
 
   .event-compact-metadata {
     margin-top: 0.5rem !important;
-  }
-
-  .event-compact-participation-button {
-    display: flex !important;
-    margin-top: 0.75rem !important;
-  }
-
-  .event-floating-participation-button {
-    display: none !important;
   }
 
   .spot-card-short-photo-thumbnail,
@@ -2501,10 +2523,9 @@ html:not(.dark) .text-gray-400 {
 }
 }
 
-/* Let only a fully expanded SpotCard scroll internally on very short phones. */
-/* Stable viewport (keyboard ignored), see src/lib/stableViewport.js: was @media (orientation: portrait) and (max-width: 380px) and (max-height: 660px) */
-@media (max-width: 380px) {
-:where(:root.vp-portrait.vp-h660) {
+/* A fully expanded SpotCard scrolls inside when its content is taller than the screen. */
+/* Stable viewport (keyboard ignored), see src/lib/stableViewport.js */
+:where(:root.vp-portrait) {
   .spot-card-expanded-content {
     min-height: 0;
     overflow-y: auto !important;
@@ -2517,7 +2538,6 @@ html:not(.dark) .text-gray-400 {
   .spot-card-expanded-content::-webkit-scrollbar {
     display: none;
   }
-}
 }
 
 .event-description-rich,
@@ -2830,20 +2850,29 @@ select {
 }
 
 .event-compact-title {
-  display: -webkit-box;
   min-height: 2.4em;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+/* A title too long for the space scrolls with the details under it. */
+.event-compact-details {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
 }
 
 .spot-card-title {
-  display: -webkit-box;
   font-size: clamp(16px, 4.58vw, 18px);
   min-height: clamp(24px, 7.12vw, 28px);
+  line-height: clamp(24px, 7.12vw, 28px);
+  overflow-wrap: anywhere;
+}
+
+/* The half-open card shows two lines; opening it shows the whole name. */
+.spot-card-title.is-clamped {
+  display: -webkit-box;
   max-height: clamp(48px, 14.25vw, 56px);
   overflow: hidden;
-  line-height: clamp(24px, 7.12vw, 28px);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -3181,6 +3210,8 @@ select {
    to cancel the scroller's 16px, the form box's 1px border and its 20px padding. */
 .admin-edit-popup .admin-edit-scroll:has(.admin-edit-actions) {
   padding-bottom: 0 !important;
+  /* The button bar's height, so a field reached with Tab stops above it. */
+  scroll-padding-bottom: 84px;
 }
 
 .admin-edit-popup .admin-edit-actions {
