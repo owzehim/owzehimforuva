@@ -17,6 +17,18 @@
 
 ---
 
+## 2026-12-28 — 서버 안내 문구의 문의 대상과 띄어쓰기 통일
+
+- **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **바꾼 파일**: `supabase/functions/complete-login/index.ts`, `supabase/functions/complete-member-registration/index.ts`, `supabase/functions/delete-my-account/index.ts`
+- **무엇을**: 서버가 보내는 안내 문구 3곳의 "지원팀", "관리자"를 "운영진"으로, 7곳의 "해주세요"를 "해 주세요"로 변경. 동작은 그대로임.
+- **왜**: 앱 화면 문구와 맞춤.
+- **확인 방법**: 세 파일에서 "지원팀", "해주세요"를 검색해 결과가 없는지 확인.
+- **배포·설정 필요 사항**: merge 후 Edge Function 3개(`complete-login`, `complete-member-registration`, `delete-my-account`)를 DEV, 그 다음 production에 배포.
+- **영향 범위 / 위험**: 문구만 바뀜. 되돌리려면 커밋을 revert하고 다시 배포.
+
+---
+
 ## 2026-12-28 — 화면의 문의 대상을 "운영진"으로 통일
 
 - **브랜치 / PR**: `dev` → `main` (PR 예정)

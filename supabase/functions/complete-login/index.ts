@@ -83,14 +83,14 @@ Deno.serve(async (req) => {
       !otpUser.email_confirmed_at || !passwordUser.email_confirmed_at ||
       String(otpUser.email || '').trim().toLowerCase() !== String(passwordUser.email || '').trim().toLowerCase()
     ) {
-      return json({ success: false, message: '로그인 인증을 다시 시작해주세요.' }, 401)
+      return json({ success: false, message: '로그인 인증을 다시 시작해 주세요.' }, 401)
     }
 
     // The app only sends login codes by email. An 'otp' session from a phone
     // or a pending phone change must never count as the email-code step, even
     // if the Phone provider is ever switched on.
     if (hasPhone(otpUser) || hasPhone(passwordUser)) {
-      return json({ success: false, message: '로그인 인증을 다시 시작해주세요.' }, 401)
+      return json({ success: false, message: '로그인 인증을 다시 시작해 주세요.' }, 401)
     }
 
     const now = Math.floor(Date.now() / 1000)
@@ -114,7 +114,7 @@ Deno.serve(async (req) => {
       typeof otpSessionId !== 'string' || !UUID_PATTERN.test(otpSessionId) ||
       passwordSessionId === otpSessionId
     ) {
-      return json({ success: false, message: '비밀번호 확인이 만료되었습니다. 다시 로그인해주세요.' }, 401)
+      return json({ success: false, message: '비밀번호 확인이 만료되었습니다. 다시 로그인해 주세요.' }, 401)
     }
 
     const { error: grantError } = await admin

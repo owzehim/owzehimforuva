@@ -251,6 +251,6 @@ Deno.serve(async (req) => {
       }
       console.error('Account deletion could not be handed to the daily job')
     }
-    return json({ success: false, message: '계정 삭제가 완료되지 않았습니다. 데이터가 일부 남아 있을 수 있으니 관리자에게 문의해 주세요.' }, 500)
+    return json({ success: false, message: '계정 삭제가 완료되지 않았습니다. 데이터가 일부 남아 있을 수 있으니 운영진에게 문의해 주세요.' }, 500)
   }
 })
