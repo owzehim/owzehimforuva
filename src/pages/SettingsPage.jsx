@@ -3,7 +3,7 @@ import { useEffect, useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import LoadingIndicator from '../components/LoadingIndicator'
-import { Bug, Camera, CaretLeft, CaretRight, Check, CircleNotch, DownloadSimple, FileText, Lock, Palette, PencilSimpleLine, Question, SignOut, UserCircle, X } from '@phosphor-icons/react'
+import { Bug, Camera, CaretLeft, CaretRight, CircleNotch, DownloadSimple, FileText, Lock, Palette, PencilSimpleLine, Question, SignOut, UserCircle } from '@phosphor-icons/react'
 import Cropper from 'react-easy-crop'
 import ThemeToggle from '../components/ThemeToggle'
 import { getMemberAvatarSeed, getPastelColor } from '../lib/avatarColor'
@@ -15,6 +15,7 @@ import { useModalFocus } from '../hooks/useModalFocus'
 import { deleteAccountWithPassword } from '../api/authRepository'
 import CaptchaChallenge from '../components/CaptchaChallenge'
 import BugReportDialog from '../components/BugReportDialog'
+import UsernameDialog from '../components/UsernameDialog'
 import { isCaptchaEnabled } from '../lib/captcha'
 
 const GROUP_CLASS = 'divide-y divide-gray-200 overflow-hidden rounded-2xl border border-gray-100 bg-gray-50 dark:divide-[#2c2c2e] dark:border-[#2c2c2e] dark:bg-[#1c1c1e]'
@@ -603,58 +604,21 @@ export default function SettingsPage() {
                 {displayName}
               </p>
               <div className="mt-0.5 flex items-center">
-                {usernameEditing ? (
-                  <>
-                    <input
-                      type="text"
-                      value={usernameDraft}
-                      onChange={(event) => setUsernameDraft(event.target.value)}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter') handleUsernameSave()
-                        if (event.key === 'Escape') handleUsernameEditCancel()
-                      }}
-                      disabled={usernameSaving}
-                      autoFocus
-                      className="h-8 w-full min-w-0 max-w-40 rounded-none border-0 border-b border-dotted border-gray-400 bg-transparent px-0 dark:!bg-transparent text-xs font-medium text-gray-700 outline-none focus:border-gray-800 dark:border-gray-500 dark:text-gray-200 dark:focus:border-white"
-                      placeholder="Username"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleUsernameSave}
-                      disabled={usernameSaving}
-                      className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-gray-700 disabled:opacity-50 dark:text-gray-200"
-                      aria-label="사용자 이름 저장"
-                    >
-                      <Check size={17} weight="bold" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleUsernameEditCancel}
-                      disabled={usernameSaving}
-                      className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-gray-500 disabled:opacity-50 dark:text-gray-400"
-                      aria-label="사용자 이름 편집 취소"
-                    >
-                      <X size={16} weight="bold" />
-                    </button>
-                  </>
-                ) : (
-                  <div className="inline-flex min-w-0 items-center">
-                    <span className={`truncate text-[13px] font-medium text-gray-500 dark:text-gray-400 ${username ? '' : 'italic'}`}>
-                      {usernameDisplay}
-                    </span>
-                    {isAdminUser && <AdminBadge size={14} />}
-                    <button
-                      type="button"
-                      onClick={handleUsernameEditStart}
-                      className="-my-1 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-gray-500 dark:text-gray-400"
-                      aria-label="사용자 이름 편집"
-                    >
-                      <PencilSimpleLine size={15} weight="regular" />
-                    </button>
-                  </div>
-                )}
+                <div className="inline-flex min-w-0 items-center">
+                  <span className={`truncate text-[13px] font-medium text-gray-500 dark:text-gray-400 ${username ? '' : 'italic'}`}>
+                    {usernameDisplay}
+                  </span>
+                  {isAdminUser && <AdminBadge size={14} />}
+                  <button
+                    type="button"
+                    onClick={handleUsernameEditStart}
+                    className="-my-1 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-gray-500 dark:text-gray-400"
+                    aria-label="사용자 이름 편집"
+                  >
+                    <PencilSimpleLine size={15} weight="regular" />
+                  </button>
+                </div>
               </div>
-              {usernameError && <p className="mt-1 text-xs text-red-500">{usernameError}</p>}
               <p className="mt-0.5 break-all text-xs text-gray-500 dark:text-gray-400">{member?.email}</p>
               {hasProfileImage && (
                 <button
@@ -742,6 +706,17 @@ export default function SettingsPage() {
           </div>
         </div>
       </div>
+
+      {usernameEditing && (
+        <UsernameDialog
+          value={usernameDraft}
+          onChange={setUsernameDraft}
+          error={usernameError}
+          saving={usernameSaving}
+          onSave={handleUsernameSave}
+          onClose={handleUsernameEditCancel}
+        />
+      )}
 
       <BugReportDialog open={bugReportOpen} onClose={() => setBugReportOpen(false)} />
 
