@@ -2452,10 +2452,30 @@ html:not(.dark) .text-gray-400 {
   }
 }
 
+/* The photo card sits lower when the title, time, place and button need the room.
+   100% is the height of the event screen. */
+@media (max-width: 480px) {
+:where(:root.vp-portrait) .event-tab-screen {
+  --event-card-drop: clamp(
+    0px,
+    var(--member-screen-width, min(calc(100vw - 32px), 398px)) * 1.12 + 213px - 100%,
+    var(--member-screen-width, min(calc(100vw - 32px), 398px)) * 0.4
+  );
+}
+}
+
 /* Keep event details and photos clear of the bottom tab bar on short phones. */
 /* Stable viewport (keyboard ignored), see src/lib/stableViewport.js: was @media (orientation: portrait) and (max-width: 480px) and (max-height: 700px) */
 @media (max-width: 480px) {
 :where(:root.vp-portrait.vp-h700) {
+  .event-tab-screen {
+    --event-card-drop: clamp(
+      56px,
+      var(--member-screen-width, min(calc(100vw - 32px), 398px)) * 1.12 + 147px - 100%,
+      var(--member-screen-width, min(calc(100vw - 32px), 398px)) * 0.4
+    );
+  }
+
   .event-date-number {
     font-size: clamp(62px, 20vw, 78px) !important;
   }
@@ -2476,9 +2496,6 @@ html:not(.dark) .text-gray-400 {
 
   .event-compact-details {
     top: clamp(128px, 40vw, 156px) !important;
-    bottom: calc(
-      var(--member-screen-width, min(calc(100vw - 32px), 398px)) * 0.653 + 8px
-    ) !important;
     padding-bottom: 4px;
   }
 
@@ -2490,20 +2507,11 @@ html:not(.dark) .text-gray-400 {
     margin-top: 0.5rem !important;
     font-size: clamp(27px, 8.4vw, 32px) !important;
     line-height: 1.08 !important;
-    min-height: 2.16em !important;
+    min-height: 0 !important;
   }
 
   .event-compact-metadata {
     margin-top: 0.5rem !important;
-  }
-
-  .event-compact-participation-button {
-    display: flex !important;
-    margin-top: 0.75rem !important;
-  }
-
-  .event-floating-participation-button {
-    display: none !important;
   }
 
   .spot-card-short-photo-thumbnail,

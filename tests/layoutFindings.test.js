@@ -37,3 +37,12 @@ test('place card: a tall open card scrolls on every portrait screen', () => {
 test('admin edit form: a field reached with Tab stops above the button bar', () => {
   assert.match(rule('.admin-edit-popup .admin-edit-scroll:has(.admin-edit-actions)'), /scroll-padding-bottom: 84px/)
 })
+
+test('event button: always visible, with the photo card lowered on short phones', () => {
+  const memberPage = read('../src/pages/MemberPage.jsx')
+  assert.match(memberPage, /eventCollapsedCardHeight = .*var\(--event-card-drop, 0px\)/)
+  assert.doesNotMatch(memberPage, /event-compact-participation-button/)
+  const portrait = css.slice(css.indexOf(':where(:root.vp-portrait.vp-h700) {'))
+  assert.match(portrait, /--event-card-drop: clamp\(\s*56px/)
+  assert.doesNotMatch(portrait, /\.event-floating-participation-button \{\s*display: none/)
+})

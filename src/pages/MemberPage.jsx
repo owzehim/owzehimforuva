@@ -3247,7 +3247,8 @@ function EventsTab({ events }) {
   // Events hero alignment knobs:
   const eventDateTop = '1px'
   const eventDetailsTop = `calc(${W} * 0.467)`
-  const eventCollapsedCardHeight = `calc(${W} * 0.653)`
+  // The card sits lower on short phones, so the details and button fit above it (index.css).
+  const eventCollapsedCardHeight = `calc(${W} * 0.653 - var(--event-card-drop, 0px))`
   const eventCardTranslateY = eventCardOpen
     ? '0'
     : `calc(100% - ${eventCollapsedCardHeight})`
@@ -3898,7 +3899,7 @@ const isNextSelected =
                   ? '48%'
                   : showParticipationButton
                     ? `calc(${eventCollapsedCardHeight} + 56px)`
-                    : '250px',
+                    : `calc(${eventCollapsedCardHeight} + 8px)`,
                 transition: 'bottom 0.28s ease',
                 zIndex: 5,
               }}
@@ -3935,21 +3936,6 @@ const isNextSelected =
                       <Door size={18} weight="fill" color="#f97316" />
                       <span>{plainText(displayEvent.location_description)}</span>
                     </div>
-                  )}
-                  {showParticipationButton && (
-                    <button
-                      type="button"
-                      onClick={() => openParticipationForm(displayEvent)}
-                      disabled={!canOpenParticipationForm}
-                      className={
-                        'event-compact-participation-button mt-5 hidden w-full items-center justify-center rounded-xl px-4 py-3 text-sm font-bold transition-colors ' +
-                        (canOpenParticipationForm
-                          ? 'bg-gray-950 text-white active:bg-gray-800 dark:bg-white dark:text-gray-950 dark:active:bg-gray-200'
-                          : 'cursor-not-allowed bg-gray-100 text-gray-400 dark:bg-gray-800 dark:text-gray-500')
-                      }
-                    >
-                      {participationButtonLabel}
-                    </button>
                   )}
                 </div>
               </div>
