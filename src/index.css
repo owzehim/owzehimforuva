@@ -1628,10 +1628,12 @@ html:not(.dark) .text-gray-400 {
     text-align: left;
   }
 
-  /* Landscape: the button is fixed in the right half, so the message hangs under the fields and moves nothing. */
+  /* Landscape: the message sits 12px (its own margin) under 변경 완료 in the right half and moves nothing. */
   .settings-password-fields > .settings-password-message {
-    top: calc(100% - 6px) !important; /* plus its own 12px margin */
-    text-align: left !important;
+    position: fixed !important;
+    top: calc(100dvh - env(safe-area-inset-bottom, 0px) - 54px - 38px) !important;
+    right: calc(env(safe-area-inset-right, 0px) + var(--landscape-content-gutter)) !important;
+    left: calc(50vw + var(--landscape-content-gutter)) !important;
   }
 
   .settings-password-fields > .settings-password-submit {

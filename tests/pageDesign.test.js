@@ -58,5 +58,5 @@ test('비밀번호 바꾸기 keeps the captcha above the button in landscape, an
   const css = readFileSync('src/index.css', 'utf8')
   assert.match(readFileSync('src/pages/ChangePasswordPage.jsx', 'utf8'), /settings-password-captcha/)
   assert.match(css, /\.settings-password-fields > \.settings-password-captcha \{\s+position: fixed;/)
-  assert.doesNotMatch(css, /\.settings-password-message \{\s+position: static/)
+  assert.match(css, /\.settings-password-fields > \.settings-password-message \{\s+position: fixed/)
 })
