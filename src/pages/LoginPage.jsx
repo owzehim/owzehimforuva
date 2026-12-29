@@ -7,7 +7,7 @@ import { isCaptchaEnabled } from '../lib/captcha'
 import { shakeElement, INVALID_FIELD_CLASS, VALID_FIELD_CLASS } from '../lib/fieldShake'
 import { getLanguage, t } from '../lib/language'
 import { tNodes } from '../lib/translateNodes'
-import LanguageButton from '../components/LanguageButton'
+import GlassSettings from '../components/GlassSettings'
 
 const KEYBOARD_CLOSE_DELAY_MS = 360
 
@@ -147,7 +147,7 @@ export default function LoginPage() {
       >
         <CaretLeft size={24} weight="bold" />
       </button>
-      {step === 'credentials' && <LanguageButton />}
+      {(step === 'credentials' || step === 'forgot') && <GlassSettings plain />}
 
       <div
         className="login-content-shell mx-auto flex min-h-[100dvh] w-full max-w-sm items-center px-2 pt-8 pb-16"

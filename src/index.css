@@ -89,7 +89,8 @@ html:not(.dark) .text-gray-400 {
 }
 
 @media print {
-  .legal-page-controls {
+  .legal-page-controls,
+  .legal-page .glass-settings {
     display: none !important;
   }
 
@@ -1662,11 +1663,6 @@ html:not(.dark) .text-gray-400 {
     left: max(14px, calc(env(safe-area-inset-left, 0px) + 8px)) !important;
   }
 
-  .legal-page .legal-page-controls > button:nth-of-type(2) {
-    top: 10px !important;
-    right: max(14px, calc(env(safe-area-inset-right, 0px) + 8px)) !important;
-  }
-
   .registration-about-step .registration-step,
   .registration-academic-step .registration-step,
   .registration-account-step .registration-step {
@@ -1723,16 +1719,8 @@ html:not(.dark) .text-gray-400 {
     top: 6px !important;
   }
 
-  .registration-page-enter > div:first-of-type > button:nth-of-type(2) {
-    top: 10px !important;
-  }
-
   .registration-page-enter .registration-top-bar > button:first-of-type {
     left: max(14px, calc(env(safe-area-inset-left, 0px) + 8px)) !important;
-  }
-
-  .registration-page-enter .registration-top-bar > button:nth-of-type(2) {
-    right: max(14px, calc(env(safe-area-inset-right, 0px) + 8px)) !important;
   }
 
   .registration-captcha-step .registration-captcha-icon {
@@ -3166,8 +3154,8 @@ select {
   padding: 6px 10px !important;
 }
 
-/* Intro screen settings (GlassSettings): the same glass in light and dark mode,
-   because the photos behind it are darkened in both. */
+/* Settings before login (GlassSettings). On the intro screen it is the same glass
+   in light and dark mode, because the photos behind it are darkened in both. */
 .glass-settings {
   position: fixed;
   top: calc(env(safe-area-inset-top) + 10px);
@@ -3225,18 +3213,52 @@ select {
   transition: opacity 180ms ease 60ms;
 }
 
-.glass-settings-options [role='group'] > div {
+.glass-settings:not(.is-plain) [role='group'] > div {
   border-color: transparent;
   background: rgba(255, 255, 255, 0.14);
 }
 
-.glass-settings-options button {
+.glass-settings:not(.is-plain) [role='group'] button {
   color: rgba(255, 255, 255, 0.88);
 }
 
-.glass-settings-options button[aria-pressed='true'] {
+.glass-settings:not(.is-plain) [role='group'] button[aria-pressed='true'] {
   color: #18181b;
   background: rgba(255, 255, 255, 0.92);
+}
+
+/* Login, sign-up and terms: in line with the back button, colours follow the screen mode. */
+.glass-settings.is-plain {
+  top: calc(env(safe-area-inset-top) + 6px);
+  /* Above the logo area, which covers this corner in landscape. */
+  z-index: 40;
+  color: #374151;
+  background: rgba(120, 120, 128, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(60, 60, 67, 0.08);
+}
+
+.glass-settings.is-plain.is-open {
+  background: rgba(255, 255, 255, 0.76);
+  box-shadow: inset 0 0 0 1px rgba(60, 60, 67, 0.12), 0 6px 20px rgba(0, 0, 0, 0.1);
+}
+
+/* Above the sign-up top bar and, in landscape, the heading next to it. */
+.registration-page-enter > .glass-settings.is-plain {
+  z-index: 140;
+}
+
+.dark .glass-settings.is-plain {
+  color: #c7c7cc;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.dark .glass-settings.is-plain.is-open {
+  background: rgba(44, 44, 46, 0.78);
+}
+
+.glass-settings.is-plain .glass-settings-button:focus-visible {
+  outline-color: currentColor;
 }
 
 @media (prefers-reduced-motion: reduce) {

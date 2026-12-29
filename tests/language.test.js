@@ -18,7 +18,7 @@ const { confirmationRedirectUrl } = await import('../src/domain/auth/emailConfir
 
 const KOREAN = /[가-힣]/
 // Stays Korean: the admin panel, and screens that hold both languages themselves.
-const NOT_TRANSLATED = /\/admin\/|AdminPage|AdminBadge|ScrapBoardEditor|StampCardEditPanel|StampCardMemberPanel|iconKeywords|reportNotice|legal|RegistrationPage|LegalPage|LegalConsentPage|ThirdPartyLicensesPage|ContentReportPage|LanguageToggle|LanguageButton|i18n\//
+const NOT_TRANSLATED = /\/admin\/|AdminPage|AdminBadge|ScrapBoardEditor|StampCardEditPanel|StampCardMemberPanel|iconKeywords|reportNotice|legal|RegistrationPage|LegalPage|LegalConsentPage|ThirdPartyLicensesPage|ContentReportPage|LanguageToggle|i18n\//
 const KOREAN_ONLY = new Set([
   '관리자 패널',
   '낙서장 + 멤버 평가',
