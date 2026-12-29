@@ -39,6 +39,15 @@ test('Korean members see the English text where there is no Korean', () => {
   assert.deepEqual([spot.description, spot.map_label], ['Korean food', ''])
 })
 
+test('event pictures follow the same rule as the texts', () => {
+  const shown = (korean, english, language) =>
+    eventInLanguage({ title: 'a', image_urls: korean, texts_en: { image_urls: english } }, language).image_urls
+  assert.deepEqual([shown(['k'], ['e'], 'ko'), shown(['k'], ['e'], 'en')], [['k'], ['e']])
+  assert.deepEqual([shown(['k'], undefined, 'en'), shown(['k'], [], 'en')], [['k'], ['k']])
+  assert.deepEqual([shown([], ['e'], 'ko'), shown(null, ['e'], 'ko')], [['e'], ['e']])
+  assert.equal(eventInLanguage({ title: 'a', image_urls: null }, 'en').image_urls, null)
+})
+
 test('a title typed in one language is enough', () => {
   assert.equal(requiredText({ title: '신년회', texts_en: { title: 'New Year' } }, 'title'), '신년회')
   assert.equal(requiredText({ title: ' ', texts_en: { title: ' New Year ' } }, 'title'), 'New Year')

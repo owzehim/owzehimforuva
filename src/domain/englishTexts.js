@@ -58,7 +58,11 @@ function inLanguage(item, fields, language) {
 }
 
 export function eventInLanguage(event, language) {
-  return inLanguage(event, EVENT_TEXTS, language)
+  const shown = inLanguage(event, EVENT_TEXTS, language)
+  // Pictures follow the same rule: the English ones are in texts_en.image_urls.
+  const english = event.texts_en?.image_urls
+  if (english?.length && (language === 'en' || !event.image_urls?.length)) shown.image_urls = english
+  return shown
 }
 
 export function placeInLanguage(place, language) {

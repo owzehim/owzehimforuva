@@ -1755,14 +1755,8 @@ function EventForm({
   richEditorKey,
   editTarget,
   uploading,
-  imagePreviews,
-  pendingReplacements,
-  handleAddFile,
-  handleAddCropped,
-  handleRemoveNew,
-  handleRemoveExisting,
-  handlePendingReplace,
-  handleReorderImages,
+  koreanPictures,
+  englishPictures,
   handleSave,
   resetForm,
 }) {
@@ -1773,7 +1767,12 @@ function EventForm({
       </h3>
       <FormLanguageSwitch language={formLanguage} onChange={setFormLanguage} progress={englishProgress(form, EVENT_TEXTS)} />
       {formLanguage === 'en' && (
-        <EnglishTexts form={form} setForm={setForm} fields={EVENT_ENGLISH_FIELDS} RichEditor={RichEditor} editorKey={richEditorKey} />
+        <EnglishTexts form={form} setForm={setForm} fields={EVENT_ENGLISH_FIELDS} RichEditor={RichEditor} editorKey={richEditorKey}>
+          <div>
+            <span className="mb-1 block text-sm text-gray-500">사진</span>
+            <ImageUploadPanel {...englishPictures} />
+          </div>
+        </EnglishTexts>
       )}
       {/* Hidden, not removed, on the English side: open photo edits stay. */}
       <div className={formLanguage === 'en' ? 'hidden' : 'space-y-3'}>
@@ -2009,17 +2008,7 @@ function EventForm({
             {form.participation_without_signup ? '표시' : '해제'}
           </button>
         </div>
-        <ImageUploadPanel
-          imagePreviews={imagePreviews}
-          existingUrls={editTarget?.image_urls || []}
-          pendingReplacements={pendingReplacements}
-          onAddFile={handleAddFile}
-          onAddCropped={handleAddCropped}
-          onRemoveNew={handleRemoveNew}
-          onRemoveExisting={handleRemoveExisting}
-          onPendingReplace={handlePendingReplace}
-          onReorder={handleReorderImages}
-        />
+        <ImageUploadPanel {...koreanPictures} />
       </div>
       </div>
       <div className="admin-edit-actions flex gap-2 pt-1">
@@ -2039,6 +2028,48 @@ function EventForm({
       </div>
     </div>
   )
+}
+
+async function removeEventPictureFiles(urls) {
+  const names = [...new Set(urls)].map((url) => url.split('/').pop()).filter(Boolean)
+  if (names.length) await supabase.storage.from('event-images').remove(names)
+}
+
+/** The pictures of one language in the event form, uploaded on save. */
+function useEventPictures() {
+  const [urls, setUrls] = useState([])
+  const [added, setAdded] = useState([]) // [{ file, previewUrl }]
+  const [replaced, setReplaced] = useState({}) // { url: { file, previewUrl } }
+  const add = (file) => setAdded((prev) => [...prev, { file, previewUrl: URL.createObjectURL(file) }])
+
+  return {
+    urls,
+    reset: (saved) => {
+      setUrls(saved || [])
+      setAdded([])
+      setReplaced({})
+    },
+    remove: (url) => setUrls((prev) => prev.filter((item) => item !== url)),
+    /** Uploads new and cropped pictures; returns the addresses to save. */
+    upload: async () => {
+      const saved = []
+      for (const url of urls) {
+        saved.push(replaced[url] ? await uploadSanitizedPublicImage('event-images', replaced[url].file) : url)
+      }
+      for (const { file } of added) saved.push(await uploadSanitizedPublicImage('event-images', file))
+      return saved
+    },
+    panelProps: {
+      existingUrls: urls,
+      imagePreviews: added.map((item) => item.previewUrl),
+      pendingReplacements: urls.flatMap((url, idx) => (replaced[url] ? [{ idx, ...replaced[url] }] : [])),
+      onAddFile: add,
+      onAddCropped: add,
+      onRemoveNew: (idx) => setAdded((prev) => prev.filter((_, i) => i !== idx)),
+      onPendingReplace: (idx, file, previewUrl) => setReplaced((prev) => ({ ...prev, [urls[idx]]: { file, previewUrl } })),
+      onReorder: setUrls,
+    },
+  }
 }
 
 function EventsTab() {
@@ -2067,9 +2098,8 @@ function EventsTab() {
     show_participation_button: true,
   })
 
-  const [imageFiles, setImageFiles] = useState([])
-  const [imagePreviews, setImagePreviews] = useState([])
-  const [pendingReplacements, setPendingReplacements] = useState([])
+  const korean = useEventPictures()
+  const english = useEventPictures()
   const [uploading, setUploading] = useState(false)
   const [richEditorKey, setRichEditorKey] = useState(0)
   const [formLanguage, setFormLanguage] = useState('ko')
@@ -2097,22 +2127,8 @@ function EventsTab() {
     fetchArchivedEvents()
   }, [])
 
-  const handleAddFile = (file) => {
-    setImageFiles((prev) => [...prev, file])
-    setImagePreviews((prev) => [...prev, URL.createObjectURL(file)])
-  }
-
-  const handleAddCropped = (croppedFile) => {
-    setImageFiles((prev) => [...prev, croppedFile])
-    setImagePreviews((prev) => [...prev, URL.createObjectURL(croppedFile)])
-  }
-
-  const handleRemoveNew = (idx) => {
-    setImageFiles((prev) => prev.filter((_, i) => i !== idx))
-    setImagePreviews((prev) => prev.filter((_, i) => i !== idx))
-  }
-
-  const handleRemoveExisting = async (url) => {
+  // A picture used in both languages stays in storage until the last one goes.
+  const removePicture = async (list, other, url) => {
     if (!(await confirm({
       icon: 'trash',
       title: '이 사진을 삭제할까요?',
@@ -2120,27 +2136,8 @@ function EventsTab() {
       confirmLabel: '삭제',
       tone: 'danger',
     }))) return
-    const fileName = url.split('/').pop()
-    await supabase.storage.from('event-images').remove([fileName])
-    const idx = (editTarget?.image_urls || []).indexOf(url)
-    setPendingReplacements((prev) => prev.filter((p) => p.idx !== idx))
-    setEditTarget((prev) => ({
-      ...prev,
-      image_urls: (prev.image_urls || []).filter((u) => u !== url),
-    }))
-  }
-
-  const handlePendingReplace = (idx, file, previewUrl) => {
-    setPendingReplacements((prev) => {
-      const next = prev.filter((p) => p.idx !== idx)
-      return [...next, { idx, file, previewUrl }]
-    })
-  }
-
-  const handleReorderImages = (reorderedUrls) => {
-    if (editTarget) {
-      setEditTarget((prev) => ({ ...prev, image_urls: reorderedUrls }))
-    }
+    if (!other.urls.includes(url)) await removeEventPictureFiles([url])
+    list.remove(url)
   }
 
   const resetForm = () => {
@@ -2163,9 +2160,8 @@ function EventsTab() {
       is_registration_closed: false,
       show_participation_button: true,
     })
-    setImageFiles([])
-    setImagePreviews([])
-    setPendingReplacements([])
+    korean.reset()
+    english.reset()
     setRichEditorKey((k) => k + 1)
     setFormLanguage('ko')
   }
@@ -2186,36 +2182,22 @@ function EventsTab() {
     const event_dates = eventDates
       .map((date) => combineDateTime(date, form.eventTime))
       .filter(Boolean)
-    let image_urls = [...(editTarget?.image_urls || [])]
-
-    for (const { idx, file } of pendingReplacements) {
-      try {
-        const imageUrl = await uploadSanitizedPublicImage('event-images', file)
-        const oldFileName = image_urls[idx]?.split('/').pop()
-        if (oldFileName) await supabase.storage.from('event-images').remove([oldFileName])
-        image_urls[idx] = imageUrl
-      } catch (error) {
-        console.error('Image upload failed:', error?.message || error)
-        toast.error('이미지 업로드 실패', { message: 'JPG·PNG·WebP 이미지인지, 인터넷 연결이 되어 있는지 확인해 주세요.' })
-        setUploading(false)
-        return
-      }
+    let image_urls, englishUrls
+    try {
+      image_urls = await korean.upload()
+      englishUrls = await english.upload()
+    } catch (error) {
+      console.error('Image upload failed:', error?.message || error)
+      toast.error('이미지 업로드 실패', { message: 'JPG·PNG·WebP 이미지인지, 인터넷 연결이 되어 있는지 확인해 주세요.' })
+      setUploading(false)
+      return
     }
-
-    for (const file of imageFiles) {
-      try {
-        image_urls = [...image_urls, await uploadSanitizedPublicImage('event-images', file)]
-      } catch (error) {
-        console.error('Image upload failed:', error?.message || error)
-        toast.error('이미지 업로드 실패', { message: 'JPG·PNG·WebP 이미지인지, 인터넷 연결이 되어 있는지 확인해 주세요.' })
-        setUploading(false)
-        return
-      }
-    }
+    const texts_en = cleanEnglishTexts(form.texts_en, EVENT_TEXTS)
+    if (englishUrls.length) texts_en.image_urls = englishUrls
 
     const payload = {
       title: requiredText(form, 'title'),
-      texts_en: cleanEnglishTexts(form.texts_en, EVENT_TEXTS),
+      texts_en,
       description: form.description,
       event_date: event_date || null,
       event_end_date: event_end_date || null,
@@ -2252,6 +2234,8 @@ function EventsTab() {
       return
     }
 
+    const kept = [...image_urls, ...englishUrls]
+    await removeEventPictureFiles([...korean.urls, ...english.urls].filter((url) => !kept.includes(url)))
     setUploading(false)
     resetForm()
     fetchEvents()
@@ -2302,9 +2286,8 @@ function EventsTab() {
       participation_without_signup: !!event.participation_without_signup,
       show_participation_button: event.show_participation_button !== false,
     })
-    setImageFiles([])
-    setImagePreviews([])
-    setPendingReplacements([])
+    korean.reset(event.image_urls)
+    english.reset(event.texts_en?.image_urls)
     setRichEditorKey((k) => k + 1)
     setFormLanguage('ko')
     setShowForm(true)
@@ -2328,9 +2311,8 @@ function EventsTab() {
       participation_without_signup: false,
       show_participation_button: true,
     })
-    setImageFiles([])
-    setImagePreviews([])
-    setPendingReplacements([])
+    korean.reset()
+    english.reset()
     setRichEditorKey((k) => k + 1)
     setFormLanguage('ko')
     setShowForm(true)
@@ -2367,14 +2349,8 @@ function EventsTab() {
     richEditorKey,
     editTarget,
     uploading,
-    imagePreviews,
-    pendingReplacements,
-    handleAddFile,
-    handleAddCropped,
-    handleRemoveNew,
-    handleRemoveExisting,
-    handlePendingReplace,
-    handleReorderImages,
+    koreanPictures: { ...korean.panelProps, onRemoveExisting: (url) => removePicture(korean, english, url) },
+    englishPictures: { ...english.panelProps, onRemoveExisting: (url) => removePicture(english, korean, url) },
     handleSave,
     resetForm,
   }
