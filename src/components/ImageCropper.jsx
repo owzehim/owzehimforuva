@@ -3,6 +3,7 @@ import Cropper from 'react-easy-crop'
 import { Check, Minus, Plus, X } from '@phosphor-icons/react'
 import imageCompression from 'browser-image-compression'
 import { useModalFocus } from '../hooks/useModalFocus'
+import { t } from '../lib/language'
 
 const compressImage = async (file) => {
   try {
@@ -113,12 +114,12 @@ export function ImageCropper({
         className="w-full max-w-sm space-y-3 rounded-[28px] bg-white"
       >
         <div className="flex items-center justify-between px-4 pt-4">
-          <h3 id="image-cropper-title" className="text-sm font-semibold text-gray-900">이미지 자르기</h3>
+          <h3 id="image-cropper-title" className="text-sm font-semibold text-gray-900">{t('이미지 자르기')}</h3>
           <button
             type="button"
             onClick={onCancel}
             className="p-1 text-gray-400 hover:text-gray-600"
-            aria-label="닫기"
+            aria-label={t('닫기')}
           >
             <X size={20} weight="bold" />
           </button>
@@ -142,14 +143,14 @@ export function ImageCropper({
         </div>
 
         <p className="px-4 text-xs text-gray-400">
-          이미지는 자르기 영역을 항상 채우므로 빈 공간이 생기지 않습니다.
+          {t('이미지는 자르기 영역을 항상 채우므로 빈 공간이 생기지 않습니다.')}
         </p>
 
         <div className="flex items-center gap-2 px-4">
           <button
             type="button"
             onClick={() => setZoom((value) => Math.max(1, +(value - 0.1).toFixed(2)))}
-            aria-label="축소"
+            aria-label={t('축소')}
             className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200"
           >
             <Minus size={14} />
@@ -161,13 +162,13 @@ export function ImageCropper({
             step="0.05"
             value={zoom}
             onChange={(event) => setZoom(Number(event.target.value))}
-            aria-label="확대 비율"
+            aria-label={t('확대 비율')}
             className="flex-1 accent-blue-600"
           />
           <button
             type="button"
             onClick={() => setZoom((value) => Math.min(4, +(value + 0.1).toFixed(2)))}
-            aria-label="확대"
+            aria-label={t('확대')}
             className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200"
           >
             <Plus size={14} />
@@ -203,7 +204,7 @@ export function ImageCropper({
             disabled={isCompressing}
             className="flex-1 rounded-xl bg-gray-100 py-2.5 text-sm text-gray-700 hover:bg-gray-200 disabled:opacity-60"
           >
-            취소
+            {t('취소')}
           </button>
           <button
             type="button"
@@ -212,7 +213,7 @@ export function ImageCropper({
             className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Check size={16} weight="bold" />
-            {isCompressing ? '저장 중…' : '자르기'}
+            {isCompressing ? t('저장 중…') : t('자르기')}
           </button>
         </div>
       </div>

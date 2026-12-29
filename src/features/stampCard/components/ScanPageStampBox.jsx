@@ -5,6 +5,7 @@ import { useUserStampVisits } from '../hooks/useUserStampVisits'
 import { redeemReward } from '../api/rewards'
 import { didRedeemRewardForCurrentScan, getScanResultIdentity } from '../utils'
 import { useFeedback } from '../../../components/feedback/feedbackContext.js'
+import { t } from '../../../lib/language'
 
 const CLAIM_ORANGE = '#f97316'
 
@@ -124,7 +125,7 @@ export default function ScanPageStampBox({
               className="text-[11px] mt-1 leading-none"
               style={{ color: cardColor ? 'rgba(255,255,255,0.86)' : '#6b7280' }}
             >
-              {redeemedThisSession ? '\u00a0' : isBenefitReady ? '혜택 준비 완료' : `남은 스탬프 ${remaining}개`}
+              {redeemedThisSession ? '\u00a0' : isBenefitReady ? t('혜택 준비 완료') : t('남은 스탬프 {n}개', { n: remaining })}
             </p>
           </div>
         </div>
@@ -132,7 +133,7 @@ export default function ScanPageStampBox({
         <div className="mt-2 min-h-[16px] flex items-center justify-center">
           {scanResult?.alreadyStamped && !isBenefitReady && !redeemedThisSession && (
             <p className="text-xs text-gray-400 text-center">
-              오늘은 이미 포인트가 적립되었습니다
+              {t('오늘은 이미 포인트가 적립되었습니다')}
             </p>
           )}
 
@@ -140,10 +141,10 @@ export default function ScanPageStampBox({
             <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-white">
               <CheckCircle size={15} weight="fill" />
               {redeeming
-                ? '혜택 적용 처리 중…'
+                ? t('혜택 적용 처리 중…')
                 : effectivePendingReward
                   ? 'Staff Only: Tap to Apply Benefits'
-                  : '혜택 정보 불러오는 중…'}
+                  : t('혜택 정보 불러오는 중…')}
             </div>
           )}
 

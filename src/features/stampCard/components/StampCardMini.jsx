@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useStampCardConfig } from '../hooks/useStampCardConfig'
 import { useUserStampVisits } from '../hooks/useUserStampVisits'
 import StampCard from './StampCard'
+import { t } from '../../../lib/language'
 
 const ORANGE = '#f97316'
 
@@ -37,9 +38,9 @@ export default function StampCardMini({ restaurantId, userId, open = true, onOpe
     stampState.isCardFull ||
     stampState.stampsInCurrentCycle >= config.total_stamps
   const statusText = isBenefitReady
-    ? '사용 가능'
+    ? t('사용 가능')
     : remaining === 1
-      ? '다음 방문 시 사용 가능'
+      ? t('다음 방문 시 사용 가능')
       : ''
   const miniWidth = 108
   const previewWidth = 360
@@ -49,7 +50,7 @@ export default function StampCardMini({ restaurantId, userId, open = true, onOpe
   return (
     <button
       onClick={onOpenModal}
-      aria-label="스탬프 카드 열기"
+      aria-label={t('스탬프 카드 열기')}
       className="slide-motion"
       style={{
         position: 'absolute',

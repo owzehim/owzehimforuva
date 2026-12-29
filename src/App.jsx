@@ -20,6 +20,7 @@ import LandscapeInputFocusGuard from './components/LandscapeInputFocusGuard'
 import { hasAppAccessClaim } from './domain/auth/authRules'
 import { LEGAL_DOCUMENT_VERSION } from './content/legalDocuments'
 import { hasCurrentLegalConsent } from './domain/legalConsent'
+import { t, useLanguage } from './lib/language'
 
 // PERF-01: pages most members never open on a visit load on demand. The login,
 // public, member and policy screens stay in the first download.
@@ -39,6 +40,7 @@ const OTP_PENDING_EVENT = 'uvain-otp-pending-change'
 
 function App() {
   useTheme()
+  useLanguage()
   const [session, setSession] = useState(undefined)
   const [adminRoleState, setAdminRoleState] = useState(null)
   const [legalConsentState, setLegalConsentState] = useState(null)
@@ -178,16 +180,16 @@ function App() {
       <DevScreenInteractionLock>
         <div className="min-h-screen flex flex-col items-center justify-center bg-white px-8 text-center dark:bg-[#121212]">
           <WifiX size={64} weight="duotone" className="mb-5 text-gray-400 dark:text-gray-500" />
-          <h1 className="text-xl font-black text-gray-950 dark:text-white">인터넷 연결 없음</h1>
+          <h1 className="text-xl font-black text-gray-950 dark:text-white">{t('인터넷 연결 없음')}</h1>
           <p className="mt-2 text-sm font-medium leading-6 text-gray-500 dark:text-gray-400">
-            Wi-Fi 또는 모바일 데이터를 확인한 뒤 다시 시도해 주세요.
+            {t('Wi-Fi 또는 모바일 데이터를 확인한 뒤 다시 시도해 주세요.')}
           </p>
           <button
             type="button"
             onClick={() => window.location.reload()}
             className="mt-7 rounded-full bg-orange-500 px-6 py-3 text-sm font-bold text-white active:bg-orange-600"
           >
-            다시 시도
+            {t('다시 시도')}
           </button>
         </div>
       </DevScreenInteractionLock>

@@ -24,6 +24,7 @@ import { checkSignupEmailConfirmation, resendConfirmationEmail, sendEmailConfirm
 import { watchEmailConfirmation } from '../domain/auth/emailConfirmationReturn';
 import { useModalFocus } from '../hooks/useModalFocus';
 import { focusHeading } from '../lib/focusHeading';
+import { setLanguage, t as translateText, useLanguage } from '../lib/language';
 
 const isMobileChromeBrowser = typeof navigator !== 'undefined'
   && /(?:Chrome|CriOS)\//.test(navigator.userAgent)
@@ -144,7 +145,7 @@ const translations = {
     subtitle: 'Your membership will be inactive after registration. The board will activate it once verified.',
     aboutYou: 'About you',
     academicInfo: 'Academic Information',
-    finalStep: 'And That',
+    finalStep: 'Final step',
     firstName: 'First name (English) *',
     lastName: 'Last name (English) *',
     firstNameKorean: 'First name (Korean, optional)',
@@ -429,14 +430,8 @@ function KeyedTypeaheadSelect({ name, value, onChange, labels }) {
 
 export default function RegistrationPage() {
   const navigate = useNavigate();
-  const [language, setLanguage] = useState('ko');
-
-  useEffect(() => {
-    document.documentElement.lang = language;
-    return () => {
-      document.documentElement.lang = 'ko';
-    };
-  }, [language]);
+  // The switch on this screen changes the language of the whole app.
+  const language = useLanguage();
   const [viewportOrientation, setViewportOrientation] = useState(() => (
     typeof window !== 'undefined' && viewportMatches({ orientation: 'portrait' })
       ? 'portrait'
@@ -1296,7 +1291,7 @@ function ProfileCropModal({
         onKeyDown={handleDialogKeyDown}
         style={{ ...s.cropModal, outline: 'none' }}
       >
-        <h2 id="registration-crop-title" style={s.cropTitle}>프로필 사진 자르기</h2>
+        <h2 id="registration-crop-title" style={s.cropTitle}>{translateText('프로필 사진 자르기')}</h2>
         <div style={s.cropFrame}>
           <Cropper
             image={imageSrc}
@@ -1317,15 +1312,15 @@ function ProfileCropModal({
           step={0.1}
           value={zoom}
           onChange={(e) => setZoom(Number(e.target.value))}
-          aria-label="확대"
+          aria-label={translateText('확대 비율')}
           style={s.zoomSlider}
         />
         <div style={s.cropActions}>
           <button type="button" onClick={onCancel} style={s.cropCancelBtn}>
-            취소
+            {translateText('취소')}
           </button>
           <button type="button" onClick={onConfirm} style={s.cropConfirmBtn}>
-            저장
+            {translateText('저장')}
           </button>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { Desktop, Moon, Sun } from '@phosphor-icons/react'
 import { useTheme } from '../hooks/useTheme'
+import { t } from '../lib/language'
 
 const OPTIONS = [
   { value: 'light', label: '라이트', name: '라이트 모드', icon: Sun },
@@ -26,9 +27,9 @@ export default function ThemeToggle({ disabled = false }) {
                 ? 'bg-[white] text-gray-950 shadow-sm dark:bg-gray-700 dark:text-white'
                 : 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white')
             }
-            aria-label={name}
+            aria-label={t(name)}
             aria-pressed={active}
-            title={label}
+            title={t(label)}
           >
             <Icon size={17} weight={active ? 'fill' : 'regular'} />
           </button>

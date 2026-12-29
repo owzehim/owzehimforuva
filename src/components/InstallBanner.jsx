@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { X, DeviceMobile, Export, PlusSquare } from '@phosphor-icons/react'
+import { t } from '../lib/language';
+import { tNodes } from '../lib/translateNodes';
 
 function isIOS() {
   return /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -66,7 +68,7 @@ export default function InstallBanner() {
   return (
     <div data-update-wait className="install-banner" style={styles.overlay}>
       <div style={styles.banner}>
-        <button onClick={dismiss} style={styles.closeBtn} aria-label="닫기">
+        <button onClick={dismiss} style={styles.closeBtn} aria-label={t('닫기')}>
           <X size={20} weight="bold" color="var(--install-muted)" />
         </button>
 
@@ -75,10 +77,10 @@ export default function InstallBanner() {
         </div>
 
         <div style={styles.titleRow}>
-          <p style={styles.title}>앱으로 더 편하게 사용하세요</p>
+          <p style={styles.title}>{t('앱으로 더 편하게 사용하세요')}</p>
         </div>
         <p style={styles.subtitle}>
-          홈 화면에 추가하면 앱처럼 빠르게 실행할 수 있습니다.
+          {t('홈 화면에 추가하면 앱처럼 빠르게 실행할 수 있습니다.')}
         </p>
 
         {ios ? (
@@ -86,38 +88,43 @@ export default function InstallBanner() {
             <div style={styles.iosGrid}>
               <span style={styles.stepNum}>1</span>
               <span style={styles.stepContent}>
-                {iosChrome ? "상단" : "하단"}의{" "}
-                <strong style={styles.stepText}>
-                  공유 버튼 <Export size={14} weight="bold" style={{ verticalAlign: "middle" }} />
-                </strong>
-                을 탭하세요
+                {tNodes(iosChrome ? '상단의 {button}을 탭하세요' : '하단의 {button}을 탭하세요', {
+                  button: (
+                    <strong style={styles.stepText}>
+                      {t('공유 버튼')} <Export size={14} weight="bold" style={{ verticalAlign: "middle" }} />
+                    </strong>
+                  ),
+                })}
               </span>
 
               <span style={styles.stepNum}>2</span>
               <span style={styles.stepContent}>
-                <strong style={styles.stepText}>
-                  홈 화면에 추가 <PlusSquare size={14} weight="bold" style={{ verticalAlign: "middle" }} />
-                </strong>
-                를 선택하세요
+                {tNodes('{button}를 선택하세요', {
+                  button: (
+                    <strong style={styles.stepText}>
+                      {t('홈 화면에 추가')} <PlusSquare size={14} weight="bold" style={{ verticalAlign: "middle" }} />
+                    </strong>
+                  ),
+                })}
               </span>
 
               <span style={styles.stepNum}>3</span>
               <span style={styles.stepContent}>
-                오른쪽 상단의{" "}
-                <strong style={styles.stepText}>추가</strong>
-                를 탭하세요
+                {tNodes('오른쪽 상단의 {button}를 탭하세요', {
+                  button: <strong style={styles.stepText}>{t('추가')}</strong>,
+                })}
               </span>
             </div>
           </div>
         ) : (
           <button onClick={handleInstall} style={styles.installBtn}>
             <DeviceMobile size={18} weight="bold" />
-            홈 화면에 추가하기
+            {t('홈 화면에 추가하기')}
           </button>
         )}
 
         <button onClick={dismiss} style={styles.laterBtn}>
-          나중에 하기
+          {t('나중에 하기')}
         </button>
       </div>
     </div>

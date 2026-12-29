@@ -3,6 +3,7 @@ import { ChartLine, Money, Star, FireSimple, MapPin } from '@phosphor-icons/reac
 
 import { useActivityStats } from '../hooks/useActivityStats'
 import { useRecentVisits } from '../hooks/useRecentVisits'
+import { t } from '../lib/language'
 
 const W =
   'var(--activity-card-width, calc(var(--member-screen-width, min(calc(100vw - 32px), 398px)) - 24px))'
@@ -97,7 +98,7 @@ export default function ActivityStatsCard({ userId }) {
               margin: 0,
             }}
           >
-            이번 달 활동
+            {t('이번 달 활동')}
           </h3>
         </div>
 
@@ -120,23 +121,23 @@ export default function ActivityStatsCard({ userId }) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', height: '63px' }}>
             <StatRow
               icon={Money}
-              label="받은 할인"
+              label={t('받은 할인')}
               value={stats.discountCount}
-              unit="회"
+              unit={t('회')}
               theme={theme}
             />
             <StatRow
               icon={Star}
-              label="남긴 리뷰"
+              label={t('남긴 리뷰')}
               value={stats.reviewCount}
-              unit="개"
+              unit={t('개')}
               theme={theme}
             />
             <StatRow
               icon={FireSimple}
-              label="연속 방문"
+              label={t('연속 방문')}
               value={stats.streakDays}
-              unit="일"
+              unit={t('일', { n: stats.streakDays })}
               highlight={stats.streakDays >= 3}
               theme={theme}
             />
@@ -235,7 +236,7 @@ function RecentVisitsCard({ visits, loading, theme }) {
             margin: 0,
           }}
         >
-          최근 방문
+          {t('최근 방문')}
         </h3>
       </div>
 

@@ -1,9 +1,11 @@
 export const CONFIRMATION_EVENT_KEY = 'uvain-email-confirmation-result'
 export const CONFIRMATION_RESULT_STATUSES = ['success', 'error', 'registration_error', 'email_change_error']
 
-export function confirmationRedirectUrl(returnToken, origin = typeof window === 'undefined' ? 'https://app.uva-in.nl' : window.location.origin) {
+export function confirmationRedirectUrl(returnToken, origin = typeof window === 'undefined' ? 'https://app.uva-in.nl' : window.location.origin, language = '') {
   const url = new URL('/email-confirmed', origin)
   if (returnToken) url.searchParams.set('returnToken', returnToken)
+  // Links often open in another browser, which does not know the app language.
+  if (language) url.searchParams.set('lang', language)
   return url.toString()
 }
 

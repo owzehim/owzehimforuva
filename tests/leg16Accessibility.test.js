@@ -10,21 +10,24 @@ test('the public carousel has no pause button and does not move with reduced mot
   assert.doesNotMatch(page, /자동 넘김/)
   assert.match(page, /prefers-reduced-motion: reduce/)
   assert.equal(page.match(/if \(autoPlayStopped\) return undefined/g)?.length, 2, 'slides and photos both stop')
-  assert.match(page, /aria-label=\{`\$\{index \+ 1\}번째 소개 화면`\}/)
+  assert.match(page, /aria-label=\{t\('\{n\}번째 소개 화면', \{ n: index \+ 1 \}\)\}/)
 })
 
 test('place photos are described with the place name', () => {
   const card = read('src/components/SpotCard.jsx')
-  assert.match(card, /alt=\{`\$\{placeName\} 사진 \$\{imgIndex \+ 1\}`\}/)
-  assert.match(card, /alt=\{`\$\{placeName\} 사진 \$\{index \+ 1\}`\}/)
+  assert.match(card, /alt=\{t\('\{placeName\} 사진 \{n\}', \{ placeName, n: imgIndex \+ 1 \}\)\}/)
+  assert.match(card, /alt=\{t\('\{placeName\} 사진 \{n\}', \{ placeName, n: index \+ 1 \}\)\}/)
   assert.equal(card.match(/placeName=\{selected\.name\}/g)?.length, 5)
-  assert.match(read('src/components/scrap/ScrapBoardViewer.jsx'), /`\$\{placeName\} 낙서장 사진`/)
+  assert.match(read('src/components/scrap/ScrapBoardViewer.jsx'), /t\('\{placeName\} 낙서장 사진', \{ placeName \}\)/)
 })
 
 test('pages with a language switch announce the language', () => {
-  for (const page of ['LegalPage', 'LegalConsentPage']) {
-    assert.match(read(`src/pages/${page}.jsx`), /useDocumentLanguage\(language\)/)
+  assert.match(read('src/pages/LegalPage.jsx'), /useDocumentLanguage\(language\)/)
+  // These two change the language of the whole app, which announces it itself.
+  for (const page of ['LegalConsentPage', 'RegistrationPage']) {
+    assert.match(read(`src/pages/${page}.jsx`), /const language = useLanguage\(\)/)
   }
+  assert.match(read('src/lib/language.js'), /store\(language\)\s+document\.documentElement\.lang = language/)
 })
 
 test('light-mode helper text keeps enough contrast', () => {

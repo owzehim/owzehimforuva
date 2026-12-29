@@ -10,6 +10,8 @@ import { useModalFocus } from '../hooks/useModalFocus'
 import { useFeedback } from './feedback/feedbackContext.js'
 import { useErrorToast } from '../hooks/useErrorToast'
 import { InlineAlert } from './feedback/FieldError.jsx'
+import { t } from '../lib/language'
+import { tNodes } from '../lib/translateNodes'
 
 const MAX_NOTE_LENGTH = 200
 
@@ -33,24 +35,24 @@ function formatAmsterdamDay(value) {
 function errorMessage(error) {
   const message = String(error?.message || '').toLowerCase()
   if (message.includes('one note per restaurant per day')) {
-    return '오늘은 이미 이 장소에 한마디를 남겼습니다.'
+    return t('오늘은 이미 이 장소에 한마디를 남겼습니다.')
   }
   if (message.includes('inappropriate language')) {
-    return '부적절한 표현이 있어 저장할 수 없습니다.'
+    return t('부적절한 표현이 있어 저장할 수 없습니다.')
   }
   if (message.includes('username is required')) {
-    return '한마디를 남기려면 먼저 설정에서 닉네임을 등록해 주세요.'
+    return t('한마디를 남기려면 먼저 설정에서 닉네임을 등록해 주세요.')
   }
   if (message.includes('member name is required')) {
-    return '한마디를 남기려면 먼저 설정에서 이름을 등록해 주세요.'
+    return t('한마디를 남기려면 먼저 설정에서 이름을 등록해 주세요.')
   }
   if (message.includes('only active members')) {
-    return '활성 회원만 한마디를 남길 수 있습니다.'
+    return t('활성 회원만 한마디를 남길 수 있습니다.')
   }
   if (message.includes('row-level security')) {
-    return '한마디를 저장할 권한이 없습니다.'
+    return t('한마디를 저장할 권한이 없습니다.')
   }
-  return '한마디를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.'
+  return t('한마디를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.')
 }
 
 // The photo fades in only once it has fully loaded, so a half-downloaded
@@ -435,14 +437,14 @@ export function GoodToKnowNotesPanel({
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="flex items-center text-xs font-semibold text-gray-500">
-            가본 사람 한마디
-            <InfoTip label="가본 사람 한마디">
-              방문자들이 남긴 한마디입니다.{' '}
-              <Footprints size={12} weight="fill" className="inline-block align-[-2px] text-orange-500" aria-label="방문 확인 배지" />{' '}
-              배지가 있는 글은 방문이 확인된 후기입니다.
+            {t('가본 사람 한마디')}
+            <InfoTip label={t('가본 사람 한마디')}>
+              {tNodes('방문자들이 남긴 한마디입니다. {badge} 배지가 있는 글은 방문이 확인된 후기입니다.', {
+                badge: <Footprints size={12} weight="fill" className="inline-block align-[-2px] text-orange-500" aria-label={t('방문 확인 배지')} />,
+              })}
             </InfoTip>
           </p>
-          <p className="mt-0.5 text-xs text-gray-400">최근 10개</p>
+          <p className="mt-0.5 text-xs text-gray-400">{t('최근 10개')}</p>
         </div>
         <button
           type="button"
@@ -450,10 +452,10 @@ export function GoodToKnowNotesPanel({
           disabled={!canCreateNote}
           className="flex items-center gap-1 rounded-full bg-orange-500 px-2.5 py-1.5 text-[11px] font-semibold text-white disabled:bg-gray-200 disabled:text-gray-400 disabled:opacity-100"
           aria-disabled={!canCreateNote}
-          title={hasNoteToday ? '오늘은 이 매장에 이미 한마디를 남겼습니다.' : undefined}
+          title={hasNoteToday ? t('오늘은 이 매장에 이미 한마디를 남겼습니다.') : undefined}
           style={disabledNoteButtonStyle}
         >
-          <Plus size={13} weight="bold" /> 한마디
+          <Plus size={13} weight="bold" /> {t('한마디')}
         </button>
       </div>
 
@@ -465,11 +467,11 @@ export function GoodToKnowNotesPanel({
         onTouchCancel={handleNotesTouchEnd}
       >
         {loading ? (
-          <p className="py-8 text-center text-xs text-gray-400">불러오는 중…</p>
+          <p className="py-8 text-center text-xs text-gray-400">{t('불러오는 중…')}</p>
         ) : !userId ? (
           <div className="flex h-full min-h-[120px] items-center justify-center px-4">
             <p className="text-center text-xs leading-relaxed text-gray-400">
-              회원으로 로그인하면 한마디를 읽고 남길 수 있습니다.
+              {t('회원으로 로그인하면 한마디를 읽고 남길 수 있습니다.')}
             </p>
           </div>
         ) : loadError && notes.length === 0 ? (
@@ -496,13 +498,13 @@ export function GoodToKnowNotesPanel({
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
                   <p className="flex min-w-0 items-center gap-1 truncate text-[11px] font-semibold text-gray-700">
-                    <span className="truncate">{note.is_anonymous ? '익명' : note.username}</span>
+                    <span className="truncate">{note.is_anonymous ? t('익명') : note.username}</span>
                     {!note.is_anonymous && note.author_is_admin && <AdminBadge size={13} />}
                     {note.is_visit_verified && (
                       <span
                         role="img"
-                        aria-label="이 매장 QR 방문 확인"
-                        title="이 매장 QR 방문 확인"
+                        aria-label={t('이 매장 QR 방문 확인')}
+                        title={t('이 매장 QR 방문 확인')}
                         className="inline-flex flex-shrink-0 items-center text-orange-500"
                       >
                         <Footprints size={13} weight="fill" aria-hidden="true" />
@@ -513,15 +515,15 @@ export function GoodToKnowNotesPanel({
                     <span className="text-xs text-gray-400">{formatNoteDate(note.created_at)}</span>
                     {isMine && (
                       <>
-                        <button type="button" aria-label="한마디 수정" onClick={() => openEdit(note)} className="text-gray-400"><PencilSimple size={13} /></button>
-                        <button type="button" aria-label="한마디 삭제" onClick={() => deleteNote(note.id)} className="text-gray-400"><Trash size={13} /></button>
+                        <button type="button" aria-label={t('한마디 수정')} onClick={() => openEdit(note)} className="text-gray-400"><PencilSimple size={13} /></button>
+                        <button type="button" aria-label={t('한마디 삭제')} onClick={() => deleteNote(note.id)} className="text-gray-400"><Trash size={13} /></button>
                       </>
                     )}
                     {!isMine && userId && (
-                      <button type="button" aria-label="한마디 신고" onClick={() => openReport(note)} className="text-gray-400"><Flag size={13} /></button>
+                      <button type="button" aria-label={t('한마디 신고')} onClick={() => openReport(note)} className="text-gray-400"><Flag size={13} /></button>
                     )}
                     {isAdmin && !isMine && (
-                      <button type="button" aria-label="관리자 한마디 삭제" onClick={() => deleteNote(note.id)} className="text-red-400"><Trash size={13} /></button>
+                      <button type="button" aria-label={t('관리자 한마디 삭제')} onClick={() => deleteNote(note.id)} className="text-red-400"><Trash size={13} /></button>
                     )}
                   </div>
                 </div>
@@ -533,7 +535,7 @@ export function GoodToKnowNotesPanel({
       </div>
 
       {!canComment && userId && (
-        <p className="mt-2 text-center text-[11px] text-gray-400">활성 회원만 한마디를 남길 수 있습니다.</p>
+        <p className="mt-2 text-center text-[11px] text-gray-400">{t('활성 회원만 한마디를 남길 수 있습니다.')}</p>
       )}
 
       {reportTarget && createPortal(
@@ -553,8 +555,8 @@ export function GoodToKnowNotesPanel({
             className="w-full max-w-[360px] space-y-3 rounded-2xl bg-white p-4 shadow-xl"
           >
             <div className="flex items-center justify-between">
-              <p id="note-report-dialog-title" className="text-sm font-semibold text-gray-800">한마디 신고</p>
-              <button type="button" onClick={() => setReportTarget(null)} aria-label="신고창 닫기" className="text-gray-400">
+              <p id="note-report-dialog-title" className="text-sm font-semibold text-gray-800">{t('한마디 신고')}</p>
+              <button type="button" onClick={() => setReportTarget(null)} aria-label={t('신고창 닫기')} className="text-gray-400">
                 <X size={17} weight="bold" />
               </button>
             </div>
@@ -562,32 +564,32 @@ export function GoodToKnowNotesPanel({
               {reportTarget.body}
             </p>
             <label className="block text-xs font-medium text-gray-600">
-              신고 사유
+              {t('신고 사유')}
               <select
                 value={reportReason}
                 onChange={(event) => setReportReason(event.target.value)}
                 className="mt-1.5 w-full rounded-lg border border-gray-200 bg-white p-2.5 text-sm"
               >
-                <option value="community_guidelines">커뮤니티 가이드라인 위반</option>
-                <option value="illegal_threat">위협 또는 괴롭힘</option>
-                <option value="privacy">개인정보 또는 사생활 침해</option>
-                <option value="intellectual_property">저작권 또는 지식재산권 침해</option>
-                <option value="other_illegal">그 밖의 불법 콘텐츠</option>
+                <option value="community_guidelines">{t('커뮤니티 가이드라인 위반')}</option>
+                <option value="illegal_threat">{t('위협 또는 괴롭힘')}</option>
+                <option value="privacy">{t('개인정보 또는 사생활 침해')}</option>
+                <option value="intellectual_property">{t('저작권 또는 지식재산권 침해')}</option>
+                <option value="other_illegal">{t('그 밖의 불법 콘텐츠')}</option>
               </select>
             </label>
             <label className="block text-xs font-medium text-gray-600">
-              설명 (선택)
+              {t('설명 (선택)')}
               <textarea
                 value={reportExplanation}
                 onChange={(event) => setReportExplanation(event.target.value)}
                 maxLength={2000}
                 rows={3}
-                placeholder="신고 사유를 작성해 주세요."
+                placeholder={t('신고 사유를 작성해 주세요.')}
                 className="mt-1.5 w-full resize-none rounded-lg border border-gray-200 p-2.5 text-sm outline-none focus:border-orange-400 focus-visible:border-orange-600 dark:focus-visible:border-orange-400"
               />
             </label>
             <label className="block text-xs font-medium text-gray-600">
-              신고자 이름
+              {t('신고자 이름')}
               <input
                 value={reporterName}
                 onChange={(event) => setReporterName(event.target.value)}
@@ -596,7 +598,7 @@ export function GoodToKnowNotesPanel({
                 className="mt-1.5 w-full rounded-lg border border-gray-200 p-2.5 text-sm"
               />
             </label>
-            <p className="text-[11px] text-gray-500">회신 이메일: {reporterEmail || '확인할 수 없음'}</p>
+            <p className="text-[11px] text-gray-500">{t('회신 이메일: {email}', { email: reporterEmail || t('확인할 수 없음') })}</p>
             <label className="flex items-start gap-2 text-xs leading-relaxed text-gray-600">
               <input
                 type="checkbox"
@@ -605,18 +607,18 @@ export function GoodToKnowNotesPanel({
                 required
                 className="mt-0.5"
               />
-              입력한 신고 내용은 사실이며, 이에 동의합니다
+              {t('입력한 신고 내용은 사실이며, 이에 동의합니다')}
             </label>
             <div className="flex justify-end gap-2 pt-1">
               <button type="button" onClick={() => setReportTarget(null)} className="rounded-full px-3 py-2 text-xs text-gray-500">
-                취소
+                {t('취소')}
               </button>
               <button
                 type="submit"
                 disabled={reportSubmitting || !reporterName.trim() || !reportGoodFaith}
                 className="rounded-full bg-orange-500 px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
               >
-                {reportSubmitting ? '접수 중…' : '신고 접수'}
+                {reportSubmitting ? t('접수 중…') : t('신고 접수')}
               </button>
             </div>
           </form>
@@ -650,12 +652,12 @@ export function GoodToKnowNotesPanel({
             className="good-to-know-note-modal w-full max-w-[320px] rounded-2xl bg-white p-4 shadow-xl"
           >
             <div className="mb-2 flex items-center justify-between">
-              <p id="note-composer-dialog-title" className="text-sm font-semibold text-gray-800">{editingNote ? '나의 한마디 수정' : '나의 한마디'}</p>
+              <p id="note-composer-dialog-title" className="text-sm font-semibold text-gray-800">{editingNote ? t('나의 한마디 수정') : t('나의 한마디')}</p>
               <button
                 type="button"
                 onClick={closeComposer}
                 className="flex h-7 w-7 items-center justify-center rounded-full text-gray-400"
-                aria-label="작성창 닫기"
+                aria-label={t('작성창 닫기')}
               >
                 <X size={17} weight="bold" />
               </button>
@@ -666,17 +668,17 @@ export function GoodToKnowNotesPanel({
               maxLength={MAX_NOTE_LENGTH}
               rows={3}
               aria-labelledby="note-composer-dialog-title"
-              placeholder="추천 메뉴나 매장 분위기, 다음 사람을 위한 꿀팁을 남겨주세요!"
+              placeholder={t('추천 메뉴나 매장 분위기, 다음 사람을 위한 꿀팁을 남겨주세요!')}
               className="good-to-know-note-textarea w-full resize-none rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-blue-600 focus-visible:border-blue-600 dark:focus-visible:border-blue-400"
             />
             <div className="mt-2 flex items-center justify-between">
               <label className="flex items-center gap-1.5 text-xs text-gray-600">
-                <input type="checkbox" checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} /> 익명
+                <input type="checkbox" checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} /> {t('익명')}
               </label>
               <div className="flex items-center gap-3">
                 <span className="text-xs text-gray-400">{body.length}/{MAX_NOTE_LENGTH}</span>
                 <button type="submit" disabled={saving || !body.trim()} className="rounded-full bg-orange-500 px-4 py-2 text-xs font-semibold text-white disabled:opacity-50">
-                  {saving ? '저장 중…' : '추가'}
+                  {saving ? t('저장 중…') : t('추가')}
                 </button>
               </div>
             </div>

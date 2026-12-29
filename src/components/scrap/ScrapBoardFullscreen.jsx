@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from '@phosphor-icons/react'
 import ScrapBoardViewer from './ScrapBoardViewer'
+import { t } from '../../lib/language'
 
 /**
  * Full-screen 낙서장 for everyone: opened by tapping the board on the
@@ -62,7 +63,7 @@ export default function ScrapBoardFullscreen({ board, placeName, darkMode = fals
       style={{ opacity: shown ? 1 : 0, zIndex: 2147483647, background: 'rgba(0, 0, 0, 0.85)' }}
       role="dialog"
       aria-modal="true"
-      aria-label={`${placeName || ''} 낙서장`}
+      aria-label={t('{placeName} 낙서장', { placeName: placeName || '' })}
       // Keep the map and card behind from reacting to these touches.
       onTouchStart={(event) => event.stopPropagation()}
       onTouchMove={(event) => event.stopPropagation()}
@@ -73,14 +74,14 @@ export default function ScrapBoardFullscreen({ board, placeName, darkMode = fals
         style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 12px)' }}
       >
         <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-bold leading-tight text-white">낙서장</p>
+          <p className="text-[15px] font-bold leading-tight text-white">{t('낙서장')}</p>
           {placeName && <p className="truncate text-xs text-white/70">{placeName}</p>}
         </div>
         <button
           ref={closeRef}
           type="button"
           onClick={onClose}
-          aria-label="닫기"
+          aria-label={t('닫기')}
           className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white active:bg-white/25"
         >
           <X size={20} weight="bold" />

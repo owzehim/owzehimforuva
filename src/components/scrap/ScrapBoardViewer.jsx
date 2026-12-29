@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowsIn } from '@phosphor-icons/react'
 import { SCRAP_WIDTH } from '../../domain/scrapBoard'
 import ScrapPaper from './ScrapPaper'
+import { t } from '../../lib/language'
 
 const MAX_ZOOM = 3
 
@@ -122,7 +123,7 @@ export default function ScrapBoardViewer({ board, darkMode = false, placeName = 
         ref={scrollerRef}
         className="spot-card-scrap-scroller absolute inset-0 overflow-y-auto overscroll-contain"
         data-zoomed={zoomed ? 'true' : 'false'}
-        aria-label="낙서장"
+        aria-label={t('낙서장')}
         style={{
           overflowX: zoomed ? 'auto' : 'hidden',
           touchAction: zoomed ? 'pan-x pan-y' : 'pan-y',
@@ -140,7 +141,7 @@ export default function ScrapBoardViewer({ board, darkMode = false, placeName = 
           }}
         >
           <div style={{ position: 'absolute', left: 0, top: 0, transform: `scale(${scale})`, transformOrigin: '0 0' }}>
-            <ScrapPaper board={board} height={logicalHeight} imageAlt={placeName ? `${placeName} 낙서장 사진` : ''} />
+            <ScrapPaper board={board} height={logicalHeight} imageAlt={placeName ? t('{placeName} 낙서장 사진', { placeName }) : ''} />
           </div>
         </div>
       </div>
@@ -153,7 +154,7 @@ export default function ScrapBoardViewer({ board, darkMode = false, placeName = 
             resetZoom()
           }}
           className="scrap-pill absolute right-2.5 top-2.5 z-10 flex h-7 w-7 items-center justify-center"
-          aria-label="원래 크기로"
+          aria-label={t('원래 크기로')}
         >
           <ArrowsIn size={14} weight="bold" />
         </button>

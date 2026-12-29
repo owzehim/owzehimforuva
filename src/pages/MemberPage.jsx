@@ -25,7 +25,10 @@ import { PLACE_LIST_COLUMNS } from '../domain/placeColumns'
 import { useDevInteractionLock } from '../lib/devInteractionLock'
 import { useModalFocus } from '../hooks/useModalFocus'
 import { focusHeading } from '../lib/focusHeading'
+import { fitTourContent } from '../lib/fitTourContent'
 import { getPlaceReviewCriteria } from '../domain/reviewCriteria'
+import { t } from '../lib/language'
+import { tNodes } from '../lib/translateNodes'
 
 const MapView = lazy(() => import('../components/MapView'))
 const QRScanner = lazy(() => import('../components/QRScanner'))
@@ -299,13 +302,13 @@ export default function MemberPage({ userId: sessionUserId, userEmail, isAdmin }
             zIndex: 70,
           }}
         >
-          관리자
+          {t('관리자')}
         </button>
       )}
       <button
         onClick={() => navigate('/settings')}
         className="app-landscape-top-action member-events-top-right fixed flex h-11 w-11 items-center justify-center rounded-full hover:bg-gray-100 text-gray-500 dark:text-gray-400 dark:hover:bg-gray-800"
-        aria-label="설정"
+        aria-label={t('설정')}
         style={{
           right: '14px',
           top: 'calc(env(safe-area-inset-top) + 6px)',
@@ -348,13 +351,13 @@ export default function MemberPage({ userId: sessionUserId, userEmail, isAdmin }
                 WebkitTapHighlightColor: 'transparent',
               }}
             >
-              관리자
+              {t('관리자')}
             </button>
           )}
           <button
             onClick={() => navigate('/settings')}
             className="flex h-11 w-11 items-center justify-center text-gray-500 dark:text-gray-300"
-            aria-label="설정"
+            aria-label={t('설정')}
             style={{
               background: 'transparent',
               boxShadow: 'none',
@@ -448,54 +451,55 @@ export default function MemberPage({ userId: sessionUserId, userEmail, isAdmin }
   )
 }
 
+const TOUR_CONTENT_TOP_OFFSET = 'clamp(0px, calc((100dvh - 667px) * 0.1), 24px)'
+
 export function WelcomeSlides({ member, onFinish, onBack }) {
   const [index, setIndex] = useState(0)
   const [closing, setClosing] = useState(false)
   const [benefitsAcknowledged, setBenefitsAcknowledged] = useState(false)
   const [benefitsAcknowledgementVisible, setBenefitsAcknowledgementVisible] = useState(false)
   const tourLayout = {
-    contentTopOffset: 'clamp(0px, calc((100dvh - 667px) * 0.1), 24px)',
     animationTextGap: 'clamp(4px, calc(12px + (100dvh - 667px) * 0.08), 20px)',
     controlsBottomOffset: 'clamp(22px, calc((100dvh - 640px) * 0.42), 82px)',
   }
   const firstName = member?.first_name_korean || member?.first_name_ko || member?.first_name || ''
   const slides = [
     {
-      eyebrow: '환영합니다',
-      title: firstName ? `${firstName}님, UvA-IN에 오신 것을 환영합니다!` : 'UvA-IN에 오신 것을 환영합니다',
-      body: 'UvA-IN 멤버 전용 혜택과 이벤트를 한곳에서 빠르게 만나보세요.',
+      eyebrow: t('환영합니다'),
+      title: firstName ? t('{firstName}님, UvA-IN에 오신 것을 환영합니다!', { firstName }) : t('UvA-IN에 오신 것을 환영합니다'),
+      body: t('UvA-IN 멤버 전용 혜택과 이벤트를 한곳에서 빠르게 만나보세요.'),
       icon: UserCircle,
     },
     {
       eyebrow: 'MY tab',
-      title: '앱 내 멤버십 카드로 Check-IN 하세요',
-      body: '멤버십 카드로 매장 QR코드를 스캔해 Check-IN 하면 멤버십 혜택이 적용됩니다.',
+      title: t('앱 내 멤버십 카드로 Check-IN 하세요'),
+      body: t('멤버십 카드로 매장 QR코드를 스캔해 Check-IN 하면 멤버십 혜택이 적용됩니다.'),
       icon: QrCode,
       demo: 'membership-card',
     },
     {
       eyebrow: 'EVENTS tab',
-      title: '다가오는 UvA-IN 이벤트를 확인하세요',
-      body: '좌우로 밀어 이벤트를 둘러보고 위로 올려 상세 정보를 확인하세요.',
+      title: t('다가오는 UvA-IN 이벤트를 확인하세요'),
+      body: t('좌우로 밀어 이벤트를 둘러보고 위로 올려 상세 정보를 확인하세요.'),
       icon: Calendar,
       demo: 'events',
     },
     {
       eyebrow: 'SPOT tab',
-      title: 'UvA-IN 제휴 매장을 둘러보세요',
-      body: '지도 위 UvA-IN 제휴 매장 마커를 누르고 위로 올려 매장 정보와 우슐랭 평가를 확인하세요.',
+      title: t('UvA-IN 제휴 매장을 둘러보세요'),
+      body: t('지도 위 UvA-IN 제휴 매장 마커를 누르고 위로 올려 매장 정보와 우슐랭 평가를 확인하세요.'),
       icon: MapPin,
       demo: 'spot',
     },
     {
       eyebrow: 'Membership Check-IN',
-      title: 'Check-IN 유의사항',
+      title: t('Check-IN 유의사항'),
       titleIcon: SealWarning,
       bodyNode: (
         <>
-          제휴 매장 안에서 QR코드를 스캔 후{' '}
-          <strong className="font-black text-gray-950 dark:text-white">Check-IN 완료 화면과 학생증</strong>
-          을 직원에게 꼭 보여주세요.
+          {tNodes('제휴 매장 안에서 QR코드를 스캔 후 {proof}을 직원에게 꼭 보여주세요.', {
+            proof: <strong className="font-black text-gray-950 dark:text-white">{t('Check-IN 완료 화면과 학생증')}</strong>,
+          })}
         </>
       ),
       icon: CheckCircle,
@@ -523,6 +527,14 @@ export function WelcomeSlides({ member, onFinish, onBack }) {
     focusedSlideRef.current = index
     focusHeading(tourRef.current)
   }, [index])
+
+  // Each slide is new elements, so it is measured again. The last one keeps a
+  // gap above its checkbox, which sits right under the text.
+  const tourContentRef = useRef(null)
+  useLayoutEffect(() => {
+    tourContentRef.current.scrollTop = 0
+    return fitTourContent(tourContentRef.current, TOUR_CONTENT_TOP_OFFSET, isLast ? 12 : 0)
+  }, [index, isLast])
 
   const finishTour = () => {
     setClosing(true)
@@ -560,20 +572,19 @@ export function WelcomeSlides({ member, onFinish, onBack }) {
             }}
             className="fixed left-[14px] z-10 flex h-11 w-11 items-center justify-center text-[#374151] dark:text-[#c7c7cc]"
             style={{ top: 'calc(env(safe-area-inset-top) + 6px)' }}
-            aria-label={index === 0 ? '설정으로 돌아가기' : '이전 화면'}
+            aria-label={index === 0 ? t('설정으로 돌아가기') : t('이전 화면')}
           >
             <CaretLeft size={24} weight="bold" />
           </button>
         )}
       </div>
 
-      <div className="welcome-tour-content-region flex min-h-0 flex-1 flex-col justify-center overflow-hidden px-8">
+      <div ref={tourContentRef} className="welcome-tour-content-region flex min-h-0 flex-1 flex-col justify-center overflow-hidden px-8">
         <div
           key={index}
           className="welcome-tour-slide-layout mx-auto flex w-full max-w-sm flex-col items-start"
           style={{
             animation: 'welcomeSlideIn 220ms ease-out',
-            transform: `translateY(${tourLayout.contentTopOffset})`,
           }}
         >
           {slide.demo ? (
@@ -621,7 +632,7 @@ export function WelcomeSlides({ member, onFinish, onBack }) {
 
       <div className="welcome-tour-controls px-8" style={{ paddingBottom: tourLayout.controlsBottomOffset }}>
         <div className="welcome-tour-actions-stack mx-auto flex max-w-sm flex-col gap-5">
-          <div role="img" aria-label={`${slides.length}개 중 ${index + 1}번째`} className="welcome-tour-dots flex items-center justify-center gap-1.5">
+          <div role="img" aria-label={t('{length}개 중 {n}번째', { length: slides.length, n: index + 1 })} className="welcome-tour-dots flex items-center justify-center gap-1.5">
             {slides.map((_, dotIndex) => (
               <span
                 key={dotIndex}
@@ -648,7 +659,7 @@ export function WelcomeSlides({ member, onFinish, onBack }) {
                 onChange={(event) => setBenefitsAcknowledged(event.target.checked)}
                 className="h-4 w-4 rounded border-gray-300 accent-orange-500"
               />
-              이해했습니다
+              {t('이해했습니다')}
             </label>
           )}
           <button
@@ -669,7 +680,7 @@ export function WelcomeSlides({ member, onFinish, onBack }) {
                 : 'active:bg-orange-600')
             }
           >
-            {isLast ? '시작하기' : '다음'}
+            {isLast ? t('시작하기') : t('다음')}
             {isLast ? <CheckCircle size={19} weight="bold" /> : <ArrowRight size={19} weight="bold" />}
           </button>
         </div>
@@ -1691,7 +1702,7 @@ function MembershipCard({
                 letterSpacing: '0.05em',
               }}
             >
-              눌러서 Check-IN 하기
+              {t('눌러서 Check-IN 하기')}
             </span>
           </div>
         </div>
@@ -1757,7 +1768,7 @@ function MembershipCard({
             }}
           >
             <span style={{ fontSize: fs.valid, fontWeight: 500 }}>
-              활성화된 멤버십이 없습니다
+              {t('활성화된 멤버십이 없습니다')}
             </span>
             <span
               style={{
@@ -1766,7 +1777,7 @@ function MembershipCard({
                 color: darkMode ? '#8e8e93' : '#6b7280', // LEG-10: readable contrast
               }}
             >
-              멤버십 갱신은 운영진에게 문의해 주세요
+              {t('멤버십 갱신은 운영진에게 문의해 주세요')}
             </span>
           </div>
         </div>
@@ -1867,7 +1878,7 @@ function MembershipCard({
         type="button"
         className="membership-card-flip-button"
         disabled={disabled}
-        aria-label={flipped ? '눌러서 돌아가기' : '눌러서 Check-IN 하기'}
+        aria-label={flipped ? t('눌러서 돌아가기') : t('눌러서 Check-IN 하기')}
       />
     </div>
   )
@@ -2196,7 +2207,7 @@ function QRTab({ member, isValid, scannerOpenSignal = 0, onLiftChange }) {
                     transition: 'color 0.25s ease',
                   }}
                 >
-                  {lifted ? '내려서 Check-IN 하기' : '위로 올려서 최근 활동 보기'}
+                  {lifted ? t('내려서 Check-IN 하기') : t('위로 올려서 최근 활동 보기')}
                 </button>
               </>
             )}
@@ -2209,7 +2220,7 @@ function QRTab({ member, isValid, scannerOpenSignal = 0, onLiftChange }) {
                   fontWeight: 500,
                 }}
               >
-                 눌러서 돌아가기
+                 {t('눌러서 돌아가기')}
               </span>
             )}
           </div>
@@ -2222,18 +2233,18 @@ function QRTab({ member, isValid, scannerOpenSignal = 0, onLiftChange }) {
             className="my-qr-landscape-hint"
             style={{ color: darkMode ? '#FAFAFA' : 'rgba(44,42,39,0.72)' }}
           >
-            눌러서 돌아가기
+            {t('눌러서 돌아가기')}
           </span>
         ) : (
           <button
             type="button"
             onClick={() => setLandscapeCardShifted((shifted) => !shifted)}
             aria-expanded={landscapeCardShifted}
-            aria-label={landscapeCardShifted ? '멤버십 카드로 돌아가기' : undefined}
+            aria-label={landscapeCardShifted ? t('멤버십 카드로 돌아가기') : undefined}
             className="my-qr-landscape-hint"
             style={{ color: darkMode ? '#FAFAFA' : 'rgba(44,42,39,0.72)' }}
           >
-            왼쪽으로 밀어서 최근 활동 보기
+            {t('왼쪽으로 밀어서 최근 활동 보기')}
           </button>
         )}
       </div>
@@ -2382,7 +2393,7 @@ function EventLightbox({ imgs, startIndex = 0, onClose, onIndexChange }) {
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label="이벤트 사진 보기"
+        aria-label={t('이벤트 사진 보기')}
         tabIndex={-1}
         onKeyDown={(event) => {
           handleDialogKeyDown(event)
@@ -2416,7 +2427,7 @@ function EventLightbox({ imgs, startIndex = 0, onClose, onIndexChange }) {
           WebkitTapHighlightColor: 'transparent',
         }}
       >
-        <LightboxCloseButton label="이벤트 사진 보기 닫기" onClose={handleClose} />
+        <LightboxCloseButton label={t('이벤트 사진 보기 닫기')} onClose={handleClose} />
         <div
           onClick={(e) => e.stopPropagation()}
           className={visible ? 'lightbox-zoom-enter' : ''}
@@ -2467,7 +2478,7 @@ function EventLightbox({ imgs, startIndex = 0, onClose, onIndexChange }) {
                     decoding="async"
                     fetchPriority={imgIndex === index ? 'high' : 'auto'}
                     loading={Math.abs(imgIndex - index) <= 1 ? 'eager' : 'lazy'}
-                    alt={`사진 ${imgIndex + 1}`}
+                    alt={t('사진 {n}', { n: imgIndex + 1 })}
                     onLoad={(event) => {
                       const ratio = event.currentTarget.naturalWidth / event.currentTarget.naturalHeight
                       if (!Number.isFinite(ratio) || ratio <= 0) return
@@ -2510,7 +2521,7 @@ function EventLightbox({ imgs, startIndex = 0, onClose, onIndexChange }) {
                     e.stopPropagation()
                     goToIndex(i)
                   }}
-                  aria-label={`사진 ${i + 1} 보기`}
+                  aria-label={t('사진 {n} 보기', { n: i + 1 })}
                   aria-current={i === index ? 'true' : undefined}
                   className="flex items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white"
                   style={{
@@ -3565,12 +3576,12 @@ function EventsTab({ events }) {
     !!displayEvent?.participation_url &&
     !displayEvent?.is_registration_closed
   const participationButtonLabel = participationWithoutSignup
-    ? '신청 없이 참여'
+    ? t('신청 없이 참여')
     : displayEvent?.participation_url
       ? displayEvent.is_registration_closed
-        ? '신청 마감'
-        : '참여하기'
-      : '준비 중'
+        ? t('신청 마감')
+        : t('참여하기')
+      : t('준비 중')
   const hasImages = displayImages.length > 0
   const displayImageRatios = imageAspectRatios[displayEvent?.id] || []
   const displayImageSlide = displayEvent ? slideIndexes[displayEvent.id] || 0 : 0
@@ -3719,7 +3730,7 @@ const isNextSelected =
             setEventListOpen(true)
           }}
           className="app-landscape-top-action member-events-top-left fixed flex h-11 w-11 items-center justify-center text-gray-600 hover:text-gray-900 dark:text-gray-200 dark:hover:text-white"
-          aria-label="이벤트 목록 열기"
+          aria-label={t('이벤트 목록 열기')}
           style={{
             left: '14px',
             top: 'calc(env(safe-area-inset-top) + 6px)',
@@ -3747,7 +3758,7 @@ const isNextSelected =
                   'app-landscape-top-action member-events-top-right fixed flex h-11 w-11 items-center justify-center rounded-full bg-orange-500 text-white shadow-sm transition-opacity duration-200 active:bg-orange-600 ' +
                   (eventCardOpen ? 'opacity-100' : 'pointer-events-none opacity-0')
                 }
-                aria-label="인스타그램에서 열기"
+                aria-label={t('인스타그램에서 열기')}
                 style={{
                   right: '14px',
                   top: 'calc(env(safe-area-inset-top) + 6px)',
@@ -3783,7 +3794,7 @@ const isNextSelected =
                     className="flex cursor-pointer flex-col items-start"
                     role="button"
                     tabIndex={0}
-                    aria-label="캘린더에 추가"
+                    aria-label={t('캘린더에 추가')}
                     onClick={() => addToCalendar(displayEvent)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
@@ -3844,7 +3855,7 @@ const isNextSelected =
                     type="button"
                     className="event-landscape-date"
                     onClick={() => addToCalendar(displayEvent)}
-                    aria-label="캘린더에 추가"
+                    aria-label={t('캘린더에 추가')}
                   >
                     <span>{eventDateParts.dateNum}</span>
                     <span>{eventDateParts.monthName}</span>
@@ -3852,7 +3863,7 @@ const isNextSelected =
                     <span className={isNextSelected ? 'text-orange-500' : ''}>{getEventStatus(displayEvent)}</span>
                   </button>
                 )}
-                <h1 className="event-landscape-title">{displayEvent.title || '제목 없는 이벤트'}</h1>
+                <h1 className="event-landscape-title">{displayEvent.title || t('제목 없는 이벤트')}</h1>
                 <div className="event-landscape-metadata">
                   {getPrimaryEventDate(displayEvent) && (
                     <div className="flex items-center gap-2">
@@ -3917,7 +3928,7 @@ const isNextSelected =
                 }}
               >
                 <h1 className="event-compact-title mt-3 text-[34px] font-black leading-tight tracking-normal text-gray-950 dark:text-white">
-                  {displayEvent.title || '제목 없는 이벤트'}
+                  {displayEvent.title || t('제목 없는 이벤트')}
                 </h1>
 
                 <div className="event-compact-metadata mt-3 space-y-1 text-[13px] font-medium text-gray-700 dark:text-gray-200">
@@ -3998,7 +4009,7 @@ const isNextSelected =
             >
               <button
                 type="button"
-                aria-label="이벤트 상세 정보"
+                aria-label={t('이벤트 상세 정보')}
                 aria-expanded={eventCardOpen}
                 onClick={() => (eventCardOpen ? closeEventCard() : setEventCardOpen(true))}
                 className="event-card-handle flex w-full justify-center pb-3 pt-2.5"
@@ -4059,7 +4070,7 @@ const isNextSelected =
                         <button
                           type="button"
                           className="event-card-lightbox-open"
-                          aria-label="이벤트 사진 크게 보기"
+                          aria-label={t('이벤트 사진 크게 보기')}
                           onPointerDown={(event) => {
                             eventImageTap.current = { x: event.clientX, y: event.clientY, moved: false }
                           }}
@@ -4168,7 +4179,7 @@ const isNextSelected =
                     {!hasImages && (
                       <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-gray-400 dark:text-gray-500">
                         <ImageIcon size={30} weight="regular" />
-                        <span className="text-xs">사진 없음</span>
+                        <span className="text-xs">{t('사진 없음')}</span>
                       </div>
                     )}
                   </div>
@@ -4189,7 +4200,7 @@ const isNextSelected =
                         <button
                           key={index}
                           type="button"
-                          aria-label={`사진 ${index + 1} 보기`}
+                          aria-label={t('사진 {n} 보기', { n: index + 1 })}
                           aria-current={index === displayImageSlide ? 'true' : undefined}
                           tabIndex={eventCardOpen ? 0 : -1}
                           onClick={(e) => {
@@ -4231,7 +4242,7 @@ const isNextSelected =
                       rel="noopener noreferrer"
                       className="hidden"
                     >
-                      Instagram에서 열기
+                      {t('Instagram에서 열기')}
                     </a>
                   )}
                   {displayEvent.description && (
@@ -4263,7 +4274,7 @@ const isNextSelected =
           ref={eventListDialogRef}
           role="dialog"
           aria-modal="true"
-          aria-label="이벤트 목록"
+          aria-label={t('이벤트 목록')}
           tabIndex={-1}
           onKeyDown={handleEventListKeyDown}
           className="event-list-dialog fixed inset-0"
@@ -4303,7 +4314,7 @@ const isNextSelected =
               closeEventList()
             }}
             className="app-landscape-top-action member-events-top-left fixed flex h-11 w-11 items-center justify-center"
-            aria-label="이벤트 목록 닫기"
+            aria-label={t('이벤트 목록 닫기')}
             style={{
               left: '14px',
               top: 'calc(env(safe-area-inset-top) + 6px)',
@@ -4323,7 +4334,7 @@ const isNextSelected =
               setEventListNewestFirst((v) => !v)
             }}
             className="app-landscape-top-action member-events-top-right fixed flex h-11 w-11 items-center justify-center"
-            aria-label={eventListNewestFirst ? '오래된 이벤트부터 정렬' : '최신 이벤트부터 정렬'}
+            aria-label={eventListNewestFirst ? t('오래된 이벤트부터 정렬') : t('최신 이벤트부터 정렬')}
             style={{
               right: '14px',
               top: 'calc(env(safe-area-inset-top) + 6px)',
@@ -4421,7 +4432,7 @@ const isNextSelected =
                               />
                               <div className="min-w-0 flex-1">
                                 <p className="truncate text-sm font-semibold">
-                                  {ev.title || '제목 없는 이벤트'}
+                                  {ev.title || t('제목 없는 이벤트')}
                                 </p>
                                 {ev.location && (
                                   <p
@@ -4454,7 +4465,7 @@ const isNextSelected =
                       color: eventListMutedColor,
                     }}
                   >
-                    아직 이벤트 없음
+                    {t('아직 이벤트 없음')}
                   </div>
                 )}
               </div>
@@ -4591,7 +4602,7 @@ function MapTab({ restaurants, member, isValid, isAdmin, authUserId, userEmail, 
                 }}
                 dangerouslySetInnerHTML={{ __html: CATEGORY_ICONS[cat] }}
               />
-              {cat}
+              {t(cat)}
             </button>
           )
         })}

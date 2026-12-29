@@ -10,7 +10,7 @@ const reset = readFileSync('src/pages/ResetPasswordPage.jsx', 'utf8')
 const css = readFileSync('src/index.css', 'utf8')
 
 test('only errors about a box show in the login flow and on 새 비밀번호 설정', () => {
-  assert.match(reset, /<p role="alert" className="form-error-text">\{fieldError\.text\}<\/p>/)
+  assert.match(reset, /<p role="alert" className="form-error-text">\{t\(fieldError\.text\)\}<\/p>/)
   assert.match(login, /인증 코드를 다시 보냈습니다\./)
   assert.match(login, /인증 이메일을 다시 보냈습니다\./)
 })

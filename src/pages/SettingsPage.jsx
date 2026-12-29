@@ -3,9 +3,10 @@ import { useEffect, useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import LoadingIndicator from '../components/LoadingIndicator'
-import { Bug, Camera, CaretLeft, CaretRight, CircleNotch, DownloadSimple, FileText, Lock, Palette, PencilSimpleLine, Question, SignOut, UserCircle } from '@phosphor-icons/react'
+import { Bug, Camera, CaretLeft, CaretRight, CircleNotch, DownloadSimple, FileText, Lock, Palette, PencilSimpleLine, Question, SignOut, Translate, UserCircle } from '@phosphor-icons/react'
 import Cropper from 'react-easy-crop'
 import ThemeToggle from '../components/ThemeToggle'
+import LanguageToggle from '../components/LanguageToggle'
 import { getMemberAvatarSeed, getPastelColor } from '../lib/avatarColor'
 import { createProfileImageSignedUrl } from '../lib/profileImageStorage'
 import { legalDocuments } from '../content/legalDocuments'
@@ -22,6 +23,7 @@ import { useFieldError } from '../hooks/useFieldError'
 import { INVALID_FIELD_CLASS } from '../lib/fieldShake'
 import { isCaptchaEnabled } from '../lib/captcha'
 import { hasKorean } from '../domain/auth/authRules'
+import { t, useLanguage } from '../lib/language'
 
 const GROUP_CLASS = 'divide-y divide-gray-200 overflow-hidden rounded-2xl border border-gray-100 bg-gray-50 dark:divide-[#2c2c2e] dark:border-[#2c2c2e] dark:bg-[#1c1c1e]'
 
@@ -115,6 +117,8 @@ export default function SettingsPage() {
   const [exportingData, setExportingData] = useState(false)
   const [privacyPolicyOpen, setPrivacyPolicyOpen] = useState(false)
   const [bugReportOpen, setBugReportOpen] = useState(false)
+  const language = useLanguage()
+  const privacyPolicy = language === 'ko' ? legalDocuments.privacy.ko : legalDocuments.privacy
   const [deleteAccountPassword, setDeleteAccountPassword] = useState('')
   const [deleteCaptchaToken, setDeleteCaptchaToken] = useState('')
   const [deleteCaptchaResetKey, setDeleteCaptchaResetKey] = useState(0)
@@ -540,7 +544,7 @@ export default function SettingsPage() {
           onClick={() => navigate('/member')}
           className="settings-back-button text-[#374151] dark:text-[#c7c7cc]"
           style={settingsBackButtonStyle}
-          aria-label="멤버 화면으로 돌아가기"
+          aria-label={t('멤버 화면으로 돌아가기')}
         >
           <CaretLeft size={24} weight="bold" />
         </button>
@@ -559,7 +563,7 @@ export default function SettingsPage() {
               type="button"
               onClick={() => (hasProfileImage ? setPhotoMenuOpen(true) : fileInputRef.current?.click())}
               disabled={uploading}
-              aria-label="프로필 사진 변경"
+              aria-label={t('프로필 사진 변경')}
               style={{
                 width: '72px',
                 height: '72px',
@@ -627,7 +631,7 @@ export default function SettingsPage() {
                     type="button"
                     onClick={handleUsernameEditStart}
                     className="-my-1 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-gray-500 dark:text-gray-400"
-                    aria-label="닉네임 편집"
+                    aria-label={t('닉네임 편집')}
                   >
                     <PencilSimpleLine size={15} weight="regular" />
                   </button>
@@ -650,9 +654,16 @@ export default function SettingsPage() {
           <div className={GROUP_CLASS}>
             <div className="flex min-h-[52px] items-center gap-3 px-4 py-2">
               <Palette size={21} className="flex-shrink-0 text-gray-500 dark:text-gray-400" aria-hidden="true" />
-              <p className="flex-1 whitespace-nowrap text-[15px] font-medium text-gray-900 dark:text-white">화면 모드</p>
+              <p className="flex-1 whitespace-nowrap text-[15px] font-medium text-gray-900 dark:text-white">{t('화면 모드')}</p>
               <div className="w-[150px] min-w-0">
                 <ThemeToggle />
+              </div>
+            </div>
+            <div className="flex min-h-[52px] items-center gap-3 px-4 py-2">
+              <Translate size={21} className="flex-shrink-0 text-gray-500 dark:text-gray-400" aria-hidden="true" />
+              <p className="flex-1 whitespace-nowrap text-[15px] font-medium text-gray-900 dark:text-white">{t('언어')}</p>
+              <div className="w-[150px] min-w-0">
+                <LanguageToggle />
               </div>
             </div>
           </div>
@@ -661,10 +672,10 @@ export default function SettingsPage() {
           <div className="settings-actions-column flex flex-col gap-4">
             <div>
               <div className={GROUP_CLASS}>
-                <SettingsRow icon={Lock} label="비밀번호 바꾸기" opens onClick={() => navigate('/settings/password')} />
+                <SettingsRow icon={Lock} label={t('비밀번호 바꾸기')} opens onClick={() => navigate('/settings/password')} />
                 <SettingsRow
                   icon={DownloadSimple}
-                  label={exportingData ? '준비 중…' : '내 정보 다운로드'}
+                  label={exportingData ? t('준비 중…') : t('내 정보 다운로드')}
                   busy={exportingData}
                   onClick={handleExportData}
                 />
@@ -674,7 +685,7 @@ export default function SettingsPage() {
             <div className={GROUP_CLASS}>
               <SettingsRow
                 icon={Question}
-                label="앱 사용법 다시 보기"
+                label={t('앱 사용법 다시 보기')}
                 opens
                 onClick={() => {
                   // Keep a one-time fallback signal in case navigation state is lost
@@ -683,12 +694,12 @@ export default function SettingsPage() {
                   navigate('/member', { state: { reopenWelcomeSlides: true } })
                 }}
               />
-              <SettingsRow icon={Bug} label="버그 신고" opens onClick={() => setBugReportOpen(true)} />
-              <SettingsRow icon={FileText} label="약관 및 정책" opens onClick={() => navigate('/legal?lang=ko')} />
+              <SettingsRow icon={Bug} label={t('버그 신고')} opens onClick={() => setBugReportOpen(true)} />
+              <SettingsRow icon={FileText} label={t('약관 및 정책')} opens onClick={() => navigate(`/legal?lang=${language}`)} />
             </div>
 
             <div className={GROUP_CLASS}>
-              <SettingsRow icon={SignOut} label="로그아웃" onClick={handleLogout} />
+              <SettingsRow icon={SignOut} label={t('로그아웃')} onClick={handleLogout} />
             </div>
 
             <button
@@ -701,7 +712,7 @@ export default function SettingsPage() {
               }}
               className="mx-auto min-h-11 px-5 text-[13px] font-medium text-red-600 dark:text-red-400"
             >
-              회원탈퇴
+              {t('회원탈퇴')}
             </button>
           </div>
         </div>
@@ -747,21 +758,21 @@ export default function SettingsPage() {
             className="max-h-[85dvh] w-full max-w-sm overflow-y-auto overscroll-contain rounded-2xl bg-white p-5 pb-11 shadow-xl dark:bg-[#161616]"
           >
             <h2 id="delete-account-title" className="text-base font-bold text-gray-900 dark:text-white">
-              계정을 영구 삭제할까요?
+              {t('계정을 영구 삭제할까요?')}
             </h2>
             <p className="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">
-              회원 탈퇴 시 계정에 연결된 프로필·댓글·노트 등 개인정보는 삭제 또는 익명화 처리됩니다. 다만 제휴 매장에 제공된 최소한의 방문·리워드 기록은 리워드 확인과 문의·분쟁 처리를 위해 거래일로부터 최대 12개월 보관한 뒤 삭제 또는 익명화합니다. 탈퇴는 되돌릴 수 없습니다.
+              {t('회원 탈퇴 시 계정에 연결된 프로필·댓글·노트 등 개인정보는 삭제 또는 익명화 처리됩니다. 다만 제휴 매장에 제공된 최소한의 방문·리워드 기록은 리워드 확인과 문의·분쟁 처리를 위해 거래일로부터 최대 12개월 보관한 뒤 삭제 또는 익명화합니다. 탈퇴는 되돌릴 수 없습니다.')}
             </p>
             <button
               type="button"
               onClick={() => setPrivacyPolicyOpen(true)}
               className="mt-2 text-sm font-medium text-blue-600 underline underline-offset-2 dark:text-blue-400"
             >
-              개인정보처리방침 보기
+              {t('개인정보처리방침 보기')}
             </button>
             <form onSubmit={handleDeleteAccount}>
               <label className="mt-4 block text-xs font-medium text-gray-700 dark:text-gray-300">
-                확인을 위해 비밀번호를 입력해 주세요.
+                {t('확인을 위해 비밀번호를 입력해 주세요.')}
                 <input
                   ref={deletePasswordRef}
                   aria-invalid={Boolean(deletePasswordError)}
@@ -783,20 +794,20 @@ export default function SettingsPage() {
                   disabled={deleteAccountLoading}
                   className="flex-1 rounded-full border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 disabled:opacity-50 dark:border-gray-700 dark:text-gray-200"
                 >
-                  취소
+                  {t('취소')}
                 </button>
                 <button
                   type="submit"
                   disabled={deleteAccountLoading || !deleteAccountPassword || (isCaptchaEnabled && !deleteCaptchaToken)}
                   className="flex-1 rounded-full bg-red-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
                 >
-                  {deleteAccountLoading ? '삭제 중…' : '계정 영구 삭제'}
+                  {deleteAccountLoading ? t('삭제 중…') : t('계정 영구 삭제')}
                 </button>
               </div>
               {/* In the window's bottom padding (two lines), so a message moves nothing. */}
               <div className="form-message-below">
                 {deletePasswordError && (
-                  <p role="alert" ref={showWholeMessage} className="form-error-text">{deletePasswordError}</p>
+                  <p role="alert" ref={showWholeMessage} className="form-error-text">{t(deletePasswordError)}</p>
                 )}
               </div>
             </form>
@@ -818,10 +829,10 @@ export default function SettingsPage() {
             <div className="flex items-start justify-between gap-4 border-b border-gray-100 p-4 dark:border-gray-700">
               <div>
                 <h2 id="delete-privacy-policy-title" className="text-base font-bold text-gray-900 dark:text-white">
-                  개인정보처리방침
+                  {t('개인정보처리방침')}
                 </h2>
                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                  시행일: {legalDocuments.privacy.ko.effectiveDate}
+                  {t('시행일: {date}', { date: privacyPolicy.effectiveDate })}
                 </p>
               </div>
               <button
@@ -829,11 +840,11 @@ export default function SettingsPage() {
                 onClick={() => setPrivacyPolicyOpen(false)}
                 className="rounded-full px-3 py-1.5 text-sm font-semibold text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
               >
-                닫기
+                {t('닫기')}
               </button>
             </div>
-            <div className="legal-document-content overflow-y-auto overscroll-contain p-4 text-sm leading-6 text-gray-700 dark:text-gray-200" tabIndex={0} aria-label="개인정보 처리방침 본문">
-              <p className="whitespace-pre-wrap">{legalDocuments.privacy.ko.body}</p>
+            <div className="legal-document-content overflow-y-auto overscroll-contain p-4 text-sm leading-6 text-gray-700 dark:text-gray-200" tabIndex={0} aria-label={t('개인정보 처리방침 본문')}>
+              <p className="whitespace-pre-wrap">{privacyPolicy.body}</p>
             </div>
           </section>
         </div>
@@ -851,7 +862,7 @@ export default function SettingsPage() {
             onKeyDown={handleCropDialogKeyDown}
             className="bg-white rounded-[28px] p-4 w-full max-w-sm flex flex-col gap-4 dark:bg-[#111111]"
           >
-            <h2 id="settings-crop-title" className="text-sm font-semibold text-gray-900 mb-1 dark:text-white">프로필 사진 자르기</h2>
+            <h2 id="settings-crop-title" className="text-sm font-semibold text-gray-900 mb-1 dark:text-white">{t('프로필 사진 자르기')}</h2>
             <div className="relative w-full h-64 rounded-xl overflow-hidden bg-gray-900">
               <Cropper
                 image={cropImageSrc}
@@ -868,7 +879,7 @@ export default function SettingsPage() {
             <div className="flex items-center gap-2 pt-1">
               <input
                 type="range" min={1} max={3} step={0.1} value={zoom}
-                aria-label="확대"
+                aria-label={t('확대')}
                 onChange={(e) => setZoom(Number(e.target.value))}
                 className="flex-1"
               />
@@ -879,7 +890,7 @@ export default function SettingsPage() {
                 onClick={() => { setCropModalOpen(false); setCropImageSrc(null); setCroppedAreaPixels(null) }}
                 className="px-3 py-1.5 rounded-full text-xs text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
               >
-                취소
+                {t('취소')}
               </button>
               <button
                 type="button"
@@ -887,7 +898,7 @@ export default function SettingsPage() {
                 disabled={uploading}
                 className="px-4 py-1.5 rounded-full bg-gray-900 text-white text-xs font-medium disabled:opacity-60 dark:bg-gray-100 dark:text-gray-950"
               >
-                {uploading ? '저장 중…' : '저장'}
+                {uploading ? t('저장 중…') : t('저장')}
               </button>
             </div>
           </div>

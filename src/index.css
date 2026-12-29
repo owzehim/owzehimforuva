@@ -3030,7 +3030,7 @@ select {
 
   .scan-error-actions {
     flex-direction: row !important;
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 16px) !important;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px) !important;
   }
 
   .scan-error-actions > * {

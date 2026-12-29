@@ -4,6 +4,8 @@ import { CaretLeft, Check, ClockCounterClockwise, X } from '@phosphor-icons/reac
 import { logRedemption } from '../lib/redemption'
 import { parseCheckinQr } from '../domain/checkinQr'
 import ScanPageStampBox from '../features/stampCard/components/ScanPageStampBox'
+import { t } from '../lib/language'
+import { tNodes } from '../lib/translateNodes'
 
 const QRScanner = lazy(() => import('../components/QRScanner'))
 
@@ -69,7 +71,7 @@ export default function ScanPage() {
 
       if (result.success) {
         setTestMode(result.testMode === true)
-        setStoreName(result.storeName || '매장')
+        setStoreName(result.storeName || t('매장'))
         setMember(result.member || null)
         setScanTime(result.checkedInAt || (result.checkinAlreadyRecorded ? null : new Date()))
         setScannedUserId(result.userId || null)
@@ -197,6 +199,7 @@ export default function ScanPage() {
     ? `${member.first_name || ''} ${member.last_name || ''}`.trim()
     : ''
   const isLoading = state === STATE.LOADING
+  const hasResult = [STATE.SUCCESS, STATE.ALREADY_CHECKED_IN, STATE.ERROR].includes(state)
   const loadingBg = darkMode ? '#121212' : '#ffffff'
 
   return (
@@ -209,7 +212,7 @@ export default function ScanPage() {
     >
       {/* Always present, so the result is announced when its text appears. */}
       <p role="status" className="sr-only">
-        {state === STATE.SUCCESS ? `${testMode ? 'TEST' : 'Check-IN'} 완료! @${storeName}` : ''}
+        {state === STATE.SUCCESS ? `${testMode ? t('{test} 완료!', { test: 'TEST' }) : t('Check-IN 완료!')} @${storeName}` : ''}
       </p>
       {/* Header – white */}
       <div
@@ -225,7 +228,7 @@ export default function ScanPage() {
           onClick={() => navigate('/member')}
           className={`fixed left-[14px] z-10 flex h-11 w-11 items-center justify-center ${isLoading && darkMode ? 'text-[#c7c7cc]' : 'text-[#374151]'}`}
           style={{ top: 'calc(env(safe-area-inset-top) + 6px)' }}
-          aria-label="뒤로"
+          aria-label={t('뒤로')}
         >
           <CaretLeft size={24} weight="bold" />
         </button>
@@ -236,14 +239,8 @@ export default function ScanPage() {
         className="flex-1 overflow-y-auto flex flex-col items-center bg-white px-4 pb-6 gap-4 relative"
         style={{
           paddingTop: isLoading ? 0 : 12,
-          // Reserve room for the fixed result actions without changing the
-          // position of the success/error content above them.
-          paddingBottom:
-            state === STATE.ERROR
-              ? '218px'
-              : state === STATE.SUCCESS || state === STATE.ALREADY_CHECKED_IN
-                ? '158px'
-                : undefined,
+          // The result actions bring their own space at the bottom.
+          paddingBottom: hasResult ? 0 : undefined,
           justifyContent: isLoading ? 'center' : 'flex-start',
           backgroundColor: isLoading ? loadingBg : undefined,
         }}
@@ -293,7 +290,7 @@ export default function ScanPage() {
                 borderTopColor: '#f97316',
               }}
             />
-            <p className="text-gray-500 text-sm">멤버십 확인 중…</p>
+            <p className="text-gray-500 text-sm">{t('멤버십 확인 중…')}</p>
           </div>
         )}
 
@@ -324,7 +321,7 @@ export default function ScanPage() {
             </div>
 
             <h2 className="font-bold text-gray-900 text-xl">
-              {testMode ? <><span className="font-extrabold text-red-600">TEST</span> 완료!</> : 'Check-IN 완료!'}
+              {testMode ? tNodes('{test} 완료!', { test: <span className="font-extrabold text-red-600">TEST</span> }) : t('Check-IN 완료!')}
             </h2>
 
             <p className="text-gray-500 text-sm">
@@ -334,15 +331,17 @@ export default function ScanPage() {
             {/* SEC-63: staff must be able to tell a test scan from a real one. */}
             {testMode && (
               <div role="alert" className="w-full rounded-2xl border-2 border-red-500 bg-red-50 px-4 py-3 text-left">
-                <p className="text-sm font-extrabold text-red-600">TEST MODE — 혜택 없음</p>
+                <p className="text-sm font-extrabold text-red-600">{t('TEST MODE — 혜택 없음')}</p>
                 <p className="mt-0.5 text-xs leading-5 text-red-700">
-                  시험용 계정의 체크인입니다. 할인이나 혜택을 제공하지 마세요. No benefit was redeemed.
+                  {t('시험용 계정의 체크인입니다. 할인이나 혜택을 제공하지 마세요. No benefit was redeemed.')}
                 </p>
               </div>
             )}
 
             <p className="text-base font-bold text-orange-500">
-              이 <span className="text-orange-600 font-extrabold">화면과 학생증</span>을 함께 직원에게 제시해 주세요
+              {tNodes('이 {proof}을 함께 직원에게 제시해 주세요', {
+                proof: <span className="text-orange-600 font-extrabold">{t('화면과 학생증')}</span>,
+              })}
             </p>
 
             {/* Member info card */}
@@ -405,7 +404,7 @@ export default function ScanPage() {
             </div>
 
             <h2 className="mt-5 text-2xl font-bold text-gray-900 dark:text-white">
-              {testMode ? 'TEST MODE — SCAN FAILED' : '체크인 실패'}
+              {testMode ? 'TEST MODE — SCAN FAILED' : t('체크인 실패')}
             </h2>
 
             {testMode && (
@@ -414,8 +413,46 @@ export default function ScanPage() {
               </p>
             )}
 
-            <p className="mt-2 whitespace-pre-line break-keep text-[15px] leading-relaxed text-gray-500 dark:text-gray-400">{errorMsg}</p>
+            <p className="mt-2 whitespace-pre-line break-keep text-[15px] leading-relaxed text-gray-500 dark:text-gray-400">{t(errorMsg)}</p>
 
+          </div>
+        )}
+
+        {hasResult && (
+          <div
+            className={`mt-auto flex w-full shrink-0 flex-col gap-4 ${state === STATE.ERROR ? 'scan-error-actions' : ''}`}
+            // Part of the page, so it never covers the details staff check. On tall
+            // screens it sits where the onboarding screen's "다음" button is.
+            style={{ paddingBottom: '90px' }}
+          >
+            {/* No second check-in, but a ready reward can still be applied here,
+                just above 홈으로 돌아가기. */}
+            {state === STATE.ALREADY_CHECKED_IN && stampCardEnabled && scannedUserId && stampRestaurantId && (
+              <div className="mx-auto w-full max-w-sm">
+                <ScanPageStampBox
+                  restaurantId={stampRestaurantId}
+                  userId={scannedUserId}
+                  scanResult={stampResult}
+                  onRewardRedeemed={() => {}}
+                  onlyWhenBenefitReady
+                />
+              </div>
+            )}
+            {state === STATE.ERROR && (
+              <button
+                onClick={reset}
+                className="w-full py-3 bg-orange-500 text-white font-semibold rounded-2xl text-sm hover:bg-orange-600 transition-colors"
+              >
+                {t('다시 시도하기')}
+              </button>
+            )}
+
+            <button
+              onClick={() => navigate('/member')}
+              className="w-full py-3 bg-gray-100 text-gray-600 font-medium rounded-2xl text-sm hover:bg-gray-200 transition-colors"
+            >
+              {t('홈으로 돌아가기')}
+            </button>
           </div>
         )}
       </div>
@@ -430,43 +467,6 @@ export default function ScanPage() {
             className="w-full py-3 bg-orange-500 text-white font-semibold rounded-2xl text-sm hover:bg-orange-600 transition-colors"
           >
             Check-IN
-          </button>
-        </div>
-      )}
-
-      {(state === STATE.SUCCESS || state === STATE.ALREADY_CHECKED_IN || state === STATE.ERROR) && (
-        <div
-          className={`fixed left-4 right-4 z-20 flex flex-col gap-4 ${state === STATE.ERROR ? 'scan-error-actions' : ''}`}
-          // Match the onboarding screen's "다음" button placement.
-          style={{ bottom: '90px' }}
-        >
-          {/* No second check-in, but a ready reward can still be applied here,
-              just above 홈으로 돌아가기. */}
-          {state === STATE.ALREADY_CHECKED_IN && stampCardEnabled && scannedUserId && stampRestaurantId && (
-            <div className="mx-auto w-full max-w-sm">
-              <ScanPageStampBox
-                restaurantId={stampRestaurantId}
-                userId={scannedUserId}
-                scanResult={stampResult}
-                onRewardRedeemed={() => {}}
-                onlyWhenBenefitReady
-              />
-            </div>
-          )}
-          {state === STATE.ERROR && (
-            <button
-              onClick={reset}
-              className="w-full py-3 bg-orange-500 text-white font-semibold rounded-2xl text-sm hover:bg-orange-600 transition-colors"
-            >
-              다시 시도하기
-            </button>
-          )}
-
-          <button
-            onClick={() => navigate('/member')}
-            className="w-full py-3 bg-gray-100 text-gray-600 font-medium rounded-2xl text-sm hover:bg-gray-200 transition-colors"
-          >
-            홈으로 돌아가기
           </button>
         </div>
       )}

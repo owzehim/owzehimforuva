@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { focusHeading } from '../lib/focusHeading'
+import { t, useLanguage } from '../lib/language'
 
 const APP_TITLE = 'UvA-IN 멤버십'
 
@@ -26,12 +27,17 @@ const HEADING_TRIES = 15
 /** Names each page and, after a page change, continues from its heading. */
 export default function RouteAnnouncer() {
   const { pathname } = useLocation()
+  const language = useLanguage()
   const previousPath = useRef(pathname)
 
   useEffect(() => {
     const name = ROUTE_TITLES[pathname]
-    document.title = name ? `${name} | ${APP_TITLE}` : APP_TITLE
+    const title = name ? `${t(name)} | ${t(APP_TITLE)}` : t(APP_TITLE)
+    // Without the no-break marks t() adds: some phones draw them as a box in titles.
+    document.title = title.replaceAll('\u2060', '')
+  }, [pathname, language])
 
+  useEffect(() => {
     if (previousPath.current === pathname) return undefined
     previousPath.current = pathname
 

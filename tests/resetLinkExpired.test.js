@@ -11,7 +11,7 @@ test('the reset page shows the expired screen (approved text) when the link is n
   assert.match(page, /if \(!recoveryReady && !loading\) \{/)
   assert.match(page, /링크가 만료되었습니다/)
   assert.match(page, /재설정 링크가 만료되었거나 이미 사용되었습니다\. 새 링크를 요청해 주세요\./)
-  assert.match(page, />\s*재설정 링크 보내기\s*</)
+  assert.match(page, />\s*\{t\('재설정 링크 보내기'\)\}\s*</)
 })
 
 test('the link is checked before either screen is shown', () => {

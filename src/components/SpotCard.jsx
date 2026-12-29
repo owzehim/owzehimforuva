@@ -20,6 +20,7 @@ import {
   getRestaurantCommercialLabel,
   getRestaurantCommercialLabelType,
 } from '../lib/restaurantCommercialLabel'
+import { t } from '../lib/language'
 
 const SCRAP_IMAGE_PREFIX = placeImagePrefix(import.meta.env.VITE_SUPABASE_URL)
 
@@ -111,8 +112,8 @@ function TagBarChart({ tagCounts = {}, reviewCount = 0, criteria = DEFAULT_PLACE
       <div className="spot-card-tag-chart-content pt-3">
         <div className="spot-card-tag-chart-heading mb-3">
           <p className="flex items-center text-xs font-semibold text-gray-500">
-            멤버 평가
-            <InfoTip label="멤버 평가">실제로 매장 방문을 완료한 방문자의 후기만 모아볼 수 있습니다.</InfoTip>
+            {t('멤버 평가')}
+            <InfoTip label={t('멤버 평가')}>{t('실제로 매장 방문을 완료한 방문자의 후기만 모아볼 수 있습니다.')}</InfoTip>
           </p>
         </div>
 
@@ -126,7 +127,7 @@ function TagBarChart({ tagCounts = {}, reviewCount = 0, criteria = DEFAULT_PLACE
                 <div className="spot-card-tag-chart-label flex items-center gap-1 w-28 flex-shrink-0">
                   <PlaceIcon name={tag.icon} size={13} weight="fill" color="#f97316" className="flex-shrink-0" />
                   <span className="min-w-0 break-keep text-xs text-gray-600 [overflow-wrap:anywhere]">
-                    {tag.label}
+                    {t(tag.label)}
                   </span>
                 </div>
 
@@ -448,7 +449,7 @@ function Lightbox({ imgs, startIndex, onClose, placeName }) {
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label="매장 사진 보기"
+        aria-label={t('매장 사진 보기')}
         tabIndex={-1}
         onKeyDown={(event) => {
           handleDialogKeyDown(event)
@@ -481,7 +482,7 @@ function Lightbox({ imgs, startIndex, onClose, placeName }) {
           touchAction: 'none',
         }}
       >
-        <LightboxCloseButton label="매장 사진 보기 닫기" onClose={handleClose} />
+        <LightboxCloseButton label={t('매장 사진 보기 닫기')} onClose={handleClose} />
         <div
           onClick={(e) => e.stopPropagation()}
           className={visible ? 'lightbox-zoom-enter' : ''}
@@ -524,7 +525,7 @@ function Lightbox({ imgs, startIndex, onClose, placeName }) {
                 <img
                   ref={imgIndex === index ? activePhotoRef : null}
                   src={src}
-                  alt={`${placeName} 사진 ${imgIndex + 1}`}
+                  alt={t('{placeName} 사진 {n}', { placeName, n: imgIndex + 1 })}
                   data-lightbox-active-photo={imgIndex === index ? 'true' : undefined}
                   decoding="async"
                   fetchPriority={imgIndex === index ? 'high' : 'auto'}
@@ -566,7 +567,7 @@ function Lightbox({ imgs, startIndex, onClose, placeName }) {
               <button
                 type="button"
                 key={i}
-                aria-label={`사진 ${i + 1} 보기`}
+                aria-label={t('사진 {n} 보기', { n: i + 1 })}
                 aria-current={i === index ? 'true' : undefined}
                 onClick={(e) => {
                   e.stopPropagation()
@@ -669,7 +670,7 @@ function SpotImageThumbnail({ url, index, onTap, darkMode, placeName }) {
       )}
       <img
         src={url}
-        alt={`${placeName} 사진 ${index + 1}`}
+        alt={t('{placeName} 사진 {n}', { placeName, n: index + 1 })}
         loading="eager"
         decoding="async"
         fetchPriority={index === 0 ? 'high' : 'low'}
@@ -1303,7 +1304,7 @@ function SpotCardSheet({
     closing,
   ])
   const commercialLabelType = getRestaurantCommercialLabelType(selected)
-  const commercialLabel = getRestaurantCommercialLabel(commercialLabelType)
+  const commercialLabel = t(getRestaurantCommercialLabel(commercialLabelType))
   const ratingSummary = summary?.store_id === selected?.partnership_id
     ? summary
     : null
@@ -1318,7 +1319,7 @@ function SpotCardSheet({
   const scrapOpenProps = {
     role: 'button',
     tabIndex: 0,
-    'aria-label': '낙서장 크게 보기',
+    'aria-label': t('낙서장 크게 보기'),
     onClick: () => setScrapFullscreenId(selected.id),
     onKeyDown: (event) => {
       if (event.key === 'Enter' || event.key === ' ') {
@@ -1415,13 +1416,13 @@ function SpotCardSheet({
     >
       <div className="spot-card-landscape-usullang">
         <p className="mb-2 flex items-center text-left text-xs font-semibold text-gray-500">
-          우슐랭
-          <InfoTip label="우슐랭">UvA-IN 운영진이 직접 매긴 평가입니다.</InfoTip>
+          {t('우슐랭')}
+          <InfoTip label={t('우슐랭')}>{t('UvA-IN 운영진이 직접 매긴 평가입니다.')}</InfoTip>
         </p>
         {spotCardHeightMode === 'full' && showUsullangStars && (
           <div
             className="spot-card-compact-stars mb-6 flex items-center justify-center gap-3 text-orange-500"
-            aria-label={`우슐랭 별 ${usullangStarCount}개`}
+            aria-label={t('우슐랭 별 {usullangStarCount}개', { usullangStarCount })}
           >
             {Array.from({ length: 3 }).map((_, index) => (
               <StarFour
@@ -1554,7 +1555,7 @@ function SpotCardSheet({
         {/* Drag handle */}
         <button
           type="button"
-          aria-label={spotCardHeightMode === 'full' ? '장소 상세 정보' : '장소 정보 닫기'}
+          aria-label={spotCardHeightMode === 'full' ? t('장소 상세 정보') : t('장소 정보 닫기')}
           aria-expanded={spotCardHeightMode === 'full' ? !isCollapsed : undefined}
           onClick={() => {
             if (spotCardHeightMode !== 'full') triggerClose()
@@ -1647,10 +1648,10 @@ function SpotCardSheet({
               <div
                 className="spot-card-short-photo-placeholder mb-3 flex flex-col items-center justify-center gap-2 rounded-xl bg-gray-100"
                 style={{ width: '100px', height: '125px' }}
-                aria-label="이미지 없음"
+                aria-label={t('이미지 없음')}
               >
                 <ImageIcon size={30} weight="regular" className="text-gray-400" />
-                <span className="text-xs text-gray-400">사진 없음</span>
+                <span className="text-xs text-gray-400">{t('사진 없음')}</span>
               </div>
             )}
           </div>}
@@ -1660,7 +1661,7 @@ function SpotCardSheet({
             {spotCardHeightMode === 'full' && !isTallCollapsed && (
               <section
                 className={`relative mt-6 mb-3 flex h-[380px] flex-col overflow-hidden rounded-2xl border border-gray-100 bg-gray-50 transition-all duration-300 ease-out ${shouldUseLandscapeExpandedLayout ? `spot-card-landscape-review-box ${isCollapsed ? 'is-collapsed' : 'is-expanded'}` : ''}`}
-                aria-label="리뷰 박스"
+                aria-label={t('리뷰 박스')}
                 data-info-tip-bounds
                 onTouchStart={handleReviewBoxTouchStart}
                 onTouchMove={handleReviewBoxTouchMove}
@@ -1696,13 +1697,13 @@ function SpotCardSheet({
                     {...scrapOpenProps}
                   >
                     <ScrapBoardViewer board={scrapBoard} darkMode={darkMode} placeName={selected.name} />
-                    <span className="scrap-pill pointer-events-none absolute left-2.5 top-2.5 z-10 flex items-center gap-1 px-[11px] py-[5px] text-xs font-semibold">낙서장<ArrowsOutSimple size={11} weight="bold" aria-hidden="true" /></span>
+                    <span className="scrap-pill pointer-events-none absolute left-2.5 top-2.5 z-10 flex items-center gap-1 px-[11px] py-[5px] text-xs font-semibold">{t('낙서장')}<ArrowsOutSimple size={11} weight="bold" aria-hidden="true" /></span>
                   </div>
                 ) : reviewBoxType === REVIEW_BOX_TYPES.SCRAP_RATING ? (
                   <div inert={reviewBoxPanel !== 'guide'} className="spot-card-scrap-panel flex w-1/2 flex-shrink-0 flex-col overflow-hidden">
                     <div className="relative min-h-0 flex-1 cursor-pointer overflow-hidden" {...scrapOpenProps}>
                       <ScrapBoardViewer board={scrapBoard} darkMode={darkMode} placeName={selected.name} />
-                      <span className="scrap-pill pointer-events-none absolute left-2.5 top-2.5 z-10 flex items-center gap-1 px-[11px] py-[5px] text-xs font-semibold">낙서장<ArrowsOutSimple size={11} weight="bold" aria-hidden="true" /></span>
+                      <span className="scrap-pill pointer-events-none absolute left-2.5 top-2.5 z-10 flex items-center gap-1 px-[11px] py-[5px] text-xs font-semibold">{t('낙서장')}<ArrowsOutSimple size={11} weight="bold" aria-hidden="true" /></span>
                     </div>
                     <div className="spot-card-landscape-member-evaluation flex-shrink-0 px-4">
                       <TagBarChart
@@ -1737,10 +1738,10 @@ function SpotCardSheet({
                     />
                   ) : (
                     <div className="flex h-full min-h-0 flex-col py-3">
-                      <p className="text-xs font-semibold text-gray-500">가본 사람 한마디</p>
+                      <p className="text-xs font-semibold text-gray-500">{t('가본 사람 한마디')}</p>
                       <div className="flex min-h-0 flex-1 items-center justify-center px-4">
                         <p className="text-center text-xs leading-relaxed text-gray-400">
-                          로그인하면 가본 사람 한마디를 읽고 작성할 수 있습니다
+                          {t('로그인하면 가본 사람 한마디를 읽고 작성할 수 있습니다')}
                         </p>
                       </div>
                     </div>
@@ -1749,7 +1750,7 @@ function SpotCardSheet({
               </div>
               <button
                 type="button"
-                aria-label={reviewBoxPanel === 'guide' ? '가본 사람 한마디 보기' : '첫 번째 장 보기'}
+                aria-label={reviewBoxPanel === 'guide' ? t('가본 사람 한마디 보기') : t('첫 번째 장 보기')}
                 onClick={() => setReviewBoxPanel(reviewBoxPanel === 'guide' ? 'notes' : 'guide')}
                 className={reviewBoxType === REVIEW_BOX_TYPES.SCRAP
                   ? "spot-card-review-pagination spot-card-review-pagination-floating scrap-pill after:absolute after:-inset-1 after:content-[''] absolute bottom-2.5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 px-2.5 py-1.5"
@@ -1784,7 +1785,7 @@ function SpotCardSheet({
             <div className="pb-4">
               <div className="pt-3">
                 <p className="mb-1.5 text-xs font-semibold text-gray-500">
-                  임원 추천 메뉴
+                  {t('임원 추천 메뉴')}
                 </p>
                 {selected.review && (
                   <RichText
@@ -1880,7 +1881,7 @@ function SpotCardSheet({
               onTouchStart={(e) => e.stopPropagation()}
             >
               <MapPin size={14} weight="fill" />
-              Google Maps에서 열기
+              {t('Google Maps에서 열기')}
             </a>
         </div>
       )}

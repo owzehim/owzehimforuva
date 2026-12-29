@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from '@phosphor-icons/react'
+import { t } from '../lib/language'
 
 let openPopups = 0
 
@@ -74,7 +75,7 @@ export default function EditPopup({ label, onClose, children }) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="닫기"
+            aria-label={t('닫기')}
             className="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 hover:bg-gray-200"
           >
             <X size={20} weight="bold" />

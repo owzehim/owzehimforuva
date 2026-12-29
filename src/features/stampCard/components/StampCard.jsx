@@ -1,5 +1,6 @@
 import { Octagon } from '@phosphor-icons/react'
 import { sanitizeRichText } from '../../../lib/sanitizeHtml'
+import { t } from '../../../lib/language'
 
 const SIZES = {
   mini: {
@@ -197,7 +198,7 @@ export default function StampCard({
       >
         <RichText
           value={config.reward_text}
-          fallback={isCardFull ? '리워드 사용 가능' : ''}
+          fallback={isCardFull ? t('리워드 사용 가능') : ''}
           style={{
           margin: 0,
           fontSize: s.rewardFont,

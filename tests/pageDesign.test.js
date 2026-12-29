@@ -36,6 +36,15 @@ test('the scan page back arrow stays dark on its always-white screens', () => {
   assert.doesNotMatch(page('ScanPage'), /dark:text-\[#c7c7cc\]/)
 })
 
+test('the scan result buttons never cover the member details', () => {
+  const scan = page('ScanPage')
+  const actions = scan.slice(scan.indexOf('{hasResult && ('), scan.indexOf('{state === STATE.CONFIRM && ('))
+  assert.match(actions, /홈으로 돌아가기/)
+  assert.match(actions, /mt-auto/)
+  assert.doesNotMatch(actions, /fixed/)
+  assert.match(readFileSync('src/index.css', 'utf8'), /\.scan-error-actions \{\s+flex-direction: row !important;\s+padding-bottom:/)
+})
+
 test('failed email screens stay in one column in a desktop window', () => {
   const css = readFileSync('src/index.css', 'utf8')
   const start = css.indexOf(':where(:root.vp-landscape.vp-desktop) {')

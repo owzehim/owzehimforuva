@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useErrorToast } from '../hooks/useErrorToast'
+import { getLanguage } from '../lib/language'
 
 const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim() || ''
 const scriptUrl = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
@@ -32,7 +33,7 @@ function loadTurnstile() {
   return turnstileLoader
 }
 
-export default function CaptchaChallenge({ onVerify, resetKey = 0, language = 'ko', appearance = 'interaction-only', reserveSpace = true }) {
+export default function CaptchaChallenge({ onVerify, resetKey = 0, language = getLanguage(), appearance = 'interaction-only', reserveSpace = true }) {
   const containerRef = useRef(null)
   const widgetIdRef = useRef(null)
   const onVerifyRef = useRef(onVerify)

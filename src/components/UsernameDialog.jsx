@@ -3,6 +3,7 @@ import { useModalFocus } from '../hooks/useModalFocus'
 import { useFieldShake } from '../hooks/useFieldError'
 import { INVALID_FIELD_CLASS } from '../lib/fieldShake'
 import { FieldError } from './feedback/FieldError.jsx'
+import { t } from '../lib/language'
 
 /**
  * Username popup in Settings. Sits in the upper part of the screen so the
@@ -34,7 +35,7 @@ export default function UsernameDialog({ value, onChange, error, saving, onSave,
         onKeyDown={handleKeyDown}
         className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl outline-none dark:bg-[#161616]"
       >
-        <h2 id="username-dialog-title" className="text-base font-bold text-gray-900 dark:text-white">닉네임 변경</h2>
+        <h2 id="username-dialog-title" className="text-base font-bold text-gray-900 dark:text-white">{t('닉네임 변경')}</h2>
         <form
           noValidate
           onSubmit={(event) => {
@@ -64,10 +65,10 @@ export default function UsernameDialog({ value, onChange, error, saving, onSave,
           {/* Room for the longest error: two lines, then a clear gap. */}
           <div className="mt-14 flex gap-2.5">
             <button type="button" onClick={close} disabled={saving} className={`${buttonClass} bg-gray-100 text-gray-900 active:bg-gray-200 dark:bg-[#2c2c2e] dark:text-white`}>
-              취소
+              {t('취소')}
             </button>
             <button type="submit" disabled={saving} className={`${buttonClass} bg-orange-500 text-white active:bg-orange-600`}>
-              저장
+              {t('저장')}
             </button>
           </div>
         </form>
