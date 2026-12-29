@@ -29,6 +29,15 @@ test('login: a wrong password goes under the 비밀번호 box', () => {
   assert.match(page, /<LoginField label="비밀번호" invalid=\{Boolean\(passwordError\)\}>/)
 })
 
+test('login: an empty box shows our message, not the browser bubble', () => {
+  const hook = read('src/hooks/useLogin.js')
+  const page = read('src/pages/LoginPage.jsx')
+  assert.match(page, /<form noValidate onSubmit=\{submitCredentials\}/)
+  assert.match(hook, /setPasswordError\('비밀번호를 입력해 주세요\.'\)/)
+  // Nothing was sent, so the captcha token is kept.
+  assert.equal(page.match(/isCaptchaEnabled && sent !== false\) resetCaptcha\(\)/g).length, 2)
+})
+
 test('새 비밀번호 설정: mismatch marks only the 확인 box; same-as-old marks 새 비밀번호', () => {
   const page = read('src/pages/ResetPasswordPage.jsx')
   assert.match(page, /showFieldError\('confirm', '비밀번호가 일치하지 않습니다\.'\)/)

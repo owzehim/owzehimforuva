@@ -88,17 +88,19 @@ export default function LoginPage() {
   }, [step, otpSent, loading, captchaResetKey])
 
   const submitCredentials = async (event) => {
+    let sent
     try {
-      await handleCredentialsSubmit(event, captchaToken)
+      sent = await handleCredentialsSubmit(event, captchaToken)
     } finally {
-      if (isCaptchaEnabled) resetCaptcha()
+      if (isCaptchaEnabled && sent !== false) resetCaptcha()
     }
   }
   const submitPasswordReset = async (event) => {
+    let sent
     try {
-      await handlePasswordResetSubmit(event, captchaToken)
+      sent = await handlePasswordResetSubmit(event, captchaToken)
     } finally {
-      if (isCaptchaEnabled) resetCaptcha()
+      if (isCaptchaEnabled && sent !== false) resetCaptcha()
     }
   }
   const resendLoginOtp = async () => {
@@ -173,13 +175,14 @@ export default function LoginPage() {
           )}
 
           {step === 'credentials' && (
-            <form onSubmit={submitCredentials} className="login-credentials-form space-y-3">
+            <form noValidate onSubmit={submitCredentials} className="login-credentials-form space-y-3">
               <div className="login-credential-fields space-y-3">
-                <LoginField label="이메일">
+                <LoginField boxRef={fieldErrorRef} label="이메일" invalid={Boolean(fieldError)}>
                   <input
                     type="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    aria-invalid={Boolean(fieldError)}
+                    onChange={(e) => { setEmail(e.target.value); clearFieldError() }}
                     className={inputClass}
                     placeholder=""
                     autoComplete="email"
@@ -228,7 +231,7 @@ export default function LoginPage() {
 
                 {/* Just above the button and out of the layout flow, so a message moves nothing. */}
                 <div className="form-message-slot mt-5">
-                  {passwordError && <p role="alert" className="form-error-text">{passwordError}</p>}
+                  {(fieldError || passwordError) && <p role="alert" className="form-error-text">{fieldError || passwordError}</p>}
                 </div>
 
                 <button

@@ -167,6 +167,21 @@ export function useLogin() {
     e.preventDefault()
     setError('')
     setPasswordError('')
+
+    // The form is noValidate: these messages replace the browser's own.
+    // false = nothing was sent, so the captcha token is still good.
+    const emailInput = e.currentTarget.querySelector('input[type="email"]')
+    if (!email.trim() || !emailInput?.matches(':valid')) {
+      setError('이메일을 입력해 주세요.')
+      emailInput?.focus()
+      return false
+    }
+    if (!password) {
+      setPasswordError('비밀번호를 입력해 주세요.')
+      e.currentTarget.querySelector('input[autocomplete="current-password"]')?.focus()
+      return false
+    }
+
     setLoading(true)
 
     try {
@@ -312,7 +327,7 @@ export function useLogin() {
     // The form is noValidate: this message replaces the browser's own.
     if (!email.trim() || !e.currentTarget.matches(':valid')) {
       setError('이메일을 입력해 주세요.')
-      return
+      return false
     }
 
     setLoading(true)
