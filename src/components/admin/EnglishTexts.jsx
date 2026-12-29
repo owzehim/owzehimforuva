@@ -59,8 +59,9 @@ function KoreanText({ children }) {
  * The English side of a form: one box per text, with the Korean above it.
  * fields: [{ name, label, type: 'line' | 'text' | 'rich' }]. RichEditor comes
  * from the page, so both languages are typed in the same editor.
+ * children: more boxes, such as the English pictures of an event.
  */
-export default function EnglishTexts({ form, setForm, fields, RichEditor, editorKey }) {
+export default function EnglishTexts({ form, setForm, fields, RichEditor, editorKey, children }) {
   const texts = form.texts_en || {}
   const setText = (name, value) => setForm((f) => ({ ...f, texts_en: { ...f.texts_en, [name]: value } }))
   const criteria = normalizeReviewCriteria(form.review_criteria)
@@ -106,6 +107,7 @@ export default function EnglishTexts({ form, setForm, fields, RichEditor, editor
           </div>
         </div>
       )}
+      {children}
       <p className="text-xs text-gray-500">비워 두면 한국어로 표시됩니다.</p>
     </div>
   )
