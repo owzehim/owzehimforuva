@@ -738,7 +738,7 @@ export default function ScrapBoardEditor({ placeName, initialBoard, imagePrefix,
                         value={item.text}
                         maxLength={SCRAP_TEXT_MAX}
                         aria-label="낙서장 글"
-                        placeholder="여기에 쓰세요"
+                        placeholder="여기에 입력"
                         onChange={(event) => replace(updateItem(item.id, () => ({ text: event.target.value })))}
                         onBlur={finishEditing}
                         onPointerDown={(event) => event.stopPropagation()}

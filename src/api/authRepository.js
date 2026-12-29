@@ -332,7 +332,7 @@ export async function updatePassword(password, currentPassword, captchaToken) {
 /** Verify a password without replacing the persisted app session, then request deletion. */
 export async function deleteAccountWithPassword(currentPassword, captchaToken) {
   if (typeof currentPassword !== 'string' || !currentPassword) {
-    throw new Error('확인을 위해 비밀번호를 입력하세요.')
+    throw new Error('확인을 위해 비밀번호를 입력해 주세요.')
   }
   const { data: { user }, error: userError } = await supabase.auth.getUser()
   if (userError || !user?.email) {

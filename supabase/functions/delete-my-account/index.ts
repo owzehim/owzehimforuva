@@ -92,7 +92,7 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => null)
     const passwordToken = body?.passwordAccessToken
     if (!token || typeof passwordToken !== 'string' || !passwordToken || passwordToken.length > 8192) {
-      return json({ success: false, message: '확인을 위해 비밀번호를 입력하세요.' }, 400)
+      return json({ success: false, message: '확인을 위해 비밀번호를 입력해 주세요.' }, 400)
     }
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')

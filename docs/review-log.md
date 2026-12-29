@@ -17,6 +17,18 @@
 
 ---
 
+## 2026-12-29 — 안내 문구의 "하세요/보세요" 정리
+
+- **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **바꾼 파일**: `src/pages/RegistrationPage.jsx`, `src/pages/SettingsPage.jsx`, `src/pages/AdminPage.jsx`, `src/api/authRepository.js`, `src/components/admin/ReviewCriteriaEditor.jsx`, `src/components/scrap/ScrapBoardEditor.jsx`, `supabase/functions/delete-my-account/index.ts`
+- **무엇을**: "하세요/보세요"로 끝나는 안내 문구 11개를 "해 주세요" 또는 명사형으로 변경. 앱 설치 안내, 첫 방문 안내, 약관과 가이드라인 문구는 그대로 둠.
+- **왜**: 화면마다 말투가 달랐음.
+- **확인 방법**: 회원가입 인증 안내, 설정의 계정 삭제, 관리자 이벤트·장소 수정 화면에서 문구 확인. `npm test` 실행.
+- **배포·설정 필요 사항**: Edge Function `delete-my-account` 배포(문구만 바뀜, 급하지 않음).
+- **영향 범위 / 위험**: 문구만 바뀌고 동작은 그대로임. 되돌리려면 커밋을 revert.
+
+---
+
 ## 2026-12-29 — 화면 디자인과 로딩 화면 통일
 
 - **브랜치 / PR**: `dev` → `main` (PR 예정)
