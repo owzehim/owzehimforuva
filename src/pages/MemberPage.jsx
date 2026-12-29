@@ -25,6 +25,7 @@ import { PLACE_LIST_COLUMNS } from '../domain/placeColumns'
 import { useDevInteractionLock } from '../lib/devInteractionLock'
 import { useModalFocus } from '../hooks/useModalFocus'
 import { focusHeading } from '../lib/focusHeading'
+import { fitTourContent } from '../lib/fitTourContent'
 import { getPlaceReviewCriteria } from '../domain/reviewCriteria'
 
 const MapView = lazy(() => import('../components/MapView'))
@@ -448,13 +449,14 @@ export default function MemberPage({ userId: sessionUserId, userEmail, isAdmin }
   )
 }
 
+const TOUR_CONTENT_TOP_OFFSET = 'clamp(0px, calc((100dvh - 667px) * 0.1), 24px)'
+
 export function WelcomeSlides({ member, onFinish, onBack }) {
   const [index, setIndex] = useState(0)
   const [closing, setClosing] = useState(false)
   const [benefitsAcknowledged, setBenefitsAcknowledged] = useState(false)
   const [benefitsAcknowledgementVisible, setBenefitsAcknowledgementVisible] = useState(false)
   const tourLayout = {
-    contentTopOffset: 'clamp(0px, calc((100dvh - 667px) * 0.1), 24px)',
     animationTextGap: 'clamp(4px, calc(12px + (100dvh - 667px) * 0.08), 20px)',
     controlsBottomOffset: 'clamp(22px, calc((100dvh - 640px) * 0.42), 82px)',
   }
@@ -524,6 +526,14 @@ export function WelcomeSlides({ member, onFinish, onBack }) {
     focusHeading(tourRef.current)
   }, [index])
 
+  // Each slide is new elements, so it is measured again. The last one keeps a
+  // gap above its checkbox, which sits right under the text.
+  const tourContentRef = useRef(null)
+  useLayoutEffect(() => {
+    tourContentRef.current.scrollTop = 0
+    return fitTourContent(tourContentRef.current, TOUR_CONTENT_TOP_OFFSET, isLast ? 12 : 0)
+  }, [index, isLast])
+
   const finishTour = () => {
     setClosing(true)
     window.setTimeout(onFinish, 260)
@@ -567,13 +577,12 @@ export function WelcomeSlides({ member, onFinish, onBack }) {
         )}
       </div>
 
-      <div className="welcome-tour-content-region flex min-h-0 flex-1 flex-col justify-center overflow-hidden px-8">
+      <div ref={tourContentRef} className="welcome-tour-content-region flex min-h-0 flex-1 flex-col justify-center overflow-hidden px-8">
         <div
           key={index}
           className="welcome-tour-slide-layout mx-auto flex w-full max-w-sm flex-col items-start"
           style={{
             animation: 'welcomeSlideIn 220ms ease-out',
-            transform: `translateY(${tourLayout.contentTopOffset})`,
           }}
         >
           {slide.demo ? (
