@@ -92,11 +92,11 @@ export default function CaptchaChallenge({ onVerify, resetKey = 0, language = 'k
   if (!siteKey) return null
 
   return (
-    <div className={`flex min-w-0 flex-col items-center justify-center gap-2 ${reserveSpace ? 'min-h-[73px] py-1' : ''}`}>
+    <div className={`relative flex min-w-0 flex-col items-center justify-center gap-2 ${reserveSpace ? 'min-h-[73px] py-1' : ''}`}>
       {/* leading-[0]: no text-line gap under the widget, so showing it moves nothing below. */}
       <div ref={containerRef} className={`w-[300px] max-w-full shrink-0 leading-[0] ${reserveSpace ? 'min-h-[65px]' : ''}`} />
       {loadFailed && (
-        <p role="alert" className="text-center text-xs text-red-600 dark:text-red-400">
+        <p role="alert" className={`text-center text-xs text-red-600 dark:text-red-400 ${reserveSpace ? 'absolute inset-x-0 top-1/2 -translate-y-1/2' : ''}`}>
           {language === 'ko'
             ? '자동 확인을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'
             : 'Could not load the security check. Check your internet connection.'}

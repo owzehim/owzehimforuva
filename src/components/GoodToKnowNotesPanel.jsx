@@ -32,24 +32,24 @@ function formatAmsterdamDay(value) {
 function errorMessage(error) {
   const message = String(error?.message || '').toLowerCase()
   if (message.includes('one note per restaurant per day')) {
-    return 'You already left a note here today.'
+    return '오늘은 이미 이 장소에 한마디를 남겼습니다.'
   }
   if (message.includes('inappropriate language')) {
-    return 'Please keep notes friendly and useful.'
+    return '부적절한 표현이 있어 저장할 수 없습니다.'
   }
   if (message.includes('username is required')) {
     return '한마디를 남기려면 먼저 설정에서 닉네임을 등록해 주세요.'
   }
   if (message.includes('member name is required')) {
-    return 'Add your name in Settings before leaving a note.'
+    return '한마디를 남기려면 먼저 설정에서 이름을 등록해 주세요.'
   }
   if (message.includes('only active members')) {
-    return 'Only active members can leave notes.'
+    return '활성 회원만 한마디를 남길 수 있습니다.'
   }
   if (message.includes('row-level security')) {
-    return 'You do not have permission to save this note.'
+    return '한마디를 저장할 권한이 없습니다.'
   }
-  return 'Could not save your note. Please try again.'
+  return '한마디를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.'
 }
 
 // The photo fades in only once it has fully loaded, so a half-downloaded

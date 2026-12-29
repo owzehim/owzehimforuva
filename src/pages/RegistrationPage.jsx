@@ -17,6 +17,7 @@ import { getPastelColor } from '../lib/avatarColor';
 import CaptchaChallenge from '../components/CaptchaChallenge';
 import InfoTip from '../components/InfoTip';
 import { isCaptchaEnabled } from '../lib/captcha';
+import { koreanAuthError } from '../domain/auth/authRules';
 import { checkSignupEmailConfirmation, resendConfirmationEmail, sendEmailConfirmationReturnSignal } from '../api/authRepository';
 import { watchEmailConfirmation } from '../domain/auth/emailConfirmationReturn';
 import { useModalFocus } from '../hooks/useModalFocus';
@@ -520,7 +521,7 @@ export default function RegistrationPage() {
     confirmationReturnToken,
     setConfirmationReturnToken,
     loading,
-    error,
+    error: registrationError,
     handleChange,
     handleEducationLevelChange,
     handleSubmit,
@@ -540,6 +541,8 @@ export default function RegistrationPage() {
   const visibleConfirmationResult = confirmationResult;
 
   const t = translations[language];
+  // Server errors arrive in English; the Korean form shows them in Korean.
+  const error = registrationError && language === 'ko' ? koreanAuthError(registrationError) : registrationError;
   const displayName =
     `${formData.lastNameKorean || ''}${formData.firstNameKorean || ''}`.trim() ||
     `${formData.firstName || ''} ${formData.lastName || ''}`.trim();
@@ -652,7 +655,7 @@ export default function RegistrationPage() {
       setConfirmationResult('');
       setResendConfirmationMessage(language === 'ko' ? '인증 이메일을 다시 보냈습니다.' : 'The confirmation email has been sent again.');
     } catch (resendError) {
-      setResendConfirmationError(resendError.message || (language === 'ko' ? '인증 이메일을 다시 보내지 못했습니다.' : 'Could not resend the confirmation email.'));
+      setResendConfirmationError(language === 'ko' ? koreanAuthError(resendError.message) : (resendError.message || 'Could not resend the confirmation email.'));
     } finally {
       setResendingConfirmation(false);
       if (isCaptchaEnabled) {
@@ -692,9 +695,9 @@ export default function RegistrationPage() {
           ? '비밀번호를 확인할 수 없습니다. 가입할 때 입력한 비밀번호로 다시 시도해 주세요.'
           : 'The password could not be verified. Try the password used during sign-up.');
       } else {
-        setConfirmationCheckError(checkError.message || (language === 'ko'
-          ? '인증 상태를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.'
-          : 'Could not check the verification status. Please try again.'));
+        setConfirmationCheckError(language === 'ko'
+          ? koreanAuthError(checkError.message)
+          : (checkError.message || 'Could not check the verification status. Please try again.'));
       }
     } finally {
       confirmationCheckStartedRef.current = false;

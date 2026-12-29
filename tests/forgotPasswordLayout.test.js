@@ -13,7 +13,7 @@ test('the login flow and the 새 비밀번호 설정 page use no toasts', () => 
   for (const source of [login, reset]) {
     assert.doesNotMatch(source, /useFeedback|toast\./)
   }
-  assert.match(reset, /\{error && <p role="alert" className="text-sm text-red-500">\{error\}<\/p>\}/)
+  assert.match(reset, /<p role="alert" className="text-sm text-red-500">\{error \|\| fieldError\.text\}<\/p>/)
   assert.match(login, /인증 코드를 다시 보냈습니다\./)
   assert.match(login, /인증 이메일을 다시 보냈습니다\./)
 })

@@ -6,7 +6,7 @@ import { resendConfirmationEmail, sendEmailConfirmationReturnSignal } from '../a
 import { CONFIRMATION_EVENT_KEY } from '../domain/auth/emailConfirmationReturn'
 import CaptchaChallenge from '../components/CaptchaChallenge'
 import { isCaptchaEnabled } from '../lib/captcha'
-import { hasAppAccessClaim } from '../domain/auth/authRules'
+import { hasAppAccessClaim, koreanAuthError } from '../domain/auth/authRules'
 
 const copy = {
   verifyingTitle: '\uC774\uBA54\uC77C \uC778\uC99D \uC911',
@@ -257,7 +257,7 @@ export default function EmailConfirmedPage() {
                   await resendConfirmationEmail(email, captchaToken, returnToken)
                   setResendMessage('인증 이메일을 다시 보냈습니다.')
                 } catch (error) {
-                  setResendError(error.message || '인증 이메일을 다시 보내지 못했습니다.')
+                  setResendError(koreanAuthError(error.message))
                 } finally {
                   setResending(false)
                   if (isCaptchaEnabled) {

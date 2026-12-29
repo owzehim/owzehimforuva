@@ -17,6 +17,18 @@
 
 ---
 
+## 2026-12-29 — 오류 메시지 한국어 통일, 오류가 떠도 화면이 밀리지 않도록 수정
+
+- **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **바꾼 파일**: `src/index.css`, `src/domain/auth/authRules.js`, `src/hooks/useLogin.js`, `src/components/CaptchaChallenge.jsx`, `src/components/GoodToKnowNotesPanel.jsx`, `src/pages/` 아래 `LoginPage.jsx`, `ResetPasswordPage.jsx`, `ChangePasswordPage.jsx`, `RegistrationPage.jsx`, `EmailConfirmedPage.jsx`, `SettingsPage.jsx`, `AdminPage.jsx`, `tests/errorMessages.test.js`, `tests/forgotPasswordLayout.test.js`
+- **무엇을**: 한마디 오류 문구를 한국어로 변경. 회원가입(한국어 화면), 인증 이메일 다시 보내기, 비밀번호 변경, 계정 삭제, 관리자 회원 수정에서 서버의 영어 오류 대신 한국어 문구를 표시. 로그인 계열 화면의 오류는 버튼 바로 위, 비밀번호 화면의 오류는 버튼 아래의 고정된 자리에 표시.
+- **왜**: 한국어 화면에 영어 오류가 나올 수 있었고, 로그인 오류가 뜨면 로그인 버튼이 28~32px 내려갔음.
+- **확인 방법**: 로그인 화면에서 틀린 비밀번호를 입력해 버튼 위치가 그대로인지 확인. 같은 장소에 하루 두 번 한마디를 남겨 한국어 문구 확인. `npm test` 실행.
+- **배포·설정 필요 사항**: 없음(화면만 바뀜, Edge Function 배포 불필요).
+- **영향 범위 / 위험**: 오류 문구와 표시 위치만 바뀜. 회원가입 영어 화면은 영어 오류를 유지. 되돌리려면 커밋을 revert.
+
+---
+
 ## 2026-12-29 — 자동 확인 상자가 나타날 때 로그인 버튼 고정, Windows 테스트 수정
 
 - **브랜치 / PR**: `dev` → `main` (PR 예정)

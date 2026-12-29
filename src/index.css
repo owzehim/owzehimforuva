@@ -1343,8 +1343,17 @@ html:not(.dark) .text-gray-400 {
     grid-row: 3;
   }
 
-  .login-landscape-credentials .login-credential-actions > [role='alert'] {
+  .login-landscape-credentials .login-credential-actions > .form-message-slot {
     grid-row: 4;
+    height: auto;
+  }
+
+  .login-landscape-credentials .login-credential-actions > .form-message-slot:empty {
+    display: none;
+  }
+
+  .login-landscape-credentials .form-message-slot > p {
+    position: static;
   }
 
   .login-landscape-credentials > button:first-of-type {
@@ -1677,6 +1686,23 @@ html:not(.dark) .text-gray-400 {
 
   .settings-password-fields > * {
     margin: 0 !important;
+  }
+
+  /* Landscape: the button is fixed in the right half, so the message hangs under the fields. */
+  .reset-password-form {
+    position: relative;
+  }
+
+  .reset-password-form > .form-message-below {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+  }
+
+  .reset-password-form > .form-message-below > p {
+    top: 6px;
+    text-align: left;
   }
 
   /* Landscape: the button is fixed in the right half, so the message stays under the fields. */
@@ -3258,6 +3284,33 @@ select {
   font-size: 12px;
   line-height: 16px;
   color: #ef4444;
+  word-break: keep-all;
+}
+
+/* A message just above a button (same top margin as the button, so the two margins
+   collapse and the empty slot takes no room) or just below the last one. */
+.form-message-slot,
+.form-message-below {
+  position: relative;
+  height: 0;
+}
+
+.form-message-slot > p {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  left: 0;
+  font-size: 12px;
+  line-height: 16px;
+  word-break: keep-all;
+}
+
+.form-message-below > p {
+  position: absolute;
+  top: 12px;
+  right: 0;
+  left: 0;
+  text-align: center;
   word-break: keep-all;
 }
 
