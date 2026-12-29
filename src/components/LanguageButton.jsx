@@ -1,6 +1,6 @@
 import { getLanguage, setLanguage } from '../lib/language'
 
-/** Switches the app language on screens before login, like the button on the sign-up screen. */
+/** Switches the app language on the login screen, like the button on the sign-up screen. */
 export default function LanguageButton() {
   const next = getLanguage() === 'en' ? 'ko' : 'en'
   return (
