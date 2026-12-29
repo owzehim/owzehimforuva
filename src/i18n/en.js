@@ -411,7 +411,7 @@ export const ENGLISH = {
   '글로벌 캠퍼스 네트워크': 'Global Campus Network',
   '네덜란드 유학생 커뮤니티 연결': 'Connecting international students in NL',
   '{n}번째 소개 화면': 'Intro screen {n}',
-  'UvA-IN은 암스테르담 대학교(UvA)와 제휴를 맺지 않은 비공식 단체입니다': 'UvA-IN is an unofficial student association, not recognised by the University of Amsterdam (UvA)',
+  'UvA-IN은 암스테르담 대학교(UvA)와 제휴를 맺지 않은 비공식 단체입니다': 'UvA-IN is an unofficial student association not recognised by the University of Amsterdam',
   // src/pages/ResetPasswordPage.jsx
   '비밀번호를 변경하지 못했습니다. 잠시 후 다시 시도해 주세요.': "Couldn't change your password. Please try again later.",
   '비밀번호가 변경되었습니다': 'Your password has been changed',
