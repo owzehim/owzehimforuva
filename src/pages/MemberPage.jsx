@@ -27,7 +27,8 @@ import { useModalFocus } from '../hooks/useModalFocus'
 import { focusHeading } from '../lib/focusHeading'
 import { fitTourContent } from '../lib/fitTourContent'
 import { getPlaceReviewCriteria } from '../domain/reviewCriteria'
-import { t } from '../lib/language'
+import { eventInLanguage, hasText, placeInLanguage } from '../domain/englishTexts'
+import { t, useLanguage } from '../lib/language'
 import { tNodes } from '../lib/translateNodes'
 
 const MapView = lazy(() => import('../components/MapView'))
@@ -59,8 +60,11 @@ export default function MemberPage({ userId: sessionUserId, userEmail, isAdmin }
   const [tabKey, setTabKey] = useState(0)
   const [hasOpenedMap, setHasOpenedMap] = useState(() => getStoredMemberTab() === 'map')
   const lockInteractions = useDevInteractionLock(activeTab !== 'map')
-  const [events, setEvents] = useState([])
-  const [restaurants, setRestaurants] = useState([])
+  const [loadedEvents, setLoadedEvents] = useState([])
+  const [loadedPlaces, setLoadedPlaces] = useState([])
+  const language = useLanguage()
+  const events = useMemo(() => loadedEvents.map((event) => eventInLanguage(event, language)), [loadedEvents, language])
+  const restaurants = useMemo(() => loadedPlaces.map((place) => placeInLanguage(place, language)), [loadedPlaces, language])
   const [qrCardLifted, setQrCardLifted] = useState(false)
   const [welcomeSlidesOpen, setWelcomeSlidesOpen] = useState(false)
   const navigate = useNavigate()
@@ -111,9 +115,9 @@ export default function MemberPage({ userId: sessionUserId, userEmail, isAdmin }
     skipReview,
   } = useReviewPrompt(sessionUserId)
   // The review panel shows the visited place's own 멤버 평가 criteria.
-  const reviewCriteria = getPlaceReviewCriteria(
-    restaurants.find((place) => place.partnership_id && place.partnership_id === reviewPrompt?.store_id),
-  )
+  const reviewPlace = restaurants.find((place) => place.partnership_id && place.partnership_id === reviewPrompt?.store_id)
+  const reviewCriteria = getPlaceReviewCriteria(reviewPlace)
+  const reviewStoreName = language === 'en' && hasText(reviewPlace?.texts_en?.name) ? reviewPlace.name : storeName
 
   // Load user, member, events, restaurants
   useEffect(() => {
@@ -157,7 +161,7 @@ export default function MemberPage({ userId: sessionUserId, userEmail, isAdmin }
         supabase
           .from('events')
           .select(
-            'id, created_at, event_date, event_dates, event_end_date, title, description, location, location_description, participation_url, instagram_url, image_urls, is_registration_closed',
+            'id, created_at, event_date, event_dates, event_end_date, title, description, location, location_description, participation_url, instagram_url, image_urls, is_registration_closed, texts_en',
           )
           .eq('is_archived', false)
           .order('event_date', { ascending: true }),
@@ -172,8 +176,8 @@ export default function MemberPage({ userId: sessionUserId, userEmail, isAdmin }
       }
 
       const loadedRestaurants = restaurantResult.data || []
-      setEvents(eventResult.data || [])
-      setRestaurants(loadedRestaurants)
+      setLoadedEvents(eventResult.data || [])
+      setLoadedPlaces(loadedRestaurants)
 
       // Review summaries are an enhancement for the spot detail view, not a prerequisite
       // for entering the app. Warm their cache after the main screen is already visible.
@@ -255,7 +259,7 @@ export default function MemberPage({ userId: sessionUserId, userEmail, isAdmin }
       {/* Review modal */}
       <ReviewModal
         open={reviewOpen}
-        storeName={storeName}
+        storeName={reviewStoreName}
         criteria={reviewCriteria}
         rating={rating}
         tags={tags}

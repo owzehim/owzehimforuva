@@ -9,7 +9,8 @@ import { primeStoreReviewSummaries } from '../hooks/useStoreReviewSummary'
 import { PLACE_LIST_COLUMNS } from '../domain/placeColumns'
 import { isCaptchaEnabled } from '../lib/captcha'
 import { useDevInteractionLock } from '../lib/devInteractionLock'
-import { t } from '../lib/language'
+import { placeInLanguage } from '../domain/englishTexts'
+import { t, useLanguage } from '../lib/language'
 import { tNodes } from '../lib/translateNodes'
 import LanguageButton from '../components/LanguageButton'
 
@@ -25,7 +26,9 @@ function getStoredPublicTab() {
 export default function PublicPage() {
   const [activeTab, setActiveTab] = useState(getStoredPublicTab)
   const [hasOpenedMap, setHasOpenedMap] = useState(() => getStoredPublicTab() === 'map')
-  const [restaurants, setRestaurants] = useState([])
+  const [loadedPlaces, setLoadedPlaces] = useState([])
+  const language = useLanguage()
+  const restaurants = useMemo(() => loadedPlaces.map((place) => placeInLanguage(place, language)), [loadedPlaces, language])
   const navigate = useNavigate()
   const lockInteractions = useDevInteractionLock(activeTab !== 'map')
 
@@ -57,7 +60,7 @@ export default function PublicPage() {
         .eq('is_archived', false)
         .order('created_at', { ascending: false })
       const loadedRestaurants = data || []
-      setRestaurants(loadedRestaurants)
+      setLoadedPlaces(loadedRestaurants)
       // Review summaries enrich spot cards but should not delay the map itself.
       void primeStoreReviewSummaries(
         loadedRestaurants.map((restaurant) => restaurant.partnership_id),

@@ -17,6 +17,23 @@
 
 ---
 
+## 2026-12-29 — 관리자가 입력하는 글의 영어 칸 추가, 확대 표시가 계속 나타나는 문제 수정
+
+- **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **바꾼 파일**: `supabase/migrations/20261229200000_english_admin_texts.sql`, `src/domain/englishTexts.js`, `src/components/admin/EnglishTexts.jsx`, `src/lib/zoomIndicator.js`, `tests/englishTexts.test.js`(이상 신규), `src/pages/AdminPage.jsx`, `src/pages/MemberPage.jsx`, `src/pages/PublicPage.jsx`, `src/components/SpotCard.jsx`, `src/components/ZoomViewportMinimap.jsx`, `src/domain/placeColumns.js`, `tests/reportV5Remaining.test.js`
+- **무엇을**:
+  - 이벤트·장소 입력 창 위에 한국어 / English 전환 추가. English에서는 번역할 글만 보이고, 각 칸 위에 한국어 글이 함께 표시됨. 영어가 있는 항목은 목록에 "EN"으로 표시.
+  - 이벤트: 제목, 내용, 장소, 장소 description. 장소: 이름, 지도 표시 이름, 설명, 할인 정보, 할인 조건, 한 줄 평가, 직접 정한 멤버 평가 항목 이름.
+  - 앱 언어가 영어인 회원에게는 영어 글이 보임. 한쪽 언어가 비어 있으면 다른 언어로 표시됨. 제목과 장소 이름은 한 언어만 있어도 저장됨.
+  - 확대했다가 완전히 축소한 뒤 탭을 바꾸면 확대 표시가 다시 나타나던 문제 수정. 이제 실제로 확대하거나 확대한 화면을 움직일 때만 나타남.
+- **왜**: 영어로 쓰는 회원에게도 관리자가 쓴 글이 한국어로만 보임. 확대 표시는 화면을 누를 때마다 배율만 확인해, 배율 값이 남아 있으면 다시 나타났음.
+- **구조**: 영어 글은 `events.texts_en`, `restaurants.texts_en`(jsonb)에 저장. 멤버 평가 항목의 영어 이름도 여기에 두어, 바꿔도 멤버 평가 수가 다시 시작되지 않음. Google Maps 검색은 등록된 이름을 그대로 사용. 권한과 RLS는 바뀌지 않음.
+- **확인 방법**: 관리자 패널에서 이벤트에 영어 제목을 저장한 뒤, 설정에서 English로 바꿔 EVENTS에 영어 제목이 보이는지 확인. 설치한 앱에서 확대 후 완전히 축소하고 탭을 바꿔 확대 표시가 나타나지 않는지 확인. `npm test` 실행.
+- **배포·설정 필요 사항**: 마이그레이션 `20261229200000`을 **merge 전에** 운영에 적용(DEV에는 적용함). 먼저 merge하면 이벤트와 장소 목록을 불러오지 못함. 함수 배포는 필요 없음.
+- **영향 범위 / 위험**: 기존 글은 바뀌지 않음. 이전 앱은 새 마이그레이션과 함께 그대로 동작함. 되돌리려면 커밋을 revert(열은 그대로 두어도 됨).
+
+---
+
 ## 2026-12-29 — 멤버 평가 항목의 영어 이름을 한 줄로 줄임
 
 - **브랜치 / PR**: `dev` → `main` (PR 예정)

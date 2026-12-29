@@ -28,6 +28,7 @@ test('PERF-17: place lists leave the scrap board out; the card loads its own', (
   const table = read('supabase/baselines/production-schema-20261113.sql')
     .split('CREATE TABLE IF NOT EXISTS "public"."restaurants" (')[1].split('\n);')[0]
   const all = [...table.matchAll(/^ {4}"([a-z_]+)" /gm)].map((match) => match[1])
+  all.push('texts_en') // 20261229200000_english_admin_texts.sql
   assert.ok(all.length > 25)
   assert.deepEqual([...columns].sort(), all.filter((name) => name !== 'scrap_board').sort())
   assert.match(read('src/components/SpotCard.jsx'), /useScrapBoard\(selectedId, isScrapReviewBox\(getReviewBoxType\(selected\)\)\)/)

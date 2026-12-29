@@ -34,4 +34,5 @@ export const PLACE_LIST_COLUMNS = [
   'review_box_type',
   'review_criteria',
   'review_criteria_since',
+  'texts_en',
 ].join(', ')
