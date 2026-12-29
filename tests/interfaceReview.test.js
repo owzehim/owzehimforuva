@@ -54,3 +54,7 @@ test('로그인 has the same text size and browser position on the public page a
   assert.match(css, /@media \(display-mode: browser\) and \(max-width: 600px\)/)
   assert.match(css, /--login-button-top: calc\(100dvh - var\(--login-button-lift\) - var\(--public-tab-padding\)\)/)
 })
+
+test('the captcha widget adds no text-line gap, so 로그인 stays put when it appears', () => {
+  assert.match(read('src/components/CaptchaChallenge.jsx'), /ref=\{containerRef\} className=\{`w-\[300px\] max-w-full shrink-0 leading-\[0\]/)
+})

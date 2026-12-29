@@ -93,7 +93,8 @@ export default function CaptchaChallenge({ onVerify, resetKey = 0, language = 'k
 
   return (
     <div className={`flex min-w-0 flex-col items-center justify-center gap-2 ${reserveSpace ? 'min-h-[73px] py-1' : ''}`}>
-      <div ref={containerRef} className={`w-[300px] max-w-full shrink-0 ${reserveSpace ? 'min-h-[65px]' : ''}`} />
+      {/* leading-[0]: no text-line gap under the widget, so showing it moves nothing below. */}
+      <div ref={containerRef} className={`w-[300px] max-w-full shrink-0 leading-[0] ${reserveSpace ? 'min-h-[65px]' : ''}`} />
       {loadFailed && (
         <p role="alert" className="text-center text-xs text-red-600 dark:text-red-400">
           {language === 'ko'
