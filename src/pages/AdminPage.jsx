@@ -17,6 +17,7 @@ import {
   RESTAURANT_COMMERCIAL_LABEL_TYPES,
 } from '../lib/restaurantCommercialLabel'
 import { useFeedback } from '../components/feedback/feedbackContext.js'
+import { hasKorean } from '../domain/auth/authRules'
 import { FieldError, invalidFieldClass } from '../components/feedback/FieldError.jsx'
 import EditPopup from '../components/EditPopup.jsx'
 import ReviewCriteriaEditor from '../components/admin/ReviewCriteriaEditor.jsx'
@@ -1269,7 +1270,7 @@ async function getFunctionErrorMessage(error) {
     const body = await response.clone().json().catch(() => null)
     if (typeof body?.message === 'string' && body.message.trim()) return body.message
   }
-  return error?.message || '회원 정보를 수정하지 못했습니다.'
+  return hasKorean(error?.message) ? error.message : '회원 정보를 수정하지 못했습니다.'
 }
 
 function MembersTab() {

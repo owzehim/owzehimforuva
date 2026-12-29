@@ -209,9 +209,6 @@ export default function LoginPage() {
                     {showPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
                   </button>
                 </div>
-                {passwordError && (
-                  <p role="alert" className="field-error-text" style={{ marginTop: 6 }}>{passwordError}</p>
-                )}
               </div>
 
               <div className="login-credential-actions space-y-3">
@@ -225,9 +222,12 @@ export default function LoginPage() {
                   </button>
                 </div>
 
-                {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
-
                 <CaptchaChallenge onVerify={setCaptchaToken} resetKey={captchaResetKey} />
+
+                {/* Just above the button and out of the layout flow, so a message moves nothing. */}
+                <div className="form-message-slot mt-5">
+                  {(passwordError || error) && <p role="alert" className="text-red-600 dark:text-red-400">{passwordError || error}</p>}
+                </div>
 
                 <button
                   type="submit"
@@ -338,19 +338,18 @@ export default function LoginPage() {
                 />
               </LoginField>
 
-              {error && <p role="alert" className="text-center text-sm text-red-600 dark:text-red-400">{error}</p>}
-              {resendSuccess && (
-                <p role="status" className="text-center text-sm text-green-700 dark:text-green-500">
-                  인증 코드를 다시 보냈습니다.
-                </p>
-              )}
-
               <CaptchaChallenge onVerify={setCaptchaToken} resetKey={captchaResetKey} />
+
+              {/* Just above the button and out of the layout flow, so a message moves nothing. */}
+              <div className="form-message-slot mt-9 text-center">
+                {error && <p role="alert" className="text-red-600 dark:text-red-400">{error}</p>}
+                {!error && resendSuccess && <p role="status" className="text-green-700 dark:text-green-500">인증 코드를 다시 보냈습니다.</p>}
+              </div>
 
               <button
                 type="submit"
                 disabled={loading || !otpSent || otp.length !== 6}
-                className="mt-6 w-full rounded-full bg-orange-500 py-3 font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-50"
+                className="mt-9 w-full rounded-full bg-orange-500 py-3 font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-50"
               >
                 인증 완료하기
               </button>
@@ -376,18 +375,19 @@ export default function LoginPage() {
                 인증 링크를 열고 다시 로그인해 주세요.
               </p>
 
-              {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
-              {resendSuccess && (
-                <p role="status" className="text-sm text-green-700 dark:text-green-500">인증 이메일을 다시 보냈습니다.</p>
-              )}
-
               <CaptchaChallenge onVerify={setCaptchaToken} resetKey={captchaResetKey} />
+
+              {/* Just above the button and out of the layout flow, so a message moves nothing. */}
+              <div className="form-message-slot mt-9">
+                {error && <p role="alert" className="text-red-600 dark:text-red-400">{error}</p>}
+                {!error && resendSuccess && <p role="status" className="text-green-700 dark:text-green-500">인증 이메일을 다시 보냈습니다.</p>}
+              </div>
 
               <button
                 type="button"
                 onClick={resendConfirmation}
                 disabled={loading || (isCaptchaEnabled && !captchaToken)}
-                className="w-full rounded-full bg-orange-500 py-3 font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-50"
+                className="mt-9 w-full rounded-full bg-orange-500 py-3 font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-50"
               >
                 {loading ? '전송 중…' : '인증 이메일 다시 보내기'}
               </button>

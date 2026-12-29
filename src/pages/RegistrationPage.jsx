@@ -17,6 +17,7 @@ import { getPastelColor } from '../lib/avatarColor';
 import CaptchaChallenge from '../components/CaptchaChallenge';
 import InfoTip from '../components/InfoTip';
 import { isCaptchaEnabled } from '../lib/captcha';
+import { koreanAuthError } from '../domain/auth/authRules';
 import { checkSignupEmailConfirmation, resendConfirmationEmail, sendEmailConfirmationReturnSignal } from '../api/authRepository';
 import { watchEmailConfirmation } from '../domain/auth/emailConfirmationReturn';
 import { useModalFocus } from '../hooks/useModalFocus';
@@ -520,7 +521,7 @@ export default function RegistrationPage() {
     confirmationReturnToken,
     setConfirmationReturnToken,
     loading,
-    error,
+    error: registrationError,
     handleChange,
     handleEducationLevelChange,
     handleSubmit,
@@ -540,6 +541,8 @@ export default function RegistrationPage() {
   const visibleConfirmationResult = confirmationResult;
 
   const t = translations[language];
+  // Server errors arrive in English; the Korean form shows them in Korean.
+  const error = registrationError && language === 'ko' ? koreanAuthError(registrationError) : registrationError;
   const displayName =
     `${formData.lastNameKorean || ''}${formData.firstNameKorean || ''}`.trim() ||
     `${formData.firstName || ''} ${formData.lastName || ''}`.trim();
@@ -652,7 +655,7 @@ export default function RegistrationPage() {
       setConfirmationResult('');
       setResendConfirmationMessage(language === 'ko' ? '인증 이메일을 다시 보냈습니다.' : 'The confirmation email has been sent again.');
     } catch (resendError) {
-      setResendConfirmationError(resendError.message || (language === 'ko' ? '인증 이메일을 다시 보내지 못했습니다.' : 'Could not resend the confirmation email.'));
+      setResendConfirmationError(language === 'ko' ? koreanAuthError(resendError.message) : (resendError.message || 'Could not resend the confirmation email.'));
     } finally {
       setResendingConfirmation(false);
       if (isCaptchaEnabled) {
@@ -692,9 +695,9 @@ export default function RegistrationPage() {
           ? '비밀번호를 확인할 수 없습니다. 가입할 때 입력한 비밀번호로 다시 시도해 주세요.'
           : 'The password could not be verified. Try the password used during sign-up.');
       } else {
-        setConfirmationCheckError(checkError.message || (language === 'ko'
-          ? '인증 상태를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.'
-          : 'Could not check the verification status. Please try again.'));
+        setConfirmationCheckError(language === 'ko'
+          ? koreanAuthError(checkError.message)
+          : (checkError.message || 'Could not check the verification status. Please try again.'));
       }
     } finally {
       confirmationCheckStartedRef.current = false;
@@ -786,17 +789,17 @@ export default function RegistrationPage() {
         : (language === 'ko' ? '이메일 주소를 확인하고 인증 링크를 다시 받아보세요.' : 'Check your email address and request a new confirmation link.');
 
       return (
-        <div className="phone-app-shell viewport-height-shell registration-page-enter registration-email-result-page" style={{ ...s.page, height: '100svh', overflowY: 'auto', boxSizing: 'border-box', padding: '24px 16px', fontFamily: 'var(--font-app)' }}>
+        <div className={`phone-app-shell viewport-height-shell registration-page-enter registration-email-result-page result-page ${isConfirmationSuccess ? '' : 'result-page-form '}login-button-anchor`} style={{ ...s.page, height: '100svh', overflowY: 'auto', boxSizing: 'border-box', padding: '0 16px', fontFamily: 'var(--font-app)', '--login-button-offset': isCaptchaEnabled ? '205px' : '120px' }}>
           <style>{registrationMotionCss}</style>
-          <div className={`registration-email-result-card ${isConfirmationSuccess ? 'registration-email-result-success' : 'registration-email-result-failure'}`} style={{ ...s.emailCard, position: 'relative', top: 'auto', transform: 'none', margin: 'auto', width: '100%', maxWidth: '360px', padding: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '14px' }}>
-            <div className="registration-email-result-info">
+          <div className={`registration-email-result-card ${isConfirmationSuccess ? 'registration-email-result-success' : 'registration-email-result-failure'}`} style={{ ...s.emailCard, position: 'relative', top: 'auto', transform: 'none', margin: 'auto', width: '100%', maxWidth: '384px', padding: '0 8px' }}>
+            <div className="registration-email-result-info result-info">
               {isConfirmationSuccess
-                ? <CheckCircle size={64} weight="fill" color="#f97316" />
-                : <XCircle size={64} weight="fill" color="#ef4444" />}
-              <h1 style={{ ...s.title, fontSize: '24px', lineHeight: 1.25, margin: '8px 0 0' }}>{resultTitle}</h1>
-              <p style={{ ...s.emailText, lineHeight: 1.65 }}>{resultMessage}</p>
+                ? <CheckCircle size={56} weight="fill" color="#f97316" />
+                : <XCircle size={56} weight="fill" color="#ef4444" />}
+              <h1 className="break-keep text-2xl font-semibold" style={{ color: 'var(--reg-text)' }}>{resultTitle}</h1>
+              <p className="break-keep text-sm leading-relaxed" style={{ color: 'var(--reg-muted)' }}>{resultMessage}</p>
               {!isConfirmationSuccess && (
-                <div className="registration-email-result-fields">
+                <div className="result-fields">
                   <div className="registration-field registration-email-result-field">
                     <label htmlFor="retry-confirmation-email">
                       {language === 'ko' ? '이메일 *' : 'Email *'}
@@ -818,19 +821,25 @@ export default function RegistrationPage() {
               )}
             </div>
             {isConfirmationSuccess ? (
-              <button type="button" onClick={() => navigate('/public')} className="registration-email-result-home-button" style={s.submitBtn}>
-                {language === 'ko' ? '홈 화면으로 이동' : 'Return to homepage'}
-              </button>
+              <>
+                <div className="result-spacer" aria-hidden="true" />
+                <div className="result-actions">
+                  <button type="button" onClick={() => navigate('/public')} className="result-primary">
+                    {language === 'ko' ? '홈 화면으로 이동' : 'Return to homepage'}
+                  </button>
+                </div>
+              </>
             ) : (
-              <div className="registration-email-result-actions">
-                {resendConfirmationMessage && <p style={{ ...s.emailText, color: '#15803d' }}>{resendConfirmationMessage}</p>}
-                {resendConfirmationError && <p style={{ ...s.emailText, color: '#dc2626' }}>{resendConfirmationError}</p>}
+              <div className="registration-email-result-actions result-actions">
+                <div className="form-message-slot">
+                  {resendConfirmationError && <p role="alert" className="text-red-600 dark:text-red-400">{resendConfirmationError}</p>}
+                  {!resendConfirmationError && resendConfirmationMessage && <p role="status" className="text-green-700 dark:text-green-500">{resendConfirmationMessage}</p>}
+                </div>
                 <button
                   type="button"
                   onClick={handleResendConfirmation}
                   disabled={resendingConfirmation || !retryEmail.trim() || (isCaptchaEnabled && !retryCaptchaToken)}
-                  className="registration-email-result-resend-button"
-                  style={{ ...s.submitBtn, opacity: resendingConfirmation || !retryEmail.trim() || (isCaptchaEnabled && !retryCaptchaToken) ? 0.55 : 1 }}
+                  className="result-primary"
                 >
                   {resendingConfirmation
                     ? (language === 'ko' ? '전송 중…' : 'Sending…')
@@ -839,8 +848,7 @@ export default function RegistrationPage() {
                 <button
                   type="button"
                   onClick={() => navigate('/public')}
-                  className="registration-email-result-home-button"
-                  style={s.ghostBtn}
+                  className="result-secondary"
                 >
                   {language === 'ko' ? '홈 화면으로 이동' : 'Return to homepage'}
                 </button>

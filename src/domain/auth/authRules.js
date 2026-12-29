@@ -79,13 +79,19 @@ export function mapAuthError(supabaseMessage) {
   // Supabase sends one message for both a wrong and an expired code.
   if (['token has expired', 'otp expired', 'invalid otp', 'token is invalid'].some((part) => msg.includes(part)))
     return '인증 코드가 맞지 않거나 만료되었습니다. 다시 확인하거나 새 코드를 받아 주세요.'
-  if (['too many requests', 'rate limit', 'for security purposes'].some((part) => msg.includes(part)))
+  if (['too many requests', 'too many attempts', 'rate limit', 'for security purposes'].some((part) => msg.includes(part)))
     return '시도 횟수가 많습니다. 잠시 후 다시 시도해 주세요.'
   if (['failed to fetch', 'load failed', 'networkerror', 'network request failed', 'failed to send a request'].some((part) => msg.includes(part)))
     return '인터넷 연결을 확인한 뒤 다시 시도해 주세요.'
 
   // Our own messages are already in Korean; anything else is a raw server error.
   return hasKorean(supabaseMessage) ? supabaseMessage : GENERIC_AUTH_ERROR
+}
+
+/** Like mapAuthError, for screens without a separate "email not confirmed" step. */
+export function koreanAuthError(message) {
+  const mapped = mapAuthError(message)
+  return mapped === 'EMAIL_NOT_CONFIRMED' ? GENERIC_AUTH_ERROR : mapped
 }
 
 /** Supabase Auth refuses a new password equal to the current one (error_code same_password). */

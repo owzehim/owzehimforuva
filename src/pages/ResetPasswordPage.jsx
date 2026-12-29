@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CheckCircle, EnvelopeSimple, Eye, EyeSlash, SpinnerGap, XCircle } from '@phosphor-icons/react'
+import LoadingIndicator from '../components/LoadingIndicator'
+import { CheckCircle, EnvelopeSimple, Eye, EyeSlash, XCircle } from '@phosphor-icons/react'
 import { sendPasswordResetReturnSignal, updatePasswordFromRecovery } from '../api/authRepository'
 import { supabase } from '../lib/supabase'
 import { passwordRecoverySupabase } from '../lib/passwordRecoverySupabase'
@@ -76,8 +77,8 @@ export default function ResetPasswordPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  // Mismatch (새 비밀번호 확인) and same-as-old (새 비밀번호) show under their box,
-  // which turns red and shakes; `key` restarts the shake for a repeated error.
+  // Mismatch (새 비밀번호 확인) and same-as-old (새 비밀번호) turn their box red and shake
+  // it, with the text under the button; `key` restarts the shake for a repeated error.
   const [fieldError, setFieldError] = useState({ field: '', text: '', key: 0 })
   const newFieldRef = useRef(null)
   const confirmFieldRef = useRef(null)
@@ -295,8 +296,8 @@ export default function ResetPasswordPage() {
 
   if (checkingLink) {
     return (
-      <main className="phone-app-shell flex min-h-[100dvh] items-center justify-center bg-white px-4 dark:bg-[#121212]" aria-busy="true">
-        <SpinnerGap size={54} weight="bold" color="#f97316" style={{ animation: 'spin 0.8s linear infinite' }} />
+      <main aria-busy="true">
+        <LoadingIndicator fullScreen />
       </main>
     )
   }
@@ -375,9 +376,6 @@ export default function ResetPasswordPage() {
                 {showPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
               </button>
             </div>
-            {fieldError.field === 'new' && (
-              <p role="alert" className="field-error-text">{fieldError.text}</p>
-            )}
             </div>
 
             <div>
@@ -404,20 +402,18 @@ export default function ResetPasswordPage() {
                 {showConfirmPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
               </button>
             </div>
-            {fieldError.field === 'confirm' && (
-              <p role="alert" className="field-error-text">{fieldError.text}</p>
-            )}
             </div>
-
-            {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
 
             <button
               type="submit"
               disabled={loading}
-              className="reset-password-submit mt-5 w-full rounded-full bg-orange-500 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-50"
+              className="reset-password-submit mt-5 w-full rounded-full bg-orange-500 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-50 !mb-0"
             >
               {loading ? '변경 중…' : '비밀번호 변경'}
             </button>
+            <div className="form-message-below">
+              {(error || fieldError.text) && <p role="alert" className="text-sm text-red-500">{error || fieldError.text}</p>}
+            </div>
           </form>
         </div>
       </div>

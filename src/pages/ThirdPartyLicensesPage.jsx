@@ -69,20 +69,20 @@ export default function ThirdPartyLicensesPage({ embedded = false, languageOverr
       onDragStart={(event) => event.preventDefault()}
       style={{ touchAction: 'pan-x pan-y pinch-zoom' }}
     >
-      <header className="legal-page-controls sticky top-0 z-10 border-b border-gray-100 bg-white/95 px-4 py-3 backdrop-blur dark:border-[#2c2c2e] dark:bg-[#121212]/95">
-        <div className="mx-auto flex max-w-3xl items-center gap-3">
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className="flex h-10 items-center gap-1 rounded-full px-2 text-sm font-medium text-gray-600 dark:text-gray-300"
-            style={{ position: 'relative', top: 'calc(env(safe-area-inset-top) - 6px)' }}
-          >
-            <CaretLeft size={18} /> {copy.back}
-          </button>
-          <h1 className="text-lg font-bold">{copy.title}</h1>
-        </div>
+      <header className="legal-page-controls sticky top-0 z-10 border-b border-gray-100 bg-white/95 px-4 backdrop-blur dark:border-[#2c2c2e] dark:bg-[#121212]/95">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="fixed left-[14px] z-20 flex h-11 w-11 items-center justify-center text-[#374151] dark:text-[#c7c7cc]"
+          style={{ top: 'calc(env(safe-area-inset-top) + 6px)' }}
+          aria-label={copy.back}
+        >
+          <CaretLeft size={24} weight="bold" />
+        </button>
+        <div style={{ height: 'calc(env(safe-area-inset-top) + 56px)' }} />
       </header>
       <article id="legal-document-content" className="legal-document-content mx-auto max-w-3xl px-5 py-7 sm:px-8">
+        <h1 className="mb-5 text-2xl font-bold">{copy.title}</h1>
         {licenseContent}
       </article>
     </main>

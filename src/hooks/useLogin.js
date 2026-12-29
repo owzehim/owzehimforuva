@@ -105,7 +105,7 @@ export function useLogin() {
   const [otp, setOtp] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  // A wrong password is shown under the 비밀번호 box (red, shakes).
+  // A wrong password turns the 비밀번호 box red and shakes it; the text is above 로그인.
   const [passwordErrorState, setPasswordErrorState] = useState({ text: '', key: 0 })
   const setPasswordError = useCallback((text) => setPasswordErrorState((current) => ({ text, key: current.key + 1 })), [])
   const [resendSuccess, setResendSuccess] = useState(false)

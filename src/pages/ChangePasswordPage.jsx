@@ -5,7 +5,7 @@ import { updatePassword } from '../api/authRepository'
 import CaptchaChallenge from '../components/CaptchaChallenge'
 import { isCaptchaEnabled } from '../lib/captcha'
 import { shakeElement, INVALID_FIELD_CLASS } from '../lib/fieldShake'
-import { isSamePasswordError, SAME_PASSWORD_MESSAGE } from '../domain/auth/authRules'
+import { hasKorean, isSamePasswordError, SAME_PASSWORD_MESSAGE } from '../domain/auth/authRules'
 
 // updatePassword (authRepository) throws this when the current password is wrong.
 const WRONG_CURRENT_PASSWORD = '현재 비밀번호가 올바르지 않습니다.'
@@ -35,8 +35,8 @@ export default function ChangePasswordPage() {
   const [success, setSuccess] = useState('')
   const [captchaToken, setCaptchaToken] = useState('')
   const [captchaResetKey, setCaptchaResetKey] = useState(0)
-  // Wrong current password, same-as-old and mismatch show under their box,
-  // which turns red and shakes; other messages use the line under the button.
+  // Wrong current password, same-as-old and mismatch turn their box red and
+  // shake it; every message uses the line under the button, so nothing moves.
   const [fieldError, setFieldError] = useState({ field: '', text: '', key: 0 })
   const currentFieldRef = useRef(null)
   const newFieldRef = useRef(null)
@@ -81,7 +81,7 @@ export default function ChangePasswordPage() {
     } catch (err) {
       if (err?.message === WRONG_CURRENT_PASSWORD) showFieldError('current', WRONG_CURRENT_PASSWORD)
       else if (isSamePasswordError(err?.message)) showFieldError('new', SAME_PASSWORD_MESSAGE)
-      else setError(err.message || copy.error)
+      else setError(hasKorean(err?.message) ? err.message : copy.error)
     } finally {
       setLoading(false)
       if (isCaptchaEnabled) resetCaptcha()
@@ -145,9 +145,9 @@ export default function ChangePasswordPage() {
                 Always rendered (empty when there is nothing to say) so the spacing stays the same. */}
             <p
               aria-live="polite"
-              className={`settings-password-message absolute left-0 right-0 top-full !mt-3 break-keep text-center text-sm leading-relaxed ${error ? 'text-red-500' : 'text-green-600'}`}
+              className={`settings-password-message absolute left-0 right-0 top-full !mt-3 break-keep text-center text-sm leading-relaxed ${success ? 'text-green-600' : 'text-red-500'}`}
             >
-              {error || success}
+              {success || error || fieldError.text}
             </p>
           </div>
         </form>
@@ -185,7 +185,6 @@ function PasswordField({ label, value, onChange, autoComplete = 'new-password', 
         </button>
       )}
     </div>
-    {error && <p role="alert" className="field-error-text">{error}</p>}
     </div>
   )
 }

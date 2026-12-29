@@ -18,6 +18,7 @@ import BugReportDialog from '../components/BugReportDialog'
 import ProfilePhotoSheet from '../components/ProfilePhotoSheet'
 import UsernameDialog from '../components/UsernameDialog'
 import { isCaptchaEnabled } from '../lib/captcha'
+import { hasKorean } from '../domain/auth/authRules'
 
 const GROUP_CLASS = 'divide-y divide-gray-200 overflow-hidden rounded-2xl border border-gray-100 bg-gray-50 dark:divide-[#2c2c2e] dark:border-[#2c2c2e] dark:bg-[#1c1c1e]'
 
@@ -299,7 +300,7 @@ export default function SettingsPage() {
       await supabase.auth.signOut({ scope: 'local' })
       navigate('/login', { replace: true })
     } catch (deleteError) {
-      setDeleteAccountError(deleteError.message || '계정을 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.')
+      setDeleteAccountError(hasKorean(deleteError.message) ? deleteError.message : '계정을 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.')
       setDeleteAccountLoading(false)
     } finally {
       setDeleteCaptchaToken('')

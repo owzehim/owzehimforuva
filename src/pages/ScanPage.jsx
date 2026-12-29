@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Check, ClockCounterClockwise, X } from '@phosphor-icons/react'
+import { CaretLeft, Check, ClockCounterClockwise, X } from '@phosphor-icons/react'
 import { logRedemption } from '../lib/redemption'
 import { parseCheckinQr } from '../domain/checkinQr'
 import ScanPageStampBox from '../features/stampCard/components/ScanPageStampBox'
@@ -222,11 +222,11 @@ export default function ScanPage() {
       >
         <button
           onClick={() => navigate('/member')}
-          className="fixed left-[14px] z-10 flex h-11 w-11 items-center justify-center text-gray-500 hover:text-gray-800"
+          className="fixed left-[14px] z-10 flex h-11 w-11 items-center justify-center text-[#374151] dark:text-[#c7c7cc]"
           style={{ top: 'calc(env(safe-area-inset-top) + 6px)' }}
           aria-label="뒤로"
         >
-          <ArrowLeft size={20} weight="bold" />
+          <CaretLeft size={24} weight="bold" />
         </button>
       </div>
 

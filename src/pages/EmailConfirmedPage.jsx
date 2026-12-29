@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CheckCircle, XCircle, SpinnerGap } from '@phosphor-icons/react'
+import { CheckCircle, XCircle } from '@phosphor-icons/react'
 import { emailLinkSupabase } from '../lib/emailLinkSupabase'
 import { resendConfirmationEmail, sendEmailConfirmationReturnSignal } from '../api/authRepository'
 import { CONFIRMATION_EVENT_KEY } from '../domain/auth/emailConfirmationReturn'
+import LoadingIndicator from '../components/LoadingIndicator'
 import CaptchaChallenge from '../components/CaptchaChallenge'
 import { isCaptchaEnabled } from '../lib/captcha'
-import { hasAppAccessClaim } from '../domain/auth/authRules'
+import { hasAppAccessClaim, koreanAuthError } from '../domain/auth/authRules'
 
 const copy = {
-  verifyingTitle: '\uC774\uBA54\uC77C \uC778\uC99D \uC911',
-  verifyingMessage: '\uC7A0\uC2DC\uB9CC \uAE30\uB2E4\uB824\uC8FC\uC138\uC694.',
   successTitle: '인증이 완료되었습니다',
   successMessage: '앱에서 로그인을 진행해 주세요',
   successTitleEn: 'Email verification is complete',
@@ -140,18 +139,14 @@ export default function EmailConfirmedPage() {
   const isRegistrationError = visibleStatus === 'registration_error'
   const isEmailChangeError = visibleStatus === 'email_change_error'
   const isEnglish = navigator.language?.toLowerCase().startsWith('en')
-  const title = isVerifying
-    ? copy.verifyingTitle
-    : isSuccess
+  const title = isSuccess
       ? (isEnglish ? copy.successTitleEn : copy.successTitle)
       : visibleStatus === 'registration_error'
         ? '이메일 인증은 완료되었으나, 회원 정보 등록에 실패했습니다'
         : visibleStatus === 'email_change_error'
           ? '이메일 인증은 완료되었지만, 이메일 주소를 변경하지 못했습니다.'
         : copy.errorTitle
-  const message = isVerifying
-    ? copy.verifyingMessage
-    : isSuccess
+  const message = isSuccess
       ? (isEnglish ? copy.successMessageEn : copy.successMessage)
       : visibleStatus === 'registration_error'
         ? '로그인해 주시면 가입 절차를 다시 시도합니다. 문제가 지속되면 운영진에게 문의해 주세요.'
@@ -159,35 +154,40 @@ export default function EmailConfirmedPage() {
           ? '페이지를 새로고침해 다시 시도해 주세요. 문제가 계속되면 운영진에게 문의해 주세요.'
         : copy.errorMessage
 
+  if (isVerifying) return <main><LoadingIndicator fullScreen /></main>
+
+  const goHome = () => navigate('/public', { replace: true })
+  const resendDisabled = resending || !email.trim() || (isCaptchaEnabled && !captchaToken)
+  const homeLabel = isEnglish ? 'Return to homepage' : '홈 화면으로 이동'
+  const isLinkError = isError && !isRegistrationError && !isEmailChangeError
+
   return (
-    <div className="phone-app-shell email-confirmed-page" style={styles.page}>
-      <div className={`email-confirmed-panel${isError ? ' email-confirmed-error' : ''}`} style={styles.panel}>
-        <div className="email-confirmed-info">
-          {isVerifying ? (
-            <SpinnerGap size={54} weight="bold" color="#f97316" style={styles.spinnerIcon} />
-          ) : isSuccess || isRegistrationError || isEmailChangeError ? (
-            <CheckCircle size={64} weight="fill" color="#f97316" />
-          ) : (
-            <XCircle size={64} weight="fill" color="#ef4444" />
-          )}
-          <h1 style={styles.title}>{title}</h1>
-          <p style={styles.message}>{message}</p>
-          {isError && !isRegistrationError && !isEmailChangeError && (
-            <div className="email-confirmed-left-fields">
-              <div className="registration-field email-confirmed-email-field">
-                <label htmlFor="confirmation-email" style={styles.emailFieldLabel}>
+    <main
+      className={`phone-app-shell email-confirmed-page result-page ${isLinkError ? 'result-page-form ' : ''}login-button-anchor flex min-h-[100dvh] items-center justify-center bg-white px-4 text-gray-900 dark:bg-[#121212] dark:text-white`}
+      style={{ '--login-button-offset': isCaptchaEnabled ? '205px' : '120px' }}
+    >
+      <div className={`email-confirmed-panel w-full max-w-sm px-2 text-center${isError ? ' email-confirmed-error' : ''}`}>
+        <div className="email-confirmed-info result-info">
+          {isLinkError
+            ? <XCircle size={56} weight="fill" color="#ef4444" />
+            : <CheckCircle size={56} weight="fill" color="#f97316" />}
+          <h1 className="break-keep text-2xl font-semibold">{title}</h1>
+          <p className="whitespace-pre-line break-keep text-sm leading-relaxed text-gray-500 dark:text-gray-400">{message}</p>
+          {isLinkError && (
+            <div className="result-fields">
+              <label className="email-confirmed-email-field flex h-[54px] w-full cursor-text flex-col justify-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-left focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600 dark:border-[#2c2c2e] dark:bg-[#111111]">
+                <span className="text-xs font-normal leading-none text-gray-500 dark:text-gray-400">
                   {isEnglish ? 'Email *' : '이메일 *'}
-                </label>
+                </span>
                 <input
                   id="confirmation-email"
                   type="email"
                   autoComplete="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  placeholder=""
-                  style={styles.emailInput}
+                  className="w-full border-none bg-white p-0 text-sm text-gray-900 outline-none focus:outline-none dark:bg-[#111111] dark:text-white"
                 />
-              </div>
+              </label>
               {isCaptchaEnabled && (
                 <CaptchaChallenge
                   onVerify={setCaptchaToken}
@@ -197,186 +197,58 @@ export default function EmailConfirmedPage() {
             </div>
           )}
         </div>
-        {isSuccess && (
-          <button
-            type="button"
-            onClick={() => navigate('/public', { replace: true })}
-            style={{ ...styles.returnButton, borderRadius: '9999px' }}
-          >
-            {isEnglish ? 'Return to homepage' : '홈 화면으로 이동'}
-          </button>
-        )}
-        {isRegistrationError && (
-          <div className="email-confirmed-actions" style={styles.actions}>
-            <button
-              type="button"
-              onClick={() => navigate('/login', { replace: true })}
-              style={styles.returnButton}
-            >
+        {!isLinkError && <div className="result-spacer" aria-hidden="true" />}
+        <div className={`result-actions${isError ? ' email-confirmed-actions' : ''}`}>
+          {isSuccess && (
+            <button type="button" onClick={goHome} className="result-primary">{homeLabel}</button>
+          )}
+          {isRegistrationError && (
+            <button type="button" onClick={() => navigate('/login', { replace: true })} className="result-primary">
               로그인하기
             </button>
-            <button
-              type="button"
-              onClick={() => navigate('/public', { replace: true })}
-              style={styles.secondaryButton}
-            >
-              홈 화면으로 이동
-            </button>
-          </div>
-        )}
-        {isEmailChangeError && (
-          <div className="email-confirmed-actions" style={styles.actions}>
-            <button
-              type="button"
-              onClick={() => window.location.reload()}
-              style={styles.returnButton}
-            >
+          )}
+          {isEmailChangeError && (
+            <button type="button" onClick={() => window.location.reload()} className="result-primary">
               다시 시도
             </button>
-            <button
-              type="button"
-              onClick={() => navigate('/public', { replace: true })}
-              style={styles.secondaryButton}
-            >
-              홈 화면으로 이동
-            </button>
-          </div>
-        )}
-        {isError && !isRegistrationError && !isEmailChangeError && (
-          <div className="email-confirmed-actions" style={styles.actions}>
-            {resendMessage && <p style={styles.successMessage}>{resendMessage}</p>}
-            {resendError && <p style={styles.errorMessage}>{resendError}</p>}
-            <button
-              type="button"
-              disabled={resending || !email.trim() || (isCaptchaEnabled && !captchaToken)}
-              onClick={async () => {
-                setResending(true)
-                setResendMessage('')
-                setResendError('')
-                try {
-                  await resendConfirmationEmail(email, captchaToken, returnToken)
-                  setResendMessage('인증 이메일을 다시 보냈습니다.')
-                } catch (error) {
-                  setResendError(error.message || '인증 이메일을 다시 보내지 못했습니다.')
-                } finally {
-                  setResending(false)
-                  if (isCaptchaEnabled) {
-                    setCaptchaToken('')
-                    setCaptchaResetKey((key) => key + 1)
+          )}
+          {isLinkError && (
+            <>
+              <div className="form-message-slot">
+                {resendError && <p role="alert" className="text-red-600 dark:text-red-400">{resendError}</p>}
+                {!resendError && resendMessage && <p role="status" className="text-green-700 dark:text-green-500">{resendMessage}</p>}
+              </div>
+              <button
+                type="button"
+                disabled={resendDisabled}
+                onClick={async () => {
+                  setResending(true)
+                  setResendMessage('')
+                  setResendError('')
+                  try {
+                    await resendConfirmationEmail(email, captchaToken, returnToken)
+                    setResendMessage('인증 이메일을 다시 보냈습니다.')
+                  } catch (error) {
+                    setResendError(koreanAuthError(error.message))
+                  } finally {
+                    setResending(false)
+                    if (isCaptchaEnabled) {
+                      setCaptchaToken('')
+                      setCaptchaResetKey((key) => key + 1)
+                    }
                   }
-                }
-              }}
-              style={{ ...styles.returnButton, opacity: resending || !email.trim() || (isCaptchaEnabled && !captchaToken) ? 0.55 : 1 }}
-            >
-              {resending ? '전송 중…' : '인증 이메일 다시 보내기'}
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/public', { replace: true })}
-              style={styles.secondaryButton}
-            >
-              홈 화면으로 이동
-            </button>
-          </div>
-        )}
+                }}
+                className="result-primary"
+              >
+                {resending ? '전송 중…' : '인증 이메일 다시 보내기'}
+              </button>
+            </>
+          )}
+          {isError && (
+            <button type="button" onClick={goHome} className="result-secondary">홈 화면으로 이동</button>
+          )}
+        </div>
       </div>
-    </div>
+    </main>
   )
-}
-
-const styles = {
-  page: {
-    minHeight: '100dvh',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#ffffff',
-    fontFamily: 'var(--font-app)',
-    padding: '24px 16px',
-    boxSizing: 'border-box',
-  },
-  panel: {
-    width: '100%',
-    maxWidth: '360px',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    textAlign: 'center',
-    gap: '14px',
-  },
-  title: {
-    margin: '8px 0 0',
-    fontSize: '24px',
-    lineHeight: 1.25,
-    fontWeight: 700,
-    color: '#111827',
-  },
-  message: {
-    margin: 0,
-    fontSize: '14px',
-    lineHeight: 1.65,
-    color: '#6b7280',
-    whiteSpace: 'pre-line',
-  },
-  spinnerIcon: {
-    animation: 'spin 0.8s linear infinite',
-  },
-  returnButton: {
-    width: '100%',
-    marginTop: '8px',
-    padding: '13px 18px',
-    border: 0,
-    borderRadius: '9999px',
-    background: '#f97316',
-    color: '#fff',
-    fontSize: '15px',
-    fontWeight: 700,
-    cursor: 'pointer',
-  },
-  actions: {
-    width: '100%',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '10px',
-    marginTop: '8px',
-  },
-  emailLabel: {
-    alignSelf: 'flex-start',
-    fontSize: '13px',
-    fontWeight: 600,
-    color: '#374151',
-  },
-  emailFieldLabel: {
-    fontSize: '12px',
-    fontWeight: 400,
-    lineHeight: '12px',
-    textAlign: 'left',
-    color: 'var(--reg-muted, #6b7280)',
-  },
-  emailInput: {
-    width: '100%',
-    boxSizing: 'border-box',
-    minHeight: '18px',
-    padding: 0,
-    border: 0,
-    borderRadius: 0,
-    outline: 'none',
-    backgroundColor: 'var(--reg-field-bg)',
-    fontSize: '16px',
-    lineHeight: '18px',
-    color: 'var(--reg-text, #111827)',
-  },
-  secondaryButton: {
-    width: '100%',
-    padding: '12px 18px',
-    border: 0,
-    borderRadius: '9999px',
-    background: '#f3f4f6',
-    color: '#6b7280',
-    fontSize: '14px',
-    fontWeight: 600,
-    cursor: 'pointer',
-  },
-  successMessage: { margin: 0, color: '#15803d', fontSize: '13px' },
-  errorMessage: { margin: 0, color: '#dc2626', fontSize: '13px' },
 }

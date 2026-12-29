@@ -5,6 +5,7 @@ import { adminInsertVisit } from '../api/visits'
 import { isPendingRewardAvailable } from '../rewardAvailability'
 import { supabase } from '../../../lib/supabase'
 import AdminBadge from '../../../components/AdminBadge'
+import LoadingIndicator from '../../../components/LoadingIndicator'
 import { useFeedback } from '../../../components/feedback/feedbackContext.js'
 import { useModalFocus } from '../../../hooks/useModalFocus'
 
@@ -113,7 +114,7 @@ export default function StampCardMemberPanel({ restaurantId, spotName, totalStam
       <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4">
         {loading ? (
           <div className="flex justify-center mt-16">
-            <div className="w-8 h-8 border-4 border-gray-200 border-t-orange-500 rounded-full animate-spin" />
+            <LoadingIndicator />
           </div>
         ) : loadError ? (
           <div className="text-center mt-16">
