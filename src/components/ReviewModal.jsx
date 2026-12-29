@@ -9,7 +9,8 @@ import { Star, StarHalf, X } from '@phosphor-icons/react'
 import { getPlaceReviewCriteria } from '../domain/reviewCriteria'
 import PlaceIcon from './icons/PlaceIcon'
 import { useModalFocus } from '../hooks/useModalFocus'
-import { FieldError, InlineAlert } from './feedback/FieldError.jsx'
+import { FieldError } from './feedback/FieldError.jsx'
+import { useErrorToast } from '../hooks/useErrorToast'
 
 const DEFAULT_CRITERIA = getPlaceReviewCriteria(null)
 
@@ -35,7 +36,7 @@ function StarRow({ rating, onSelect, error }) {
   }
 
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="relative flex flex-col items-center gap-2 text-center">
       <p className="text-sm font-medium text-gray-700">이 장소는 몇 점인가요?</p>
       <div className="flex gap-2">
         {[1, 2, 3, 4, 5].map((value) => {
@@ -112,6 +113,11 @@ export default function ReviewModal({
 }) {
   const [visible, setVisible] = useState(false)
   const [closing, setClosing] = useState(false)
+  const showErrorToast = useErrorToast()
+
+  useEffect(() => {
+    showErrorToast(submitError ? '평가 전송 실패' : '', { message: submitError })
+  }, [submitError, showErrorToast])
 
   const touchStartY = useRef(null)
   const touchStartX = useRef(null)
@@ -222,7 +228,7 @@ export default function ReviewModal({
           <StarRow rating={rating} onSelect={onSelectRating} error={errors.rating} />
 
           {/* Tag chips — 2×2 centered grid */}
-          <div className="flex flex-col gap-2">
+          <div className="relative flex flex-col gap-2">
             <p className="text-sm font-medium text-gray-700">
               어떤 점이 좋았나요?{' '}
               <span className="text-gray-400 font-normal ml-1">(복수 선택 가능)</span>
@@ -260,9 +266,6 @@ export default function ReviewModal({
             </p>
             <p className="text-xs text-gray-400 text-right">{comment.length}/200</p>
           </div>
-
-          {/* Server error */}
-          {submitError && <InlineAlert title="평가 전송 실패">{submitError}</InlineAlert>}
 
           {/* Actions */}
           <div className="flex flex-col gap-2">

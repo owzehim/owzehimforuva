@@ -4,7 +4,7 @@ import { submitBugReport } from '../api/bugReportApi'
 import { BUG_REPORT_AREAS, BUG_REPORT_MAX_LENGTH } from '../domain/bugReport'
 import { useModalFocus } from '../hooks/useModalFocus'
 import { useFeedback } from './feedback/feedbackContext.js'
-import { InlineAlert } from './feedback/FieldError.jsx'
+import { useErrorToast } from '../hooks/useErrorToast'
 
 /**
  * '버그 신고' form in Settings. Stays mounted while closed, so text typed
@@ -15,12 +15,12 @@ export default function BugReportDialog({ open, onClose }) {
   const dialogRef = useRef(null)
   const [area, setArea] = useState('')
   const [description, setDescription] = useState('')
-  const [failed, setFailed] = useState(false)
+  const setError = useErrorToast()
   const [sending, setSending] = useState(false)
 
   const close = () => {
     if (sending) return
-    setFailed(false)
+    setError('')
     onClose()
   }
   const handleKeyDown = useModalFocus(dialogRef, close, { enabled: open, closeOnEscape: !sending })
@@ -30,12 +30,12 @@ export default function BugReportDialog({ open, onClose }) {
   const handleSubmit = async (event) => {
     event.preventDefault()
     if (sending || !ready) return
-    setFailed(false)
+    setError('')
     setSending(true)
     const saved = await submitBugReport({ area, description }).catch(() => false)
     setSending(false)
     if (!saved) {
-      setFailed(true)
+      setError('전송 실패. 잠시 후 다시 시도')
       return
     }
     setArea('')
@@ -107,8 +107,6 @@ export default function BugReportDialog({ open, onClose }) {
           <p id="bug-report-note" className="mt-1.5 break-keep text-xs text-gray-500 dark:text-gray-400">
             앱 버전과 기기·브라우저 종류 함께 전송
           </p>
-
-          {failed && <div className="mt-3"><InlineAlert title="전송 실패. 잠시 후 다시 시도" /></div>}
 
           <button
             type="submit"

@@ -100,7 +100,7 @@ export function useStoreReviewSummary(storeId, audience = 'public') {
           audience,
           summary: null,
           loading: false,
-          error: fetchError.message ?? '리뷰를 불러오지 못했습니다.',
+          error: '리뷰를 불러오지 못했습니다.',
         })
       } else {
         summaryCache.set(getCacheKey(storeId, audience), data)

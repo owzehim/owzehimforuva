@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import LoadingIndicator from '../LoadingIndicator'
+import { InlineAlert } from '../feedback/FieldError.jsx'
+import { useErrorToast } from '../../hooks/useErrorToast'
 
 const CHECKIN_REVIEW_REASONS = {
   quick_switch: '10분 안에 다른 매장 2곳',
@@ -21,15 +23,17 @@ function formatDate(value) {
 export default function CheckinReviewTab() {
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  // A list that did not load says so in its place; a failed action is a toast.
+  const [loadError, setLoadError] = useState('')
+  const setError = useErrorToast()
   const [view, setView] = useState('open')
   const [savingId, setSavingId] = useState(null)
 
   const load = useCallback(async () => {
-    setError('')
+    setLoadError('')
     const { data, error: loadError } = await supabase.rpc('admin_checkin_review', { p_days: 30 })
     if (loadError || !Array.isArray(data)) {
-      setError('Check-IN 기록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.')
+      setLoadError('Check-IN 기록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.')
     } else {
       setRows(data)
     }
@@ -91,11 +95,13 @@ export default function CheckinReviewTab() {
           </button>
         ))}
       </div>
-      {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      <InlineAlert title={loadError} />
       {visibleRows.length === 0 ? (
-        <p className="rounded-xl bg-white p-5 text-sm text-gray-500">
-          {view === 'open' ? '확인이 필요한 Check-IN이 없습니다.' : '검토 완료한 회원이 없습니다.'}
-        </p>
+        !loadError && (
+          <p className="rounded-xl bg-white p-5 text-sm text-gray-500">
+            {view === 'open' ? '확인이 필요한 Check-IN이 없습니다.' : '검토 완료한 회원이 없습니다.'}
+          </p>
+        )
       ) : (
         <ul className="space-y-2">
           {visibleRows.map((row) => (

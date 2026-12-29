@@ -11,6 +11,7 @@ import { useErrorToast } from './useErrorToast'
 import {
   isOtpExempt,
   validateOtpInput,
+  koreanAuthError,
   mapAuthError,
 } from '../domain/auth/authRules'
 import {
@@ -213,7 +214,7 @@ export function useLogin() {
       await clearLoginAttempt()
       clearOtpPendingEmail()
       setStep('credentials')
-      setError(mapAuthError(err.message))
+      setError(koreanAuthError(err.message))
     } finally {
       setLoading(false)
     }
@@ -245,7 +246,7 @@ export function useLogin() {
         setStep('credentials')
         setError('인증 시간이 지났습니다. 비밀번호를 다시 입력해 주세요.')
       } else {
-        setError(mapAuthError(err.message))
+        setError(koreanAuthError(err.message))
       }
     } finally {
       setLoading(false)
@@ -271,7 +272,7 @@ export function useLogin() {
         setStep('credentials')
         setError('인증 시간이 지났습니다. 비밀번호를 다시 입력해 주세요.')
       } else {
-        setError(mapAuthError(err.message))
+        setError(koreanAuthError(err.message))
       }
     } finally {
       setLoading(false)
@@ -289,7 +290,7 @@ export function useLogin() {
       setResendSuccess(true)
       setTimeout(() => setResendSuccess(false), 4000)
     } catch (err) {
-      setError(mapAuthError(err.message))
+      setError(koreanAuthError(err.message))
     } finally {
       setLoading(false)
     }
@@ -324,7 +325,7 @@ export function useLogin() {
       setResetReturnToken(returnToken)
       setResetSuccess(true)
     } catch (err) {
-      setError(mapAuthError(err.message))
+      setError(koreanAuthError(err.message))
     } finally {
       setLoading(false)
     }

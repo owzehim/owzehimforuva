@@ -17,6 +17,18 @@
 
 ---
 
+## 2026-12-29 — 서버 오류 원문 숨김, 나머지 오류 디자인 통일
+
+- **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **바꾼 파일**: `src/domain/auth/authRules.js`, `src/hooks/`의 `useLogin`·`useRegisterMember`·`useErrorToast`·`useStoreReviewSummary`, `src/lib/redemption.js`, `src/pages/`의 `RegistrationPage`·`SettingsPage`·`AdminPage`, `src/components/`의 `ReviewModal`·`UsernameDialog`·`BugReportDialog`·`GoodToKnowNotesPanel`·`feedback/FieldError`·`admin/BugReportsTab`·`admin/CheckinReviewTab`, `tests/errorMessages.test.js`
+- **무엇을**: 로그인, 회원가입(영어 화면 포함), QR 체크인, 내 정보 다운로드, 관리자 회원 수정에서 서버의 오류 코드나 영어 원문 대신 기존 안내 문구를 표시. 리뷰·한마디·버그 신고·관리자 화면의 작업 실패는 토스트로, 입력 칸 오류는 작은 빨간 글씨로 통일. 목록을 불러오지 못했을 때만 그 자리에 상자로 표시하고 "없습니다" 문구는 숨김.
+- **왜**: 드물게 `EMAIL_NOT_CONFIRMED` 같은 코드가 그대로 보일 수 있었고, 화면마다 오류 디자인이 달랐음.
+- **확인 방법**: 인터넷 연결을 끄고 버그 신고를 보내 토스트가 뜨는지 확인. 닉네임 오류가 떠도 버튼이 움직이지 않는지 확인. `npm test` 실행.
+- **배포·설정 필요 사항**: 없음(화면만 바뀜, Edge Function 배포 불필요).
+- **영향 범위 / 위험**: 오류 표시에만 영향. 되돌리려면 커밋을 revert.
+
+---
+
 ## 2026-12-29 — 오류 메시지 디자인 통일 (토스트)
 
 - **브랜치 / PR**: `dev` → `main` (PR 예정)

@@ -18,7 +18,7 @@ import { getPastelColor } from '../lib/avatarColor';
 import CaptchaChallenge from '../components/CaptchaChallenge';
 import InfoTip from '../components/InfoTip';
 import { isCaptchaEnabled } from '../lib/captcha';
-import { koreanAuthError } from '../domain/auth/authRules';
+import { englishAuthError, koreanAuthError } from '../domain/auth/authRules';
 import { checkSignupEmailConfirmation, resendConfirmationEmail, sendEmailConfirmationReturnSignal } from '../api/authRepository';
 import { watchEmailConfirmation } from '../domain/auth/emailConfirmationReturn';
 import { useModalFocus } from '../hooks/useModalFocus';
@@ -516,7 +516,10 @@ export default function RegistrationPage() {
   }, []);
 
   // Server errors arrive in English; the Korean form shows them in Korean.
-  const showRegistrationError = (text) => showErrorToast(text && language === 'ko' ? koreanAuthError(text) : text);
+  const showRegistrationError = (text, fallback) => {
+    if (!text || (language !== 'ko' && !fallback)) showErrorToast(text);
+    else showErrorToast(language === 'ko' ? koreanAuthError(text) : englishAuthError(text, fallback));
+  };
   const {
     step,
     formData,
@@ -654,7 +657,7 @@ export default function RegistrationPage() {
       setConfirmationResult('');
       setResendConfirmationMessage(language === 'ko' ? '인증 이메일을 다시 보냈습니다.' : 'The confirmation email has been sent again.');
     } catch (resendError) {
-      showErrorToast(language === 'ko' ? koreanAuthError(resendError.message) : (resendError.message || 'Could not resend the confirmation email.'));
+      showErrorToast(language === 'ko' ? koreanAuthError(resendError.message) : englishAuthError(resendError.message, 'Could not resend the confirmation email.'));
     } finally {
       setResendingConfirmation(false);
       if (isCaptchaEnabled) {
@@ -696,7 +699,7 @@ export default function RegistrationPage() {
       } else {
         showErrorToast(language === 'ko'
           ? koreanAuthError(checkError.message)
-          : (checkError.message || 'Could not check the verification status. Please try again.'));
+          : englishAuthError(checkError.message, 'Could not check the verification status. Please try again.'));
       }
     } finally {
       confirmationCheckStartedRef.current = false;

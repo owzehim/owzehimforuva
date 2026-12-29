@@ -252,7 +252,7 @@ export default function SettingsPage() {
         let message = '내 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'
         try {
           const body = await invokeError?.context?.clone?.().json()
-          if (typeof body?.message === 'string') message = body.message
+          if (hasKorean(body?.message)) message = body.message
         } catch {
           // Keep the generic message.
         }

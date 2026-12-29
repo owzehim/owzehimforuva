@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { hasKorean } from '../domain/auth/authRules'
 
 const SERVER_ERROR_MESSAGE = '서버 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.'
 
@@ -28,7 +29,7 @@ export async function logRedemption({ checkinToken, storeId }) {
       try {
         const errorBody = await error.context?.clone?.().json()
         testMode = errorBody?.testMode === true
-        if (typeof errorBody?.message === 'string' && errorBody.message !== '서버 오류가 발생했습니다.') message = errorBody.message
+        if (hasKorean(errorBody?.message) && errorBody.message !== '서버 오류가 발생했습니다.') message = errorBody.message
       } catch {
         // Non-JSON and transport errors do not establish test-account status.
       }

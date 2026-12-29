@@ -2,7 +2,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { koreanAuthError } from '../src/domain/auth/authRules.js'
+import { englishAuthError, koreanAuthError } from '../src/domain/auth/authRules.js'
 
 const read = (path) => readFileSync(path, 'utf8').replace(/\r\n/g, '\n')
 const css = read('src/index.css')
@@ -14,6 +14,26 @@ test('server errors are never shown in English by koreanAuthError', () => {
     assert.equal(koreanAuthError(message), '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.')
   }
   assert.equal(koreanAuthError('이미 한국어인 안내'), '이미 한국어인 안내')
+})
+
+test('raw error codes and server text never reach the screen', () => {
+  // mapAuthError may return the EMAIL_NOT_CONFIRMED code: only for the login step that handles it.
+  assert.equal(read('src/hooks/useLogin.js').match(/mapAuthError\(/g).length, 1)
+  assert.doesNotMatch(read('src/hooks/useLogin.js'), /setError\(mapAuthError/)
+  assert.equal(englishAuthError('Edge Function returned a non-2xx status code', 'Fallback'), 'Fallback')
+  assert.equal(englishAuthError('email rate limit exceeded', 'Fallback'), 'Too many attempts. Please wait before trying again.')
+  assert.equal(englishAuthError('Email changes are temporarily unavailable.', 'Fallback'), 'Email changes are temporarily unavailable.')
+  assert.match(read('src/lib/redemption.js'), /hasKorean\(errorBody\?\.message\)/)
+  assert.match(read('src/pages/SettingsPage.jsx'), /if \(hasKorean\(body\?\.message\)\)/)
+  assert.match(read('src/pages/AdminPage.jsx'), /if \(hasKorean\(body\?\.message\)\)/)
+})
+
+test('failed actions are toasts and box errors share one text design', () => {
+  for (const file of ['admin/BugReportsTab', 'admin/CheckinReviewTab', 'BugReportDialog', 'GoodToKnowNotesPanel', 'ReviewModal']) {
+    assert.match(read(`src/components/${file}.jsx`), /= useErrorToast\(\)/, file)
+  }
+  assert.match(read('src/components/feedback/FieldError.jsx'), /className="form-error-text absolute /)
+  assert.doesNotMatch(read('src/pages/AdminPage.jsx'), /role="alert" className="rounded-lg bg-red-50/)
 })
 
 test('note errors are in Korean', () => {
@@ -33,7 +53,7 @@ test('login and password messages are out of the layout flow', () => {
 
 test('general errors are the shared toast on every sign-in, password, sign-up and settings screen', () => {
   const hook = read('src/hooks/useErrorToast.js')
-  assert.match(hook, /text \? toast\.error\(text\) : null/)
+  assert.match(hook, /text \? toast\.error\(text, options\) : null/)
   for (const file of [
     'src/hooks/useLogin.js',
     'src/pages/RegistrationPage.jsx',
