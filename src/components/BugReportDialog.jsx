@@ -106,7 +106,7 @@ export default function BugReportDialog({ open, onClose }) {
             className="mt-2 w-full resize-none rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-base text-gray-900 outline-none focus:border-orange-500 dark:border-gray-700 dark:text-white"
           />
           <p id="bug-report-note" className="mt-1.5 break-keep text-xs text-gray-500 dark:text-gray-400">
-            {t('앱 버전과 기기·브라우저 종류 함께 전송')}
+            {t('※ 앱 버전과 기기·브라우저 종류가 함께 전송됩니다.')}
           </p>
 
           <button
