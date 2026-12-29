@@ -131,7 +131,9 @@ export default function ChangePasswordPage() {
               error={fieldError.field === 'confirm' ? fieldError.text : ''}
             />
 
-            <CaptchaChallenge onVerify={setCaptchaToken} resetKey={captchaResetKey} />
+            <div className="settings-password-captcha empty:hidden">
+              <CaptchaChallenge onVerify={setCaptchaToken} resetKey={captchaResetKey} />
+            </div>
 
             <button
               type="submit"

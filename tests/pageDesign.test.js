@@ -53,3 +53,10 @@ test('the captcha keeps its flat 300px shape on phones in landscape', () => {
     /:where\(:root\.vp-landscape\.vp-h600\) \{\s+\.captcha-widget \{\s+max-width: none;/,
   )
 })
+
+test('비밀번호 바꾸기 keeps the captcha above the button in landscape, and messages move nothing', () => {
+  const css = readFileSync('src/index.css', 'utf8')
+  assert.match(readFileSync('src/pages/ChangePasswordPage.jsx', 'utf8'), /settings-password-captcha/)
+  assert.match(css, /\.settings-password-fields > \.settings-password-captcha \{\s+position: fixed;/)
+  assert.doesNotMatch(css, /\.settings-password-message \{\s+position: static/)
+})

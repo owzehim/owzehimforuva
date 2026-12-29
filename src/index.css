@@ -1628,9 +1628,9 @@ html:not(.dark) .text-gray-400 {
     text-align: left;
   }
 
-  /* Landscape: the button is fixed in the right half, so the message stays under the fields. */
+  /* Landscape: the button is fixed in the right half, so the message hangs under the fields and moves nothing. */
   .settings-password-fields > .settings-password-message {
-    position: static !important;
+    top: calc(100% - 6px) !important; /* plus its own 12px margin */
     text-align: left !important;
   }
 
@@ -3500,6 +3500,17 @@ select {
     margin-top: calc(-40px - env(safe-area-inset-bottom, 0px));
     margin-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
     line-height: 16px;
+  }
+
+  /* 비밀번호 바꾸기: the captcha sits 12px above 변경 완료 (92px up, 36px tall), so the
+     title and the three boxes have room. The smallest phones have no room beside the boxes. */
+  @media (min-width: 601px) {
+    .settings-password-fields > .settings-password-captcha {
+      position: fixed;
+      right: calc(env(safe-area-inset-right, 0px) + var(--landscape-content-gutter));
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 54px + 38px + 36px + 12px);
+      left: calc(50vw + var(--landscape-content-gutter));
+    }
   }
 
   /* The smallest phones (568px wide): keep the box off the screen edge. */
