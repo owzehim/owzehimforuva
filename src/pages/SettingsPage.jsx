@@ -274,7 +274,7 @@ export default function SettingsPage() {
     event.preventDefault()
     setDeleteAccountError('')
     if (!deleteAccountPassword) {
-      setDeleteAccountError('확인을 위해 비밀번호를 입력하세요.')
+      setDeleteAccountError('확인을 위해 비밀번호를 입력해 주세요.')
       return
     }
 
@@ -753,7 +753,7 @@ export default function SettingsPage() {
             </button>
             <form onSubmit={handleDeleteAccount}>
               <label className="mt-4 block text-xs font-medium text-gray-700 dark:text-gray-300">
-                확인을 위해 비밀번호를 입력하세요.
+                확인을 위해 비밀번호를 입력해 주세요.
                 <input
                   type="password"
                   name="current-password"

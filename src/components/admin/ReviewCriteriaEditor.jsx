@@ -58,7 +58,7 @@ function IconPicker({ title, current, onPick, onClose }) {
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
           {results.length === 0 ? (
-            <p className="py-10 text-center text-sm text-gray-400">찾는 아이콘이 없습니다. 영어로도 검색해 보세요.</p>
+            <p className="py-10 text-center text-sm text-gray-400">찾는 아이콘이 없습니다. 영어로도 검색해 주세요.</p>
           ) : (
             <div className="grid grid-cols-7 gap-2">
               {results.slice(0, limit).map((name) => {

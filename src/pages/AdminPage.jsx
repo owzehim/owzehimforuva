@@ -201,7 +201,7 @@ function TimeInput({ id, value, onChange, className = '' }) {
       />
       {error && (
         <p id={errorId} role="alert" className="text-xs text-red-600 dark:text-red-400 mt-1">
-          올바른 시간 형식을 입력하세요 (예: 14:30)
+          올바른 시간 형식을 입력해 주세요 (예: 14:30)
         </p>
       )}
     </div>
@@ -793,7 +793,7 @@ function ReportsTab() {
             <header className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
               <div>
                 <h3 id="report-email-title" className="font-semibold text-gray-900">이메일 미리보기 및 수정</h3>
-                <p className="mt-1 text-xs text-gray-500">내용을 확인하고 필요한 문구를 수정한 뒤 보내세요.</p>
+                <p className="mt-1 text-xs text-gray-500">내용을 확인하고 필요한 문구를 수정한 뒤 보내 주세요.</p>
               </div>
               <button type="button" onClick={() => setNoticeDraft(null)} aria-label="닫기" className="rounded-lg px-3 py-2 text-gray-500 hover:bg-gray-100">닫기</button>
             </header>
@@ -1766,7 +1766,7 @@ function EventForm({
           key={richEditorKey}
           value={form.description}
           onChange={(v) => setForm((f) => ({ ...f, description: v }))}
-          placeholder="내용을 입력하세요"
+          placeholder="내용 입력"
           rows={3}
         />
       </div>
@@ -1777,7 +1777,7 @@ function EventForm({
           key={richEditorKey + 50}
           value={form.location}
           onChange={(v) => setForm((f) => ({ ...f, location: v }))}
-          placeholder="장소를 입력하세요"
+          placeholder="장소 입력"
           rows={2}
         />
       </div>
@@ -1789,7 +1789,7 @@ function EventForm({
           onChange={(e) =>
             setForm((f) => ({ ...f, location_description: e.target.value }))
           }
-          placeholder="장소 description을 입력하세요"
+          placeholder="장소 description 입력"
           rows={2}
           className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm"
         />
@@ -2944,7 +2944,7 @@ function RestaurantForm({
       )
     })}
   </div>
-  <p className="mt-1 text-xs text-gray-400">켜진 뒤, 채울 별 개수를 선택하세요.</p>
+  <p className="mt-1 text-xs text-gray-400">켜진 뒤, 채울 별 개수 선택</p>
 </div>
 
 <ReviewBoxSettings form={form} setForm={setForm} onOpenScrapEditor={onOpenScrapEditor} />

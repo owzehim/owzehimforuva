@@ -215,7 +215,7 @@ const translations = {
     passwordMismatch: '비밀번호가 일치하지 않습니다',
     checkEmail: '이메일 확인',
     emailSent: '확인 링크를 다음 주소로 보냈습니다',
-    verifyEmail: '해당 이메일을 열고 주소를 확인한 뒤 다시 로그인하세요.',
+    verifyEmail: '해당 이메일을 열고 주소를 확인한 뒤 다시 로그인해 주세요.',
     existingAccountHint: '이미 가입된 주소라면 메일이 발송되지 않습니다. 로그인하거나 로그인 화면에서 비밀번호를 재설정해 주세요.',
     goToLogin: '로그인으로 이동',
     alreadyHaveAccount: '이미 계정이 있으신가요?',
@@ -786,7 +786,7 @@ export default function RegistrationPage() {
         : (language === 'ko' ? '이메일 인증을 완료하지 못했습니다.' : 'Email verification could not be completed.');
       const resultMessage = isConfirmationSuccess
         ? (language === 'ko' ? '홈 화면에서 로그인을 진행해 주세요' : 'Go to the home screen to log in')
-        : (language === 'ko' ? '이메일 주소를 확인하고 인증 링크를 다시 받아보세요.' : 'Check your email address and request a new confirmation link.');
+        : (language === 'ko' ? '이메일 주소를 확인하고 인증 링크를 다시 받아 주세요.' : 'Check your email address and request a new confirmation link.');
 
       return (
         <div className={`phone-app-shell viewport-height-shell registration-page-enter registration-email-result-page result-page ${isConfirmationSuccess ? '' : 'result-page-form '}login-button-anchor`} style={{ ...s.page, height: '100svh', overflowY: 'auto', boxSizing: 'border-box', padding: '0 16px', fontFamily: 'var(--font-app)', '--login-button-offset': isCaptchaEnabled ? '205px' : '120px' }}>
