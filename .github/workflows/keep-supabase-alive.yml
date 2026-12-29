@@ -1,7 +1,10 @@
 name: Keep Supabase Alive
 on:
   schedule:
-    - cron: '0 12 * * 1,4'
+    # Supabase pauses Free projects without a few database requests every day.
+    # Twice a week was too little: DEV was paused in December 2026 although every ping had succeeded.
+    # Off the full hour, because GitHub delays or drops scheduled runs at busy times.
+    - cron: '23 */4 * * *'
   workflow_dispatch: {}
 
 permissions: {}
