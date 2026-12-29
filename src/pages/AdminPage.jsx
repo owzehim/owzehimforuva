@@ -342,6 +342,10 @@ function ReportsTab() {
   // A list that did not load says so in its place; a failed action is a toast.
   const [loadError, setLoadError] = useState('')
   const setError = useErrorToast()
+
+  // With a list already on screen the box would push it down, so it is a toast.
+  const loadErrorToast = items.length > 0 ? loadError : ''
+  useEffect(() => { setError(loadErrorToast) }, [loadErrorToast, setError])
   const [noticeStatus, setNoticeStatus] = useState({})
   const [sendingNotice, setSendingNotice] = useState({})
   const [noticeDraft, setNoticeDraft] = useState(null)
@@ -643,9 +647,8 @@ function ReportsTab() {
           </button>
         ))}
       </div>
-      <InlineAlert title={loadError} />
       {visibleItems.length === 0 ? (
-        !loadError && (
+        loadError && items.length === 0 ? <InlineAlert title={loadError} /> : (
           <p className="rounded-xl bg-white p-5 text-sm text-gray-500">
             {reportView === 'open' ? '검토가 필요한 신고가 없습니다.' : '완료된 신고가 없습니다.'}
           </p>
@@ -1277,7 +1280,7 @@ function MembersTab() {
   const [members, setMembers] = useState([])
   const [loading, setLoading] = useState(true)
   const [adminUserIds, setAdminUserIds] = useState(() => new Set())
-  const [adminListError, setAdminListError] = useState(false)
+  const showErrorToast = useErrorToast()
   const [memberView, setMemberView] = useState('admin')
   const [showForm, setShowForm] = useState(false)
   const [editTarget, setEditTarget] = useState(null)
@@ -1315,7 +1318,7 @@ function MembersTab() {
 
     const { data: adminIds, error: adminIdsError } = await supabase.rpc('admin_list_admin_user_ids')
     if (adminIdsError) console.error('admin list error:', adminIdsError)
-    setAdminListError(Boolean(adminIdsError))
+    showErrorToast(adminIdsError ? '관리자 목록을 불러오지 못했습니다.' : '')
     setAdminUserIds(new Set((adminIds || []).map((row) => (typeof row === 'string' ? row : row?.admin_list_admin_user_ids)).filter(Boolean)))
 
     setMembers(data || [])
@@ -1429,9 +1432,6 @@ function MembersTab() {
           </button>
         ))}
       </div>
-      {adminListError && (
-        <InlineAlert title="관리자 목록을 불러오지 못했습니다." />
-      )}
 
       {loading ? (
         <div className="flex min-h-[40vh] items-center justify-center"><LoadingIndicator /></div>

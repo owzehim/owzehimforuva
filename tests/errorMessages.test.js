@@ -36,6 +36,14 @@ test('failed actions are toasts and box errors share one text design', () => {
   assert.doesNotMatch(read('src/pages/AdminPage.jsx'), /role="alert" className="rounded-lg bg-red-50/)
 })
 
+test('a load error never pushes a list, a card or the buttons under the captcha', () => {
+  for (const file of ['src/components/admin/BugReportsTab.jsx', 'src/components/admin/CheckinReviewTab.jsx', 'src/pages/AdminPage.jsx', 'src/components/GoodToKnowNotesPanel.jsx']) {
+    assert.match(read(file), /const loadErrorToast = \w+\.length > 0 \? loadError : ''/, file)
+    assert.match(read(file), /loadError && \w+\.length === 0 \?/, file)
+  }
+  assert.match(read('src/components/CaptchaChallenge.jsx'), /loadFailed && !reserveSpace \? loadFailedText : ''/)
+})
+
 test('note errors are in Korean', () => {
   const panel = read('src/components/GoodToKnowNotesPanel.jsx')
   const body = panel.slice(panel.indexOf('function errorMessage'), panel.indexOf('function NoteAuthorPhoto'))

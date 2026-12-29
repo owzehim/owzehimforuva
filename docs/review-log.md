@@ -17,6 +17,18 @@
 
 ---
 
+## 2026-12-29 — 불러오기 오류도 다른 내용을 밀지 않도록 수정
+
+- **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **바꾼 파일**: `src/components/CaptchaChallenge.jsx`, `src/components/GoodToKnowNotesPanel.jsx`, `src/components/admin/BugReportsTab.jsx`, `src/components/admin/CheckinReviewTab.jsx`, `src/pages/AdminPage.jsx`, `tests/errorMessages.test.js`
+- **무엇을**: 목록이 이미 보이는 상태에서 새로고침에 실패하면 토스트로 표시하고, 목록이 비어 있으면 "없습니다" 문구 자리에 오류 상자를 표시. 회원탈퇴 창과 가입 이메일 확인 화면의 자동 확인 불러오기 오류도 토스트로 변경.
+- **왜**: 오류가 뜰 때 목록이나 버튼이 아래로 밀릴 수 있었음.
+- **확인 방법**: 관리자 신고 목록을 연 뒤 인터넷 연결을 끄고 새로고침을 눌러 목록이 움직이지 않는지 확인. `npm test` 실행.
+- **배포·설정 필요 사항**: 없음(화면만 바뀜, Edge Function 배포 불필요).
+- **영향 범위 / 위험**: 오류 표시에만 영향. 되돌리려면 커밋을 revert.
+
+---
+
 ## 2026-12-29 — 닉네임 변경 창의 오류와 버튼 간격 확대
 
 - **브랜치 / PR**: `dev` → `main` (PR 예정)

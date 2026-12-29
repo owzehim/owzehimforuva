@@ -20,6 +20,10 @@ export default function BugReportsTab() {
   // A list that did not load says so in its place; a failed action is a toast.
   const [loadError, setLoadError] = useState('')
   const setError = useErrorToast()
+
+  // With a list already on screen the box would push it down, so it is a toast.
+  const loadErrorToast = rows.length > 0 ? loadError : ''
+  useEffect(() => { setError(loadErrorToast) }, [loadErrorToast, setError])
   const [view, setView] = useState('open')
   const [savingId, setSavingId] = useState(null)
 
@@ -95,9 +99,8 @@ export default function BugReportsTab() {
           </button>
         ))}
       </div>
-      <InlineAlert title={loadError} />
       {visibleRows.length === 0 ? (
-        !loadError && (
+        loadError && rows.length === 0 ? <InlineAlert title={loadError} /> : (
           <p className="rounded-xl bg-white p-5 text-sm text-gray-500">
             {view === 'open' ? '검토가 필요한 신고가 없습니다.' : '완료된 신고가 없습니다.'}
           </p>
