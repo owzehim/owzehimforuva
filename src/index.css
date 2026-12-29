@@ -1082,26 +1082,19 @@ html:not(.dark) .text-gray-400 {
   }
 
   .spot-card-landscape-review-box .spot-card-landscape-speech-bubble {
-    width: min(86%, clamp(170px, 68dvh, 320px));
+    width: min(100%, clamp(170px, 68dvh, 320px));
     margin-left: auto;
     margin-right: auto;
   }
 
   .spot-card-landscape-review-box .spot-card-landscape-speech-overlay {
-    padding-left: clamp(14px, 3vw, 26px) !important;
-    padding-right: clamp(14px, 3vw, 26px) !important;
+    padding-left: 6px !important;
+    padding-right: 6px !important;
   }
 
   .spot-card-landscape-review-box .spot-card-landscape-speech-text {
-    display: -webkit-box !important;
-    overflow: hidden !important;
     font-size: clamp(8px, 2.8dvh, 12px) !important;
     line-height: 1.1 !important;
-    text-overflow: ellipsis;
-    -webkit-box-orient: vertical !important;
-    -webkit-line-clamp: 2 !important;
-    line-clamp: 2;
-    overflow-wrap: anywhere;
   }
 
   .spot-card-landscape-review-box .spot-card-review-guide-content {
