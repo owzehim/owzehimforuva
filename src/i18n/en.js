@@ -244,8 +244,8 @@ export const ENGLISH = {
   '유효하지 않은 항목이 포함되어 있습니다.': 'One of the selected options is invalid.',
   // src/domain/reviewTypes.js
   '음식이 맛있어요': 'Great food',
-  '사장님이 친절해요': 'Friendly staff',
-  '분위기가 좋아요': 'Nice atmosphere',
+  '사장님이 친절해요': 'Kind staff',
+  '분위기가 좋아요': 'Nice vibe',
   '가성비가 좋아요': 'Good value',
   // src/features/stampCard/api/rewards.js
   '리워드 사용 처리에 실패했습니다.': "Couldn't use the reward.",
