@@ -57,7 +57,8 @@ export default function UsernameDialog({ value, onChange, error, saving, onSave,
           />
           <FieldError id="username-dialog-error">{error}</FieldError>
           </div>
-          <div className="mt-5 flex gap-2.5">
+          {/* Room for the longest error: two lines, then a clear gap. */}
+          <div className="mt-14 flex gap-2.5">
             <button type="button" onClick={close} disabled={saving} className={`${buttonClass} bg-gray-100 text-gray-900 active:bg-gray-200 dark:bg-[#2c2c2e] dark:text-white`}>
               취소
             </button>
