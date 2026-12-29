@@ -726,6 +726,30 @@ function viewportKey() {
 // card eases to its new height. The sheet itself never replays its entrance.
 const CONTENT_FADE_MS = 150
 
+const SPEECH_BUBBLE_ORANGE = '#f97316'
+const speechBubblePiece = (edge, height) => {
+  const mask = `url(/spotcard-speech-bubble.png) ${edge} / 100% auto no-repeat`
+  return { aspectRatio: `3435 / ${height}`, backgroundColor: SPEECH_BUBBLE_ORANGE, mask, WebkitMask: mask }
+}
+
+// The bubble picture (3435 x 612) is cut at row 304, where both sides are straight.
+// A longer review adds height there, so the corners and the tail keep their shape.
+function SpeechBubbleShape() {
+  return (
+    <div aria-hidden="true" className="col-start-1 row-start-1 flex w-[97.5%] select-none flex-col">
+      <div className="shrink-0" style={speechBubblePiece('top', 304)} />
+      <div className="relative grow">
+        {/* 1px over each piece, so no hairline shows between them */}
+        <div
+          className="absolute -inset-y-px"
+          style={{ left: '3.44%', right: '0.88%', backgroundColor: SPEECH_BUBBLE_ORANGE }}
+        />
+      </div>
+      <div className="shrink-0" style={speechBubblePiece('bottom', 308)} />
+    </div>
+  )
+}
+
 export function SpotCard(props) {
   const { selected } = props
   const [shownSpot, setShownSpot] = useState(selected)
@@ -1442,31 +1466,15 @@ function SpotCardSheet({
         )}
       </div>
       {selected.one_line_review && (
-        <div className="spot-card-landscape-speech-bubble relative w-full">
+        <div className="spot-card-landscape-speech-bubble relative grid w-full">
+          <SpeechBubbleShape />
           <div
-            aria-hidden="true"
-            className="block w-[97.5%] origin-left select-none"
-            style={{
-              aspectRatio: '3435 / 612',
-              backgroundColor: '#f97316',
-              mask: 'url(/spotcard-speech-bubble.png) center / contain no-repeat',
-              WebkitMask:
-                'url(/spotcard-speech-bubble.png) center / contain no-repeat',
-            }}
-          />
-          <div
-            className="spot-card-landscape-speech-overlay absolute flex items-center justify-center px-6 sm:px-8 md:px-10"
-            style={{
-              left: '8%',
-              right: '8%',
-              top: '10%',
-              bottom: '15%',
-              overflow: 'hidden',
-            }}
+            className="spot-card-landscape-speech-overlay relative col-start-1 row-start-1 flex min-w-0 items-center justify-center px-6 sm:px-8 md:px-10"
+            style={{ margin: '1.74% 8% 2.6%' }}
           >
             <RichText
               text={selected.one_line_review}
-              className="spot-card-landscape-speech-text block max-w-full break-keep text-center text-[clamp(12px,3.2vw,16px)] font-semibold leading-tight text-white"
+              className="spot-card-landscape-speech-text block max-w-full break-keep py-[3px] text-center text-[clamp(12px,3.2vw,16px)] font-semibold leading-tight text-white [overflow-wrap:anywhere]"
             />
           </div>
         </div>
