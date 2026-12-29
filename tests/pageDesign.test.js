@@ -30,3 +30,8 @@ test('email result screens share one layout, with dark mode', () => {
   }
   assert.match(page('EmailConfirmedPage'), /dark:bg-\[#121212\]/)
 })
+
+test('the scan page back arrow stays dark on its always-white screens', () => {
+  assert.match(page('ScanPage'), /isLoading && darkMode \? 'text-\[#c7c7cc\]' : 'text-\[#374151\]'/)
+  assert.doesNotMatch(page('ScanPage'), /dark:text-\[#c7c7cc\]/)
+})
