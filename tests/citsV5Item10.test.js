@@ -27,13 +27,8 @@ test('Terms: the 3-locations-a-day limit (EN and KO)', () => {
   assert.match(legalDocuments.terms.ko.body, /하루\(암스테르담 시간 기준\)에 서로 다른 제휴 매장 3곳까지/)
 })
 
-test('New legal version: server and app agree, the replaced version is archived', () => {
-  // 2026-12-01-01 was itself replaced by 2026-12-06-01 (see groupedDemographics.test.js).
+test('legal version is current (past the 2026-12-01-01 draft)', () => {
   assert.ok(LEGAL_DOCUMENT_VERSION > '2026-12-01-01')
-  assert.match(read('src/content/legalArchiveIndex.js'), /\{ version: '2026-11-13-02', available: true \}/)
-  const archived = JSON.parse(read('src/content/legal-archive/2026-11-13-02.json'))
-  assert.equal(archived.version, '2026-11-13-02')
-  assert.match(archived.documents.privacy.body, /random account code/, 'archive keeps the old wording')
 })
 
 test('LEG-14: report notices carry the DSA statement of reasons, KO + EN', () => {

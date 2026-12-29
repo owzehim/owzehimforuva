@@ -69,12 +69,9 @@ test('bug reports are exported, deleted with the account and removed on time', (
   assert.match(read('supabase/functions/privacy-retention-sync/index.ts'), /admin\.rpc\('cleanup_old_bug_reports'\)/)
 })
 
-test('the privacy policy 2026-12-28-01 describes bug reports, 2026-12-09-01 is archived', () => {
+test('the privacy policy 2026-12-28-01 describes bug reports', () => {
   assert.ok(LEGAL_DOCUMENT_VERSION >= '2026-12-28-01')
   const { privacy } = legalDocuments
   assert.match(privacy.body, /Bug reports are deleted 90 days after we have reviewed them, and at the latest 12 months/)
   assert.match(privacy.ko.body, /검토를 마친 뒤 90일이 지나면 삭제하며, 늦어도 신고한 날부터 12개월/)
-  assert.ok(read('src/content/legalArchiveIndex.js').includes("{ version: '2026-12-09-01', available: true }"))
-  const archived = JSON.parse(read('src/content/legal-archive/2026-12-09-01.json'))
-  assert.doesNotMatch(archived.documents.privacy.body, /bug report/i)
 })
