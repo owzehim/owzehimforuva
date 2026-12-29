@@ -17,6 +17,18 @@
 
 ---
 
+## 2026-12-29 — 로그인·비밀번호 재설정·회원가입·약관 화면에도 반투명 설정 버튼 적용
+
+- **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **바꾼 파일**: `src/components/GlassSettings.jsx`, `src/components/LanguageToggle.jsx`, `src/components/LanguageButton.jsx`(삭제), `src/pages/LoginPage.jsx`, `src/pages/RegistrationPage.jsx`, `src/pages/LegalPage.jsx`, `src/pages/LegalConsentPage.jsx`, `src/index.css`, `tests/language.test.js`, `tests/leg16Accessibility.test.js`
+- **무엇을**: 로그인, 비밀번호 재설정, 회원가입, 약관, 약관 동의 화면의 오른쪽 위에 소개 화면과 같은 설정 버튼(언어, 화면 모드)을 넣음. 기존 언어 버튼을 대신하며, 비밀번호 재설정 화면에는 새로 생김.
+- **바뀐 동작**: 약관 화면의 언어 버튼은 그 화면만 바꿨지만, 이제 앱 전체 언어를 바꿈. 링크의 `?lang=`으로 열린 언어는 버튼을 누르기 전까지 그대로 유지됨.
+- **함께 고친 것**: 로그인 화면을 가로로 돌리면 로고 영역이 언어 버튼을 덮어 눌리지 않던 문제.
+- **왜**: 운영자 요청. 로그인 전 화면의 버튼을 하나로 통일함.
+- **확인 방법**: 각 화면을 세로와 가로로 열어 언어와 화면 모드를 바꿔 보고, 회원가입 중에는 입력한 내용이 남아 있는지 확인. `npm test` 실행.
+- **배포·설정 필요 사항**: 없음. 새 문구 없음.
+- **영향 범위 / 위험**: 위 화면의 오른쪽 위 버튼에만 영향. 되돌리려면 커밋을 revert.
+
 ## 2026-12-29 — 소개 화면의 언어 버튼을 반투명 설정 버튼으로 변경
 
 - **브랜치 / PR**: `dev` → `main` (PR 예정)

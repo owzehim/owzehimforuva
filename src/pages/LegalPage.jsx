@@ -3,7 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CaretLeft } from '@phosphor-icons/react'
 import { LEGAL_DOCUMENT_VERSION, legalDocuments } from '../content/legalDocuments'
 import { useDocumentLanguage } from '../hooks/useDocumentLanguage'
-import { getLanguage } from '../lib/language'
+import { getLanguage, setLanguage } from '../lib/language'
+import GlassSettings from '../components/GlassSettings'
 import ThirdPartyLicensesPage from './ThirdPartyLicensesPage'
 import { LEGAL_ARCHIVE, loadArchivedLegalVersion } from '../content/legalArchiveIndex'
 
@@ -12,10 +13,15 @@ const documentKeys = ['terms', 'privacy', 'community']
 export default function LegalPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const [language, setLanguage] = useState(() => (
+  // A link can open the documents in another language than the app (?lang=).
+  const [language, setPageLanguage] = useState(() => (
     ['ko', 'en'].includes(searchParams.get('lang')) ? searchParams.get('lang') : getLanguage()
   ))
   useDocumentLanguage(language)
+  const changeLanguage = (next) => {
+    setPageLanguage(next)
+    setLanguage(next)
+  }
   const [activeKey, setActiveKey] = useState('terms')
   const [showLicenses, setShowLicenses] = useState(false)
   // LEG-05: earlier versions. null = current documents.
@@ -72,14 +78,6 @@ export default function LegalPage() {
         >
           <CaretLeft size={24} weight="bold" />
         </button>
-        <button
-          type="button"
-          onClick={() => setLanguage((current) => current === 'ko' ? 'en' : 'ko')}
-          className="fixed right-8 z-20 flex h-9 min-w-[72px] items-center justify-center rounded-full border border-gray-200 bg-white px-3 text-[13px] font-semibold text-[#374151] dark:border-[#2c2c2e] dark:bg-[#121212] dark:text-[#c7c7cc]"
-          style={{ top: 'calc(env(safe-area-inset-top) + 10px)' }}
-        >
-          {language === 'ko' ? 'English' : '한국어'}
-        </button>
         <div className="mx-auto max-w-3xl" style={{ height: 'calc(env(safe-area-inset-top) + 56px)' }} />
         <nav
           aria-label={language === 'ko' ? '법률 문서' : 'Legal documents'}
@@ -134,6 +132,7 @@ export default function LegalPage() {
           </button>
         </nav>
       </header>
+      <GlassSettings plain language={language} onLanguageChange={changeLanguage} />
 
       {showLicenses ? (
         <ThirdPartyLicensesPage embedded languageOverride={language} />

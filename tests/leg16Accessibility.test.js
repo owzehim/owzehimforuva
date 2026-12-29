@@ -30,6 +30,13 @@ test('pages with a language switch announce the language', () => {
   assert.match(read('src/lib/language.js'), /store\(language\)\s+document\.documentElement\.lang = language/)
 })
 
+test('login, sign-up and terms screens share the settings button', () => {
+  assert.match(read('src/pages/LoginPage.jsx'), /step === 'credentials' \|\| step === 'forgot'\) && <GlassSettings plain \/>/)
+  assert.equal(read('src/pages/RegistrationPage.jsx').match(/<GlassSettings plain \/>/g)?.length, 3)
+  assert.match(read('src/pages/LegalConsentPage.jsx'), /<GlassSettings plain \/>/)
+  assert.match(read('src/pages/LegalPage.jsx'), /<GlassSettings plain language=\{language\} onLanguageChange=\{changeLanguage\} \/>/)
+})
+
 test('light-mode helper text keeps enough contrast', () => {
   assert.match(read('src/index.css').replace(/\r\n/g, '\n'), /html:not\(\.dark\) \.text-gray-400 \{\n {2}color: #6b7280;/)
 })

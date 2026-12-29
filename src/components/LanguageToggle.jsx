@@ -6,9 +6,13 @@ const OPTIONS = [
   { value: 'en', label: 'English' },
 ]
 
-/** The app language in Settings, in the same style as ThemeToggle. */
-export default function LanguageToggle() {
-  const language = useLanguage()
+/**
+ * The app language, in the same style as ThemeToggle. value and onChange: for a
+ * page that can show another language than the app (the legal documents).
+ */
+export default function LanguageToggle({ value: shown, onChange = setLanguage }) {
+  const appLanguage = useLanguage()
+  const language = shown ?? appLanguage
 
   return (
     <div className="grid grid-cols-2 gap-1 rounded-full border border-gray-200 bg-gray-100 p-1 dark:border-gray-700 dark:bg-gray-900">
@@ -19,7 +23,7 @@ export default function LanguageToggle() {
             key={value}
             type="button"
             lang={value}
-            onClick={() => setLanguage(value)}
+            onClick={() => onChange(value)}
             className={
               'flex h-9 items-center justify-center rounded-full text-xs font-semibold transition-colors ' +
               (active

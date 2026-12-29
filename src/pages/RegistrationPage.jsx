@@ -24,7 +24,8 @@ import { checkSignupEmailConfirmation, resendConfirmationEmail, sendEmailConfirm
 import { watchEmailConfirmation } from '../domain/auth/emailConfirmationReturn';
 import { useModalFocus } from '../hooks/useModalFocus';
 import { focusHeading } from '../lib/focusHeading';
-import { setLanguage, t as translateText, useLanguage } from '../lib/language';
+import { t as translateText, useLanguage } from '../lib/language';
+import GlassSettings from '../components/GlassSettings';
 
 const isMobileChromeBrowser = typeof navigator !== 'undefined'
   && /(?:Chrome|CriOS)\//.test(navigator.userAgent)
@@ -430,7 +431,7 @@ function KeyedTypeaheadSelect({ name, value, onChange, labels }) {
 
 export default function RegistrationPage() {
   const navigate = useNavigate();
-  // The switch on this screen changes the language of the whole app.
+  // The settings button on this screen changes the language of the whole app.
   const language = useLanguage();
   const [viewportOrientation, setViewportOrientation] = useState(() => (
     typeof window !== 'undefined' && viewportMatches({ orientation: 'portrait' })
@@ -873,13 +874,8 @@ export default function RegistrationPage() {
           >
             <CaretLeft size={24} weight="bold" />
           </button>
-          <button
-            onClick={() => setLanguage(language === 'en' ? 'ko' : 'en')}
-            style={s.languageToggle}
-          >
-            {language === 'en' ? '한국어' : 'English'}
-          </button>
         </div>
+        <GlassSettings plain />
         <div className="registration-email-card" style={s.emailCard}>
           <div className="registration-email-intro" style={{ textAlign: 'center', marginBottom: '22px' }}>
             <div className="registration-email-icon" style={s.emailIcon}>
@@ -942,14 +938,8 @@ export default function RegistrationPage() {
           >
             <CaretLeft size={24} weight="bold" />
           </button>
-          <button
-            type="button"
-            onClick={() => setLanguage(language === 'en' ? 'ko' : 'en')}
-            style={s.languageToggle}
-          >
-            {language === 'en' ? '한국어' : 'English'}
-          </button>
         </div>
+        <GlassSettings plain />
         <div className="registration-captcha-card" style={s.emailCard}>
           <div className="registration-captcha-intro" style={{ textAlign: 'center', marginBottom: '22px' }}>
             <div className="registration-captcha-icon" style={s.emailIcon}>
@@ -991,7 +981,7 @@ export default function RegistrationPage() {
       }}
     >
       <style>{registrationMotionCss}</style>
-      {/* Top Bar with Back Button and Language Toggle */}
+      {/* Top bar with back and settings buttons */}
       <div className="registration-top-bar" style={s.topBar}>
         <button
           type="button"
@@ -1002,13 +992,8 @@ export default function RegistrationPage() {
         >
           <CaretLeft size={24} weight="bold" />
         </button>
-        <button
-          onClick={() => setLanguage(language === 'en' ? 'ko' : 'en')}
-          style={s.languageToggle}
-        >
-            {language === 'en' ? '한국어' : 'English'}
-        </button>
       </div>
+      <GlassSettings plain />
 
       <input
         ref={fileInputRef}
@@ -1910,21 +1895,6 @@ const s = {
     justifyContent: 'center',
     width: '44px',
     height: '44px',
-  },
-  languageToggle: {
-    position: 'fixed',
-    right: '32px',
-    top: 'calc(env(safe-area-inset-top) + 10px)',
-    minWidth: '72px',
-    height: '36px',
-    padding: '0 12px',
-    borderRadius: '9999px',
-    border: '1px solid var(--reg-soft-border)',
-    backgroundColor: 'var(--reg-card-bg)',
-    color: 'var(--reg-subtext)',
-    fontSize: '13px',
-    fontWeight: 600,
-    cursor: 'pointer',
   },
   header: {
     width: '100%',

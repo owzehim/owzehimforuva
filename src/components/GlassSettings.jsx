@@ -5,11 +5,13 @@ import ThemeToggle from './ThemeToggle'
 import { t } from '../lib/language'
 
 /**
- * Settings on the intro screen, before login: a see-through button over the
- * photos that grows into the language and screen mode choices of the settings
- * page. Closes with the same button, a tap outside, or Esc.
+ * Settings on the screens outside the app's own settings page: a see-through button that grows into
+ * the language and screen mode choices of the settings page. Closes with the
+ * same button, a tap outside, or Esc. plain: for the login, sign-up and terms
+ * screens, which have a plain background instead of photos. language and
+ * onLanguageChange: see LanguageToggle.
  */
-export default function GlassSettings() {
+export default function GlassSettings({ plain = false, language, onLanguageChange }) {
   const [open, setOpen] = useState(false)
   const boxRef = useRef(null)
 
@@ -31,7 +33,7 @@ export default function GlassSettings() {
 
   const Icon = open ? X : Gear
   return (
-    <div ref={boxRef} className={`glass-settings${open ? ' is-open' : ''}`}>
+    <div ref={boxRef} className={`glass-settings${plain ? ' is-plain' : ''}${open ? ' is-open' : ''}`}>
       <button
         type="button"
         className="glass-settings-button"
@@ -43,7 +45,7 @@ export default function GlassSettings() {
         <Icon size={open ? 18 : 22} aria-hidden="true" />
       </button>
       <div id="glass-settings-options" className="glass-settings-options" inert={!open}>
-        <div role="group" aria-label={t('언어')}><LanguageToggle /></div>
+        <div role="group" aria-label={t('언어')}><LanguageToggle value={language} onChange={onLanguageChange} /></div>
         <div role="group" aria-label={t('화면 모드')}><ThemeToggle /></div>
       </div>
     </div>
