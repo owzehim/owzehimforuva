@@ -35,3 +35,12 @@ test('the scan page back arrow stays dark on its always-white screens', () => {
   assert.match(page('ScanPage'), /isLoading && darkMode \? 'text-\[#c7c7cc\]' : 'text-\[#374151\]'/)
   assert.doesNotMatch(page('ScanPage'), /dark:text-\[#c7c7cc\]/)
 })
+
+test('failed email screens stay in one column in a desktop window', () => {
+  const css = readFileSync('src/index.css', 'utf8')
+  const start = css.indexOf(':where(:root.vp-landscape.vp-desktop) {')
+  assert.notEqual(start, -1)
+  const rule = css.slice(start, start + 600)
+  assert.match(rule, /\.registration-email-result-failure,\s+\.email-confirmed-panel\.email-confirmed-error \{/)
+  assert.match(rule, /display: block !important/)
+})

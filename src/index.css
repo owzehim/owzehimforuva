@@ -3470,6 +3470,51 @@ select {
   }
 }
 
+/* A desktop window has room for the buttons under the email box, so the failed
+   screens stay in one column there. Phones on their side keep the two columns. */
+:where(:root.vp-landscape.vp-desktop) {
+  /* A very short window scrolls instead of cutting the buttons off. */
+  .registration-email-result-page {
+    overflow-y: auto !important;
+  }
+
+  .registration-email-result-failure,
+  .email-confirmed-panel.email-confirmed-error {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: 384px !important;
+  }
+
+  .registration-email-result-failure .registration-email-result-info,
+  .email-confirmed-error .email-confirmed-info {
+    width: 100% !important;
+  }
+
+  .registration-email-result-failure .result-actions,
+  .email-confirmed-error .result-actions {
+    position: relative !important;
+    bottom: auto !important;
+    width: 100% !important;
+    gap: 12px !important;
+    margin-top: 56px !important;
+  }
+
+  .result-page .registration-email-result-failure .result-actions > button,
+  .result-page .email-confirmed-error .result-actions > button {
+    width: 100% !important;
+    height: 45px !important;
+    padding: 0 12px !important;
+    font-size: 14px !important;
+  }
+
+  .result-page .registration-email-result-failure .result-actions > .result-primary,
+  .result-page .email-confirmed-error .result-actions > .result-primary {
+    height: 48px !important;
+    font-size: 16px !important;
+  }
+}
+
 /* Phone browser tab, portrait: 로그인 sits at the same place on the public page and
    the login screen. The public button starts --login-button-lift above the space
    under the tabs (62px tabs + the gap in PublicPage + 48px button). That space grows to lift the button and the
