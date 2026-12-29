@@ -12,6 +12,7 @@ import { legalDocuments } from '../content/legalDocuments'
 import { hasAdminRole } from '../lib/adminRoles'
 import AdminBadge from '../components/AdminBadge'
 import { useModalFocus } from '../hooks/useModalFocus'
+import { useErrorToast } from '../hooks/useErrorToast'
 import { deleteAccountWithPassword } from '../api/authRepository'
 import CaptchaChallenge from '../components/CaptchaChallenge'
 import BugReportDialog from '../components/BugReportDialog'
@@ -99,22 +100,30 @@ async function getCroppedImgAsBlob(imageSrc, pixelCrop) {
 
 // ─── Page component ───────────────────────────────────────────────────────────
 
+// Scrolls only when part of the message is outside a short window.
+const showWholeMessage = (node) => node?.scrollIntoView({ block: 'nearest' })
+
 export default function SettingsPage() {
   const navigate = useNavigate()
   const [member, setMember] = useState(null)
   const [loading, setLoading] = useState(true)
   const [uploading, setUploading] = useState(false)
-  const [error, setError] = useState('')
+  const setError = useErrorToast()
   const [deleteAccountOpen, setDeleteAccountOpen] = useState(false)
   const [exportingData, setExportingData] = useState(false)
-  const [exportDataError, setExportDataError] = useState('')
   const [privacyPolicyOpen, setPrivacyPolicyOpen] = useState(false)
   const [bugReportOpen, setBugReportOpen] = useState(false)
   const [deleteAccountPassword, setDeleteAccountPassword] = useState('')
   const [deleteCaptchaToken, setDeleteCaptchaToken] = useState('')
   const [deleteCaptchaResetKey, setDeleteCaptchaResetKey] = useState(0)
   const [deleteAccountLoading, setDeleteAccountLoading] = useState(false)
-  const [deleteAccountError, setDeleteAccountError] = useState('')
+  // An error about the password shows in the window; every other one is a toast.
+  const [deletePasswordError, setDeletePasswordError] = useState('')
+  const setDeleteAccountError = (text) => {
+    const aboutPassword = /^(확인을 위해 비밀번호|비밀번호 확인)/.test(text)
+    setDeletePasswordError(aboutPassword ? text : '')
+    setError(aboutPassword ? '' : text)
+  }
   const [photoMenuOpen, setPhotoMenuOpen] = useState(false)
   const [usernameEditing, setUsernameEditing] = useState(false)
   const [usernameDraft, setUsernameDraft] = useState('')
@@ -132,6 +141,7 @@ export default function SettingsPage() {
   const privacyDialogRef = useRef(null)
   const cropDialogRef = useRef(null)
   const closeDeleteAccountDialog = () => {
+    setDeleteAccountError('')
     setDeleteAccountOpen(false)
     setDeleteAccountPassword('')
     setDeleteCaptchaToken('')
@@ -235,7 +245,7 @@ export default function SettingsPage() {
   const handleExportData = async () => {
     if (exportingData) return
     setExportingData(true)
-    setExportDataError('')
+    setError('')
     try {
       const { data, error: invokeError } = await supabase.functions.invoke('export-my-data', { body: {} })
       if (invokeError || !data?.success || !data.export) {
@@ -246,7 +256,7 @@ export default function SettingsPage() {
         } catch {
           // Keep the generic message.
         }
-        setExportDataError(message)
+        setError(message)
         return
       }
       const blob = new Blob([JSON.stringify(data.export, null, 2)], { type: 'application/json' })
@@ -259,7 +269,7 @@ export default function SettingsPage() {
       link.remove()
       setTimeout(() => URL.revokeObjectURL(url), 10_000)
     } catch {
-      setExportDataError('내 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.')
+      setError('내 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.')
     } finally {
       setExportingData(false)
     }
@@ -633,7 +643,6 @@ export default function SettingsPage() {
               onChange={handleFileChange}
             />
 
-            {error && <p role="alert" className="text-xs text-red-600 dark:text-red-400 mt-3">{error}</p>}
           </div>
 
           <div className={GROUP_CLASS}>
@@ -658,9 +667,6 @@ export default function SettingsPage() {
                   onClick={handleExportData}
                 />
               </div>
-              {exportDataError && (
-                <p role="alert" className="mt-2 px-4 text-xs text-red-600 dark:text-red-400">{exportDataError}</p>
-              )}
             </div>
 
             <div className={GROUP_CLASS}>
@@ -736,7 +742,7 @@ export default function SettingsPage() {
             aria-labelledby="delete-account-title"
             tabIndex={-1}
             onKeyDown={handleDeleteDialogKeyDown}
-            className="max-h-[85dvh] w-full max-w-sm overflow-y-auto overscroll-contain rounded-2xl bg-white p-5 shadow-xl dark:bg-[#161616]"
+            className="max-h-[85dvh] w-full max-w-sm overflow-y-auto overscroll-contain rounded-2xl bg-white p-5 pb-11 shadow-xl dark:bg-[#161616]"
           >
             <h2 id="delete-account-title" className="text-base font-bold text-gray-900 dark:text-white">
               계정을 영구 삭제할까요?
@@ -758,15 +764,14 @@ export default function SettingsPage() {
                   type="password"
                   name="current-password"
                   value={deleteAccountPassword}
-                  onChange={(event) => setDeleteAccountPassword(event.target.value)}
+                  onChange={(event) => { setDeleteAccountPassword(event.target.value); setDeletePasswordError('') }}
                   autoComplete="current-password"
                   required
                   disabled={deleteAccountLoading}
-                  className="mt-2 w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-sm text-gray-900 outline-none focus:border-red-500 dark:border-gray-700 dark:text-white"
+                  className={`mt-2 w-full rounded-lg border bg-transparent px-3 py-2 text-sm text-gray-900 outline-none focus:border-red-500 dark:text-white ${deletePasswordError ? 'border-red-500 ring-2 ring-red-500' : 'border-gray-300 dark:border-gray-700'}`}
                 />
               </label>
               <CaptchaChallenge onVerify={setDeleteCaptchaToken} resetKey={deleteCaptchaResetKey} reserveSpace={false} />
-              {deleteAccountError && <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">{deleteAccountError}</p>}
               <div className="mt-3 flex gap-2">
                 <button
                   type="button"
@@ -783,6 +788,12 @@ export default function SettingsPage() {
                 >
                   {deleteAccountLoading ? '삭제 중…' : '계정 영구 삭제'}
                 </button>
+              </div>
+              {/* In the window's bottom padding (two lines), so a message moves nothing. */}
+              <div className="form-message-below">
+                {deletePasswordError && (
+                  <p role="alert" ref={showWholeMessage} className="form-error-text">{deletePasswordError}</p>
+                )}
               </div>
             </form>
           </section>

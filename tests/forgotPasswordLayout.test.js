@@ -1,6 +1,6 @@
 // 비밀번호 재설정 (forgot step of the login page): messages under the email box
 // that move nothing, a green box after sending, the login screen's layout in
-// portrait, and no toasts anywhere in the login flow.
+// portrait. General errors in the login flow are toasts.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -9,11 +9,8 @@ const login = readFileSync('src/pages/LoginPage.jsx', 'utf8')
 const reset = readFileSync('src/pages/ResetPasswordPage.jsx', 'utf8')
 const css = readFileSync('src/index.css', 'utf8')
 
-test('the login flow and the 새 비밀번호 설정 page use no toasts', () => {
-  for (const source of [login, reset]) {
-    assert.doesNotMatch(source, /useFeedback|toast\./)
-  }
-  assert.match(reset, /<p role="alert" className="text-sm text-red-500">\{error \|\| fieldError\.text\}<\/p>/)
+test('only errors about a box show in the login flow and on 새 비밀번호 설정', () => {
+  assert.match(reset, /<p role="alert" className="form-error-text">\{fieldError\.text\}<\/p>/)
   assert.match(login, /인증 코드를 다시 보냈습니다\./)
   assert.match(login, /인증 이메일을 다시 보냈습니다\./)
 })
@@ -23,7 +20,7 @@ test('the forgot step has the approved sub header', () => {
 })
 
 test('sending the link turns the email box green and shows the message under it', () => {
-  assert.match(login, /valid=\{!error && resetSuccess\}/)
+  assert.match(login, /valid=\{!fieldError && resetSuccess\}/)
   assert.match(login, /field-success-text login-forgot-message/)
   assert.match(css, /\.field-valid\.field-valid,[\s\S]*?box-shadow: 0 0 0 2px #16a34a !important;/)
 })

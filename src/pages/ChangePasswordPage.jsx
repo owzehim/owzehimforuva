@@ -5,6 +5,7 @@ import { updatePassword } from '../api/authRepository'
 import CaptchaChallenge from '../components/CaptchaChallenge'
 import { isCaptchaEnabled } from '../lib/captcha'
 import { shakeElement, INVALID_FIELD_CLASS } from '../lib/fieldShake'
+import { useErrorToast } from '../hooks/useErrorToast'
 import { hasKorean, isSamePasswordError, SAME_PASSWORD_MESSAGE } from '../domain/auth/authRules'
 
 // updatePassword (authRepository) throws this when the current password is wrong.
@@ -31,12 +32,12 @@ export default function ChangePasswordPage() {
   const [currentPassword, setCurrentPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+  const setError = useErrorToast()
   const [success, setSuccess] = useState('')
   const [captchaToken, setCaptchaToken] = useState('')
   const [captchaResetKey, setCaptchaResetKey] = useState(0)
   // Wrong current password, same-as-old and mismatch turn their box red and
-  // shake it; every message uses the line under the button, so nothing moves.
+  // shake it; those messages use the line under the button, so nothing moves.
   const [fieldError, setFieldError] = useState({ field: '', text: '', key: 0 })
   const currentFieldRef = useRef(null)
   const newFieldRef = useRef(null)
@@ -63,7 +64,7 @@ export default function ChangePasswordPage() {
     clearFieldError('current', 'new', 'confirm')
 
     if (newPassword.length < 8) {
-      setError(copy.tooShort)
+      showFieldError('new', copy.tooShort)
       return
     }
     if (newPassword !== confirmPassword) {
@@ -131,7 +132,9 @@ export default function ChangePasswordPage() {
               error={fieldError.field === 'confirm' ? fieldError.text : ''}
             />
 
-            <CaptchaChallenge onVerify={setCaptchaToken} resetKey={captchaResetKey} />
+            <div className="settings-password-captcha empty:hidden">
+              <CaptchaChallenge onVerify={setCaptchaToken} resetKey={captchaResetKey} />
+            </div>
 
             <button
               type="submit"
@@ -145,9 +148,9 @@ export default function ChangePasswordPage() {
                 Always rendered (empty when there is nothing to say) so the spacing stays the same. */}
             <p
               aria-live="polite"
-              className={`settings-password-message absolute left-0 right-0 top-full !mt-3 break-keep text-center text-sm leading-relaxed ${success ? 'text-green-600' : 'text-red-500'}`}
+              className={`settings-password-message absolute left-0 right-0 top-full !mt-3 break-keep text-center text-xs ${success ? 'text-green-700 dark:text-green-500' : 'form-error-text'}`}
             >
-              {success || error || fieldError.text}
+              {success || fieldError.text}
             </p>
           </div>
         </form>

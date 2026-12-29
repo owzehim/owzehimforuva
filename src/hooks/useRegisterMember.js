@@ -27,7 +27,8 @@ const INITIAL_FORM = {
   educationLevel: '',
 };
 
-export function useRegisterMember() {
+/** `setError` shows an error (in English) to the user, and '' takes it away. */
+export function useRegisterMember(setError) {
   // 'about' | 'personal' | 'academic' | 'account' | 'email'
   const [step, setStep] = useState('about');
   const [formData, setFormData] = useState(INITIAL_FORM);
@@ -35,7 +36,6 @@ export function useRegisterMember() {
   const [confirmationReturnToken, setConfirmationReturnToken] = useState('');
 
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
 
   // ── Generic field change ────────────────────────────────────────────────
   const handleChange = (e) => {
@@ -178,7 +178,6 @@ export function useRegisterMember() {
     confirmationReturnToken,
     setConfirmationReturnToken,
     loading,
-    error,
     handleChange,
     handleEducationLevelChange,
     handleSubmit,

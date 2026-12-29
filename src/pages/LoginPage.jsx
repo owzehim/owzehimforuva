@@ -25,7 +25,7 @@ export default function LoginPage() {
     otpSent,
     setOtp,
     loading,
-    error,
+    fieldError,
     passwordError,
     passwordErrorKey,
     clearPasswordError,
@@ -226,7 +226,7 @@ export default function LoginPage() {
 
                 {/* Just above the button and out of the layout flow, so a message moves nothing. */}
                 <div className="form-message-slot mt-5">
-                  {(passwordError || error) && <p role="alert" className="text-red-600 dark:text-red-400">{passwordError || error}</p>}
+                  {passwordError && <p role="alert" className="form-error-text">{passwordError}</p>}
                 </div>
 
                 <button
@@ -265,7 +265,7 @@ export default function LoginPage() {
                 </div>
 
                 <div className="login-forgot-email relative">
-                  <LoginField label="이메일" invalid={Boolean(error)} valid={!error && resetSuccess}>
+                  <LoginField label="이메일" invalid={Boolean(fieldError)} valid={!fieldError && resetSuccess}>
                     <input
                       type="email"
                       value={email}
@@ -276,8 +276,8 @@ export default function LoginPage() {
                       required
                     />
                   </LoginField>
-                  {error ? (
-                    <p role="alert" className="field-error-text login-forgot-message">{error}</p>
+                  {fieldError ? (
+                    <p role="alert" className="form-error-text login-forgot-message">{fieldError}</p>
                   ) : resetSuccess ? (
                     <p role="status" className="field-success-text login-forgot-message">
                       비밀번호 재설정 링크를 이메일로 보냈습니다.
@@ -322,7 +322,7 @@ export default function LoginPage() {
                 </p>
               </div>
 
-              <LoginField label="인증 코드">
+              <LoginField label="인증 코드" invalid={Boolean(fieldError)}>
                 <input
                   ref={otpInputRef}
                   type="text"
@@ -342,8 +342,8 @@ export default function LoginPage() {
 
               {/* Just above the button and out of the layout flow, so a message moves nothing. */}
               <div className="form-message-slot mt-9 text-center">
-                {error && <p role="alert" className="text-red-600 dark:text-red-400">{error}</p>}
-                {!error && resendSuccess && <p role="status" className="text-green-700 dark:text-green-500">인증 코드를 다시 보냈습니다.</p>}
+                {fieldError && <p role="alert" className="form-error-text">{fieldError}</p>}
+                {!fieldError && resendSuccess && <p role="status" className="text-green-700 dark:text-green-500">인증 코드를 다시 보냈습니다.</p>}
               </div>
 
               <button
@@ -379,8 +379,7 @@ export default function LoginPage() {
 
               {/* Just above the button and out of the layout flow, so a message moves nothing. */}
               <div className="form-message-slot mt-9">
-                {error && <p role="alert" className="text-red-600 dark:text-red-400">{error}</p>}
-                {!error && resendSuccess && <p role="status" className="text-green-700 dark:text-green-500">인증 이메일을 다시 보냈습니다.</p>}
+                {resendSuccess && <p role="status" className="text-green-700 dark:text-green-500">인증 이메일을 다시 보냈습니다.</p>}
               </div>
 
               <button

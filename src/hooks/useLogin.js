@@ -7,6 +7,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
+import { useErrorToast } from './useErrorToast'
 import {
   isOtpExempt,
   validateOtpInput,
@@ -104,7 +105,14 @@ export function useLogin() {
   const [password, setPassword] = useState('')
   const [otp, setOtp] = useState('')
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+  // An error about the 이메일 or 인증 코드 box shows next to it; every other one is a toast.
+  const [fieldError, setFieldError] = useState('')
+  const showErrorToast = useErrorToast()
+  const setError = useCallback((text) => {
+    const aboutBox = /^(이메일을 입력|인증 코드)/.test(text)
+    setFieldError(aboutBox ? text : '')
+    showErrorToast(aboutBox ? '' : text)
+  }, [showErrorToast])
   // A wrong password turns the 비밀번호 box red and shakes it; the text is above 로그인.
   const [passwordErrorState, setPasswordErrorState] = useState({ text: '', key: 0 })
   const setPasswordError = useCallback((text) => setPasswordErrorState((current) => ({ text, key: current.key + 1 })), [])
@@ -150,7 +158,7 @@ export function useLogin() {
       window.removeEventListener('pageshow', onVisible)
       window.removeEventListener('focus', onVisible)
     }
-  }, [resetReturnToken])
+  }, [resetReturnToken, setError])
 
   // ── Step 1: submit email + password ──────────────────────────────────────
   const handleCredentialsSubmit = async (e, captchaToken) => {
@@ -247,6 +255,7 @@ export function useLogin() {
   // ── Resend OTP (on OTP screen) ───────────────────────────────────────────
   const handleResendOtp = async (captchaToken) => {
     setError('')
+    setResendSuccess(false)
     setLoading(true)
 
     try {
@@ -272,6 +281,7 @@ export function useLogin() {
   // ── Resend confirmation email (on unconfirmed screen) ────────────────────
   const handleResendConfirmation = async (captchaToken) => {
     setError('')
+    setResendSuccess(false)
     setLoading(true)
 
     try {
@@ -342,7 +352,7 @@ export function useLogin() {
     otpSent,
     setOtp,
     loading,
-    error,
+    fieldError,
     passwordError: passwordErrorState.text,
     passwordErrorKey: passwordErrorState.key,
     clearPasswordError: () => { if (passwordErrorState.text) setPasswordError('') },

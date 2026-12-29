@@ -320,6 +320,7 @@ export default function FeedbackProvider({ children }) {
       info: (title, options) => showToast('info', title, options),
       error: (title, options) => showToast('error', title, options),
       warning: (title, options) => showToast('warning', title, options),
+      dismiss: dismissToast,
       /** Removes messages whose button (다시 시도) no longer applies. */
       clearActions: () => setToasts((current) => (
         current.some((toast) => toast.action) ? current.filter((toast) => !toast.action) : current
@@ -329,7 +330,7 @@ export default function FeedbackProvider({ children }) {
     confirm: (options) => openDialog({ ...options, kind: 'confirm' }),
     /** One-button explainer (for example a missing permission). */
     notice: (options) => openDialog({ ...options, kind: 'notice', variant: 'sheet' }).then(() => undefined),
-  }), [showToast, openDialog])
+  }), [showToast, dismissToast, openDialog])
 
   const plainToasts = toasts.filter((toast) => !toast.action)
   const actionToasts = toasts.filter((toast) => toast.action)

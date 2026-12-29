@@ -27,6 +27,31 @@ test('note errors are in Korean', () => {
 test('login and password messages are out of the layout flow', () => {
   assert.equal(read('src/pages/LoginPage.jsx').match(/className="form-message-slot /g).length, 3)
   assert.match(read('src/pages/ResetPasswordPage.jsx'), /className="form-message-below"/)
-  assert.match(read('src/pages/ChangePasswordPage.jsx'), /\{success \|\| error \|\| fieldError\.text\}/)
+  assert.match(read('src/pages/ChangePasswordPage.jsx'), /\{success \|\| fieldError\.text\}/)
   assert.match(css, /\.form-message-slot,\n\.form-message-below \{\n {2}position: relative;\n {2}height: 0;/)
+})
+
+test('general errors are the shared toast on every sign-in, password, sign-up and settings screen', () => {
+  const hook = read('src/hooks/useErrorToast.js')
+  assert.match(hook, /text \? toast\.error\(text\) : null/)
+  for (const file of [
+    'src/hooks/useLogin.js',
+    'src/pages/RegistrationPage.jsx',
+    'src/pages/EmailConfirmedPage.jsx',
+    'src/pages/ResetPasswordPage.jsx',
+    'src/pages/ChangePasswordPage.jsx',
+    'src/pages/SettingsPage.jsx',
+    'src/pages/LegalConsentPage.jsx',
+  ]) {
+    assert.match(read(file), /= useErrorToast\(\)/, file)
+  }
+  assert.doesNotMatch(read('src/pages/RegistrationPage.jsx'), /errorBanner/)
+})
+
+test('sign-up and delete-account errors about a box share one design and move nothing', () => {
+  const signUp = read('src/pages/RegistrationPage.jsx')
+  assert.match(signUp, /form-message-below registration-age-message/)
+  assert.match(signUp, /form-error-text registration-mismatch-message/)
+  assert.match(css, /\.registration-mismatch-message \{\n {2}position: absolute;/)
+  assert.match(read('src/pages/SettingsPage.jsx'), /className="form-error-text">\{deletePasswordError\}/)
 })

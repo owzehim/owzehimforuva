@@ -10,6 +10,7 @@ import { useNavigate } from 'react-router-dom';
 import { Camera, CaretDown, CaretLeft, CheckCircle, EnvelopeSimple, Eye, EyeSlash, UserCircle, XCircle } from '@phosphor-icons/react';
 import Cropper from 'react-easy-crop';
 import { useRegisterMember } from '../hooks/useRegisterMember';
+import { useErrorToast } from '../hooks/useErrorToast';
 import { FACULTY_LABELS, REGION_LABELS } from '../domain/member/memberDemographics';
 import { LEGAL_DOCUMENT_VERSION, legalDocuments } from '../content/legalDocuments';
 import { isProductionEnv } from '../lib/appEnv';
@@ -491,7 +492,7 @@ export default function RegistrationPage() {
   const [captchaResetKey, setCaptchaResetKey] = useState(0);
   const [showSignupCaptcha, setShowSignupCaptcha] = useState(false);
   const [confirmationResult, setConfirmationResult] = useState('');
-  const [confirmationCheckError, setConfirmationCheckError] = useState('');
+  const showErrorToast = useErrorToast();
   const [confirmationCheckNeedsCaptcha, setConfirmationCheckNeedsCaptcha] = useState(false);
   const [confirmationCheckCaptchaToken, setConfirmationCheckCaptchaToken] = useState('');
   const [confirmationCheckCaptchaResetKey, setConfirmationCheckCaptchaResetKey] = useState(0);
@@ -501,7 +502,6 @@ export default function RegistrationPage() {
   const [retryCaptchaResetKey, setRetryCaptchaResetKey] = useState(0);
   const [resendingConfirmation, setResendingConfirmation] = useState(false);
   const [resendConfirmationMessage, setResendConfirmationMessage] = useState('');
-  const [resendConfirmationError, setResendConfirmationError] = useState('');
   const captchaSubmissionStartedRef = useRef(false);
 
   useEffect(() => {
@@ -515,20 +515,21 @@ export default function RegistrationPage() {
     };
   }, []);
 
+  // Server errors arrive in English; the Korean form shows them in Korean.
+  const showRegistrationError = (text) => showErrorToast(text && language === 'ko' ? koreanAuthError(text) : text);
   const {
     step,
     formData,
     confirmationReturnToken,
     setConfirmationReturnToken,
     loading,
-    error: registrationError,
     handleChange,
     handleEducationLevelChange,
     handleSubmit,
     goNext,
     goBack,
     editEmail,
-  } = useRegisterMember();
+  } = useRegisterMember(showRegistrationError);
 
   const visibleStep = step;
   // A new step replaces the whole form, so focus follows to its heading.
@@ -541,8 +542,6 @@ export default function RegistrationPage() {
   const visibleConfirmationResult = confirmationResult;
 
   const t = translations[language];
-  // Server errors arrive in English; the Korean form shows them in Korean.
-  const error = registrationError && language === 'ko' ? koreanAuthError(registrationError) : registrationError;
   const displayName =
     `${formData.lastNameKorean || ''}${formData.firstNameKorean || ''}`.trim() ||
     `${formData.firstName || ''} ${formData.lastName || ''}`.trim();
@@ -639,7 +638,7 @@ export default function RegistrationPage() {
   const handleEditEmail = () => {
     setConfirmationResult('');
     setResendConfirmationMessage('');
-    setResendConfirmationError('');
+    showErrorToast('');
     returnToAccountForm();
     editEmail();
   };
@@ -647,7 +646,7 @@ export default function RegistrationPage() {
   const handleResendConfirmation = async () => {
     setResendingConfirmation(true);
     setResendConfirmationMessage('');
-    setResendConfirmationError('');
+    showErrorToast('');
     try {
       const returnToken = crypto.randomUUID();
       await resendConfirmationEmail(retryEmail, retryCaptchaToken, returnToken);
@@ -655,7 +654,7 @@ export default function RegistrationPage() {
       setConfirmationResult('');
       setResendConfirmationMessage(language === 'ko' ? '인증 이메일을 다시 보냈습니다.' : 'The confirmation email has been sent again.');
     } catch (resendError) {
-      setResendConfirmationError(language === 'ko' ? koreanAuthError(resendError.message) : (resendError.message || 'Could not resend the confirmation email.'));
+      showErrorToast(language === 'ko' ? koreanAuthError(resendError.message) : (resendError.message || 'Could not resend the confirmation email.'));
     } finally {
       setResendingConfirmation(false);
       if (isCaptchaEnabled) {
@@ -673,7 +672,7 @@ export default function RegistrationPage() {
       (confirmationCheckNeedsCaptcha && !captchaToken)
     ) return;
     confirmationCheckStartedRef.current = true;
-    setConfirmationCheckError('');
+    showErrorToast('');
     try {
       const confirmed = await checkSignupEmailConfirmation(
         formData.email,
@@ -691,11 +690,11 @@ export default function RegistrationPage() {
         setConfirmationCheckCaptchaToken('');
         setConfirmationCheckCaptchaResetKey((key) => key + 1);
       } else if (checkError.code === 'invalid_credentials') {
-        setConfirmationCheckError(language === 'ko'
+        showErrorToast(language === 'ko'
           ? '비밀번호를 확인할 수 없습니다. 가입할 때 입력한 비밀번호로 다시 시도해 주세요.'
           : 'The password could not be verified. Try the password used during sign-up.');
       } else {
-        setConfirmationCheckError(language === 'ko'
+        showErrorToast(language === 'ko'
           ? koreanAuthError(checkError.message)
           : (checkError.message || 'Could not check the verification status. Please try again.'));
       }
@@ -706,7 +705,7 @@ export default function RegistrationPage() {
         setConfirmationCheckCaptchaResetKey((key) => key + 1);
       }
     }
-  }, [formData.email, formData.password, confirmationCheckCaptchaToken, confirmationCheckNeedsCaptcha, language]);
+  }, [formData.email, formData.password, confirmationCheckCaptchaToken, confirmationCheckNeedsCaptcha, language, showErrorToast]);
 
   useEffect(() => {
     if (step !== 'email') return undefined;
@@ -832,8 +831,7 @@ export default function RegistrationPage() {
             ) : (
               <div className="registration-email-result-actions result-actions">
                 <div className="form-message-slot">
-                  {resendConfirmationError && <p role="alert" className="text-red-600 dark:text-red-400">{resendConfirmationError}</p>}
-                  {!resendConfirmationError && resendConfirmationMessage && <p role="status" className="text-green-700 dark:text-green-500">{resendConfirmationMessage}</p>}
+                  {resendConfirmationMessage && <p role="status" className="text-green-700 dark:text-green-500">{resendConfirmationMessage}</p>}
                 </div>
                 <button
                   type="button"
@@ -911,11 +909,6 @@ export default function RegistrationPage() {
               />
             </div>
           )}
-          {confirmationCheckError && (
-            <p role="status" style={{ ...s.emailText, color: '#dc2626', marginTop: '10px' }}>
-              {confirmationCheckError}
-            </p>
-          )}
           <button type="button" onClick={() => navigate('/public')} className="registration-email-return-button" style={s.submitBtn}>
             {language === 'ko' ? '홈 화면으로 이동' : 'Return to homepage'}
           </button>
@@ -980,7 +973,6 @@ export default function RegistrationPage() {
             language={language}
             appearance="always"
           />
-          {error && <div role="alert" style={{ ...s.errorBanner, marginTop: '12px' }}>{error}</div>}
         </div>
       </div>
     );
@@ -988,7 +980,7 @@ export default function RegistrationPage() {
 
   return (
     <div
-      className={`phone-app-shell viewport-height-shell registration-page-enter ${visibleStep === 'about' ? 'registration-about-step' : ''} ${visibleStep === 'academic' ? 'registration-academic-step' : ''} ${visibleStep === 'account' ? 'registration-account-step' : ''} ${formData.password && formData.confirmPassword && formData.password !== formData.confirmPassword ? 'registration-password-mismatch' : ''}`}
+      className={`phone-app-shell viewport-height-shell registration-page-enter ${visibleStep === 'about' ? 'registration-about-step' : ''} ${visibleStep === 'academic' ? 'registration-academic-step' : ''} ${visibleStep === 'account' ? 'registration-account-step' : ''}`}
       onDragStart={(event) => event.preventDefault()}
       style={{
         ...s.page,
@@ -1026,8 +1018,6 @@ export default function RegistrationPage() {
         onChange={handleProfileFileChange}
         style={{ display: 'none' }}
       />
-
-      {error && <div role="alert" style={s.errorBanner}>{error}</div>}
 
       {visibleStep === 'about' && (
         <div key="about" className="registration-step" style={s.stepShell}>
@@ -1163,6 +1153,7 @@ function ProfileHero({
 }
 
 function NameStep({ compactViewport, formData, handleChange, goNext, language, t, isComplete }) {
+  const underSixteen = isUnderSixteenByBirthYear(formData.yearOfBirth);
   return (
     <div className="registration-name-step-form" style={s.form}>
       <div style={{ ...s.formContent, ...s.promptFormContent }}>
@@ -1223,7 +1214,7 @@ function NameStep({ compactViewport, formData, handleChange, goNext, language, t
 
           <div className="registration-demographic-fields">
             <Row columns="1fr 1fr">
-              <Field label={t.yearOfBirth} id="yearOfBirth" style={{ position: 'relative' }}>
+              <Field label={t.yearOfBirth} id="yearOfBirth" className={underSixteen ? INVALID_FIELD_CLASS : ''} style={{ position: 'relative' }}>
                 <span className="registration-birth-year-info" style={s.fieldInfoTip}>
                   <InfoTip label={t.yearOfBirth} ariaLabel={t.yearOfBirthInfo} placement="top">
                     {t.yearOfBirthHint}
@@ -1241,11 +1232,6 @@ function NameStep({ compactViewport, formData, handleChange, goNext, language, t
                   min="1950"
                   max={new Date().getFullYear()}
                 />
-                {isUnderSixteenByBirthYear(formData.yearOfBirth) && (
-                  <p role="alert" style={{ ...s.helperText, color: 'var(--reg-danger-text)' }}>
-                    {t.underSixteenByBirthYear}
-                  </p>
-                )}
               </Field>
               <Field label={t.gender} id="gender">
                 <TypeaheadSelect
@@ -1274,6 +1260,10 @@ function NameStep({ compactViewport, formData, handleChange, goNext, language, t
         <button className="registration-next-button" type="button" onClick={goNext} disabled={!isComplete} style={getNextButtonStyle(isComplete)}>
           {t.next}
         </button>
+        {/* Under the button in a place of its own, so it moves nothing. */}
+        <div className="form-message-below registration-age-message">
+          {underSixteen && <p role="alert" className="form-error-text">{t.underSixteenByBirthYear}</p>}
+        </div>
       </div>
     </div>
   );
@@ -1573,7 +1563,7 @@ function AccountStep({
           </Row>
 
               {formData.password && formData.confirmPassword && formData.password !== formData.confirmPassword && (
-                <p role="alert" style={{ ...s.helperText, color: 'var(--reg-danger-text)' }}>
+                <p role="alert" className="form-error-text registration-mismatch-message">
                   {t.passwordMismatch}
                 </p>
               )}
@@ -1819,10 +1809,6 @@ const registrationMotionCss = `
   --reg-chip-border: #cfd4dc;
   --reg-avatar-border: rgba(44,42,39,0.08);
   --reg-camera-bg: #ffffff;
-  --reg-error-bg: #fef2f2;
-  --reg-error-text: #b91c1c;
-  --reg-error-border: #fecaca;
-  --reg-danger-text: #dc2626;
   --reg-ghost-bg: #f3f4f6;
   --reg-dropdown-shadow: 0 4px 10px rgba(0,0,0,0.08);
 }
@@ -1842,10 +1828,6 @@ html.dark {
   --reg-chip-border: #3a3a3c;
   --reg-avatar-border: rgba(255,255,255,0.14);
   --reg-camera-bg: #1c1c1e;
-  --reg-error-bg: #3b1d1d;
-  --reg-error-text: #fca5a5;
-  --reg-error-border: #7f1d1d;
-  --reg-danger-text: #fca5a5;
   --reg-ghost-bg: #1c1c1e;
   --reg-dropdown-shadow: 0 8px 20px rgba(0,0,0,0.42);
 }
@@ -2403,17 +2385,6 @@ const s = {
     boxSizing: 'border-box',
     cursor: 'pointer',
   },
-  errorBanner: {
-    padding: '10px 12px',
-    margin: '20px auto',
-    borderRadius: '6px',
-    backgroundColor: 'var(--reg-error-bg)',
-    color: 'var(--reg-error-text)',
-    border: '1px solid var(--reg-error-border)',
-    fontSize: '13px',
-    maxWidth: '800px',
-    width: '100%',
-  },
   loginPrompt: {
     textAlign: 'center',
     fontSize: '13px',
@@ -2452,12 +2423,6 @@ const s = {
     top: '6px',
     right: '8px',
     display: 'inline-flex',
-  },
-  helperText: {
-    fontSize: '12px',
-    color: 'var(--reg-muted)',
-    margin: '4px 0 0',
-    fontStyle: 'italic',
   },
   typeaheadContainer: {
     position: 'relative',

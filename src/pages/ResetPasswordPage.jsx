@@ -7,6 +7,7 @@ import { supabase } from '../lib/supabase'
 import { passwordRecoverySupabase } from '../lib/passwordRecoverySupabase'
 import { isEmailLinkSession } from '../domain/auth/recoverySession'
 import { shakeElement, INVALID_FIELD_CLASS } from '../lib/fieldShake'
+import { useErrorToast } from '../hooks/useErrorToast'
 import { isCaptchaEnabled } from '../lib/captcha'
 import { hasKorean, isSamePasswordError, SAME_PASSWORD_MESSAGE } from '../domain/auth/authRules'
 
@@ -76,7 +77,7 @@ export default function ResetPasswordPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+  const setError = useErrorToast()
   // Mismatch (새 비밀번호 확인) and same-as-old (새 비밀번호) turn their box red and shake
   // it, with the text under the button; `key` restarts the shake for a repeated error.
   const [fieldError, setFieldError] = useState({ field: '', text: '', key: 0 })
@@ -208,7 +209,7 @@ export default function ResetPasswordPage() {
     }
 
     if (password.length < 8) {
-      setError('비밀번호는 최소 8자 이상이어야 합니다.')
+      showFieldError('new', '비밀번호는 최소 8자 이상이어야 합니다.')
       return
     }
 
@@ -412,7 +413,7 @@ export default function ResetPasswordPage() {
               {loading ? '변경 중…' : '비밀번호 변경'}
             </button>
             <div className="form-message-below">
-              {(error || fieldError.text) && <p role="alert" className="text-sm text-red-500">{error || fieldError.text}</p>}
+              {fieldError.text && <p role="alert" className="form-error-text">{fieldError.text}</p>}
             </div>
           </form>
         </div>

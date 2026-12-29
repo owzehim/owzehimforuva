@@ -7,6 +7,7 @@ import { CONFIRMATION_EVENT_KEY } from '../domain/auth/emailConfirmationReturn'
 import LoadingIndicator from '../components/LoadingIndicator'
 import CaptchaChallenge from '../components/CaptchaChallenge'
 import { isCaptchaEnabled } from '../lib/captcha'
+import { useErrorToast } from '../hooks/useErrorToast'
 import { hasAppAccessClaim, koreanAuthError } from '../domain/auth/authRules'
 
 const copy = {
@@ -52,7 +53,7 @@ export default function EmailConfirmedPage() {
   const [captchaResetKey, setCaptchaResetKey] = useState(0)
   const [resending, setResending] = useState(false)
   const [resendMessage, setResendMessage] = useState('')
-  const [resendError, setResendError] = useState('')
+  const setResendError = useErrorToast()
 
   const finish = useCallback((nextStatus) => {
     announceConfirmationFinished(nextStatus, returnToken)
@@ -215,8 +216,7 @@ export default function EmailConfirmedPage() {
           {isLinkError && (
             <>
               <div className="form-message-slot">
-                {resendError && <p role="alert" className="text-red-600 dark:text-red-400">{resendError}</p>}
-                {!resendError && resendMessage && <p role="status" className="text-green-700 dark:text-green-500">{resendMessage}</p>}
+                {resendMessage && <p role="status" className="text-green-700 dark:text-green-500">{resendMessage}</p>}
               </div>
               <button
                 type="button"

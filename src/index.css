@@ -1266,17 +1266,21 @@ html:not(.dark) .text-gray-400 {
     grid-row: 3;
   }
 
+  /* The message sits 8px under 로그인 in the right half and moves nothing. */
   .login-landscape-credentials .login-credential-actions > .form-message-slot {
-    grid-row: 4;
-    height: auto;
-  }
-
-  .login-landscape-credentials .login-credential-actions > .form-message-slot:empty {
-    display: none;
+    position: fixed;
+    top: calc(100dvh - env(safe-area-inset-bottom, 0px) - 54px - 38px);
+    right: env(safe-area-inset-right, 0px);
+    left: 50%;
+    z-index: 30;
+    width: auto;
+    margin: 0;
+    text-align: center;
   }
 
   .login-landscape-credentials .form-message-slot > p {
-    position: static;
+    top: 8px;
+    bottom: auto;
   }
 
   .login-landscape-credentials > button:first-of-type {
@@ -1628,10 +1632,12 @@ html:not(.dark) .text-gray-400 {
     text-align: left;
   }
 
-  /* Landscape: the button is fixed in the right half, so the message stays under the fields. */
+  /* Landscape: the message sits 12px (its own margin) under 변경 완료 in the right half and moves nothing. */
   .settings-password-fields > .settings-password-message {
-    position: static !important;
-    text-align: left !important;
+    position: fixed !important;
+    top: calc(100dvh - env(safe-area-inset-bottom, 0px) - 54px - 38px) !important;
+    right: calc(env(safe-area-inset-right, 0px) + var(--landscape-content-gutter)) !important;
+    left: calc(50vw + var(--landscape-content-gutter)) !important;
   }
 
   .settings-password-fields > .settings-password-submit {
@@ -1905,7 +1911,8 @@ html:not(.dark) .text-gray-400 {
     column-gap: 0 !important;
     align-items: start !important;
     overflow-y: auto !important;
-    padding-bottom: 4px !important;
+    /* Scroll room for the message under 비밀번호 확인. */
+    padding-bottom: 24px !important;
     box-sizing: border-box !important;
   }
 
@@ -1959,7 +1966,8 @@ html:not(.dark) .text-gray-400 {
   }
 
   .registration-account-step .registration-account-fields {
-    position: static !important;
+    position: relative !important;
+    top: 0 !important;
     width: 100% !important;
     gap: 6px !important;
     margin: 0 !important;
@@ -2315,7 +2323,8 @@ html:not(.dark) .text-gray-400 {
   }
 
   .registration-account-step .registration-account-grid {
-    row-gap: 10px !important;
+    /* Room for "비밀번호가 일치하지 않습니다" under 비밀번호 확인. */
+    row-gap: 16px !important;
     scroll-padding-top: 44px;
   }
 
@@ -2399,11 +2408,6 @@ html:not(.dark) .text-gray-400 {
 
   .registration-account-step .registration-account-consents {
     margin-top: calc(204px + 54px + 6px + 54px + 6px + 54px + 16px - 30px) !important;
-  }
-
-  /* Room for "비밀번호가 일치하지 않습니다" under 비밀번호 확인 while it shows. */
-  .registration-account-step.registration-password-mismatch .registration-account-consents {
-    margin-top: calc(204px + 54px + 6px + 54px + 6px + 54px + 16px + 20px - 30px) !important;
   }
 }
 
@@ -3202,12 +3206,16 @@ select {
   box-shadow: 0 0 0 2px #ef4444 !important;
 }
 
-.field-error-text {
-  margin-top: 6px;
+/* The one design for an error about a box; any other error is a toast (useErrorToast). */
+.form-error-text {
   font-size: 12px;
   line-height: 16px;
-  color: #ef4444;
+  color: #dc2626;
   word-break: keep-all;
+}
+
+:root.dark .form-error-text {
+  color: #f87171;
 }
 
 /* A message just above a button (same top margin as the button, so the two margins
@@ -3237,6 +3245,28 @@ select {
   word-break: keep-all;
 }
 
+/* 만 16세 미만: a row of its own under 다음. */
+.registration-next-action {
+  flex-wrap: wrap;
+}
+
+.registration-age-message {
+  flex: 0 0 100%;
+}
+
+/* 비밀번호 확인: fits the 16px between the box and the agreements. */
+.registration-mismatch-message {
+  position: absolute;
+  top: calc(100% + 2px);
+  right: 0;
+  left: 0;
+}
+
+/* A scrolled form keeps the message in view with the box being typed in. */
+.registration-account-fields input {
+  scroll-margin-bottom: 36px;
+}
+
 /* A box whose request went through (재설정 링크 sent): green outline, same
    thickness as the blue focus outline, selected or not. src/lib/fieldShake.js */
 #root :is(label, div).field-valid.field-valid,
@@ -3257,6 +3287,7 @@ select {
 .login-forgot-message {
   position: absolute;
   top: 100%;
+  margin-top: 6px;
   left: 0;
   right: 0;
 }
@@ -3478,6 +3509,11 @@ select {
     max-width: none;
   }
 
+  /* 비밀번호 재설정: the message fits the 16px between the email box and the captcha. */
+  .login-forgot-message {
+    margin-top: 0;
+  }
+
   /* Short screens: the page grows and scrolls, and the legal link follows the
      sign-up line. Where everything fits, both stay exactly where they were. */
   .login-landscape-credentials .login-content-shell {
@@ -3502,10 +3538,26 @@ select {
     line-height: 16px;
   }
 
-  /* The smallest phones (568px wide): keep the box off the screen edge. */
+  /* 비밀번호 바꾸기: the captcha sits 12px above 변경 완료 (92px up, 36px tall), so the
+     title and the three boxes have room. The smallest phones have no room beside the boxes. */
+  @media (min-width: 601px) {
+    .settings-password-fields > .settings-password-captcha {
+      position: fixed;
+      right: calc(env(safe-area-inset-right, 0px) + var(--landscape-content-gutter));
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 54px + 38px + 36px + 12px);
+      left: calc(50vw + var(--landscape-content-gutter));
+    }
+  }
+
+  /* The smallest phones (568px wide): keep the box off the screen edge and the message off the box. */
   @media (max-width: 600px) {
     .login-landscape-credentials .captcha-widget {
       margin-left: 32px;
+    }
+
+    .login-landscape-credentials .form-message-slot > p {
+      right: 32px;
+      left: 32px;
     }
   }
 }
