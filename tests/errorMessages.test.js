@@ -51,6 +51,14 @@ test('a box with an error is only a red outline with a shake, everywhere', () =>
   assert.match(read('src/main.jsx'), /markBrowserInvalidFields\(\)/)
 })
 
+test('boxes in pop-ups get the same blue outline as on the page', () => {
+  const css = read('src/index.css')
+  assert.match(css, /:is\(#root, body\) :where\(\s*input:not\(\[type='checkbox'\]\)[\s\S]*?\):focus \{\s*border-color: #2563eb !important;\s*box-shadow: 0 0 0 2px #2563eb !important;/)
+  assert.doesNotMatch(css, /#root [^\n]*:has\(> input:focus/)
+  // Writing on the drawing board has no box, so no outline either.
+  assert.match(read('src/components/scrap/ScrapBoardEditor.jsx'), /overflow-hidden border-none bg-transparent/)
+})
+
 test('a wrong password marks the box in the delete-account window', () => {
   const pattern = new RegExp(read('src/pages/SettingsPage.jsx').match(/const aboutPassword = \/(.+)\/\.test/)[1])
   assert.match('비밀번호가 올바르지 않습니다.', pattern)

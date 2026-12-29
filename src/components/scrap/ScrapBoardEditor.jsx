@@ -743,7 +743,7 @@ export default function ScrapBoardEditor({ placeName, initialBoard, imagePrefix,
                         onBlur={finishEditing}
                         onPointerDown={(event) => event.stopPropagation()}
                         rows={Math.max(1, item.text.split('\n').length)}
-                        className="block w-full resize-none overflow-hidden border-0 bg-transparent p-0 outline-none placeholder:text-gray-500"
+                        className="block w-full resize-none overflow-hidden border-none bg-transparent p-0 outline-none placeholder:text-gray-500"
                         style={{ ...scrapTextStyle(item), fontFamily: 'inherit', fieldSizing: 'content' }}
                       />
                     ) : item.t === 'text' ? (item.text || ' ') : null}

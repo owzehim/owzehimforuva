@@ -2536,7 +2536,9 @@ select {
   font-size: max(16px, 1rem);
 }
 
-#root :where(
+/* The blue outline of a selected box. `body` covers pop-ups, which sit outside #root;
+   a box with border-none opts out. */
+:is(#root, body) :where(
   input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not(.border-none),
   textarea:not(.border-none),
   select:not(.border-none)
@@ -2546,16 +2548,16 @@ select {
   outline: none !important;
 }
 
-#root .registration-field:focus-within,
-#root .input-focus-frame:focus-within,
-#root label:has(> input:focus, > textarea:focus, > select:focus)[class*='border'],
-#root div:has(> input:focus, > textarea:focus, > select:focus)[class*='border'] {
+:is(#root, body) .registration-field:focus-within,
+:is(#root, body) .input-focus-frame:focus-within,
+:is(#root, body) label:has(> input:focus, > textarea:focus, > select:focus)[class*='border'],
+:is(#root, body) div:has(> input:focus, > textarea:focus, > select:focus)[class*='border'] {
   border-color: #2563eb !important;
   box-shadow: 0 0 0 2px #2563eb !important;
 }
 
-#root :is(.registration-field, .input-focus-frame) :is(input, textarea, select):focus,
-#root :is(label, div)[class*='border']:has(> input:focus, > textarea:focus, > select:focus) > :is(input, textarea, select):focus {
+:is(#root, body) :is(.registration-field, .input-focus-frame) :is(input, textarea, select):focus,
+:is(#root, body) :is(label, div)[class*='border']:has(> input:focus, > textarea:focus, > select:focus) > :is(input, textarea, select):focus {
   border-color: transparent !important;
   box-shadow: none !important;
   outline: none !important;

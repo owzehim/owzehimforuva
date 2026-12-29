@@ -41,7 +41,7 @@ function IconPicker({ title, current, onPick, onClose }) {
           </button>
         </div>
         <div className="flex-shrink-0 px-4 pb-3">
-          <label className="flex items-center gap-2 rounded-xl bg-gray-100 px-3 py-2.5">
+          <label className="input-focus-frame flex items-center gap-2 rounded-xl bg-gray-100 px-3 py-2.5">
             <MagnifyingGlass size={18} className="text-gray-500" />
             <input
               ref={inputRef}
@@ -51,7 +51,7 @@ function IconPicker({ title, current, onPick, onClose }) {
                 setLimit(PAGE_SIZE)
               }}
               placeholder="검색 (예: 커피, 와이파이, chair)"
-              className="min-w-0 flex-1 bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-500"
+              className="min-w-0 flex-1 border-none bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-500"
               aria-label="아이콘 검색"
             />
             <span className="flex-shrink-0 text-[11px] text-gray-400">{results.length.toLocaleString()}개</span>
