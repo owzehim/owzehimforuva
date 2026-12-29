@@ -197,6 +197,7 @@ export default function ScanPage() {
     ? `${member.first_name || ''} ${member.last_name || ''}`.trim()
     : ''
   const isLoading = state === STATE.LOADING
+  const hasResult = [STATE.SUCCESS, STATE.ALREADY_CHECKED_IN, STATE.ERROR].includes(state)
   const loadingBg = darkMode ? '#121212' : '#ffffff'
 
   return (
@@ -236,14 +237,8 @@ export default function ScanPage() {
         className="flex-1 overflow-y-auto flex flex-col items-center bg-white px-4 pb-6 gap-4 relative"
         style={{
           paddingTop: isLoading ? 0 : 12,
-          // Reserve room for the fixed result actions without changing the
-          // position of the success/error content above them.
-          paddingBottom:
-            state === STATE.ERROR
-              ? '218px'
-              : state === STATE.SUCCESS || state === STATE.ALREADY_CHECKED_IN
-                ? '158px'
-                : undefined,
+          // The result actions bring their own space at the bottom.
+          paddingBottom: hasResult ? 0 : undefined,
           justifyContent: isLoading ? 'center' : 'flex-start',
           backgroundColor: isLoading ? loadingBg : undefined,
         }}
@@ -418,6 +413,44 @@ export default function ScanPage() {
 
           </div>
         )}
+
+        {hasResult && (
+          <div
+            className={`mt-auto flex w-full shrink-0 flex-col gap-4 ${state === STATE.ERROR ? 'scan-error-actions' : ''}`}
+            // Part of the page, so it never covers the details staff check. On tall
+            // screens it sits where the onboarding screen's "다음" button is.
+            style={{ paddingBottom: '90px' }}
+          >
+            {/* No second check-in, but a ready reward can still be applied here,
+                just above 홈으로 돌아가기. */}
+            {state === STATE.ALREADY_CHECKED_IN && stampCardEnabled && scannedUserId && stampRestaurantId && (
+              <div className="mx-auto w-full max-w-sm">
+                <ScanPageStampBox
+                  restaurantId={stampRestaurantId}
+                  userId={scannedUserId}
+                  scanResult={stampResult}
+                  onRewardRedeemed={() => {}}
+                  onlyWhenBenefitReady
+                />
+              </div>
+            )}
+            {state === STATE.ERROR && (
+              <button
+                onClick={reset}
+                className="w-full py-3 bg-orange-500 text-white font-semibold rounded-2xl text-sm hover:bg-orange-600 transition-colors"
+              >
+                다시 시도하기
+              </button>
+            )}
+
+            <button
+              onClick={() => navigate('/member')}
+              className="w-full py-3 bg-gray-100 text-gray-600 font-medium rounded-2xl text-sm hover:bg-gray-200 transition-colors"
+            >
+              홈으로 돌아가기
+            </button>
+          </div>
+        )}
       </div>
 
       {state === STATE.CONFIRM && (
@@ -430,43 +463,6 @@ export default function ScanPage() {
             className="w-full py-3 bg-orange-500 text-white font-semibold rounded-2xl text-sm hover:bg-orange-600 transition-colors"
           >
             Check-IN
-          </button>
-        </div>
-      )}
-
-      {(state === STATE.SUCCESS || state === STATE.ALREADY_CHECKED_IN || state === STATE.ERROR) && (
-        <div
-          className={`fixed left-4 right-4 z-20 flex flex-col gap-4 ${state === STATE.ERROR ? 'scan-error-actions' : ''}`}
-          // Match the onboarding screen's "다음" button placement.
-          style={{ bottom: '90px' }}
-        >
-          {/* No second check-in, but a ready reward can still be applied here,
-              just above 홈으로 돌아가기. */}
-          {state === STATE.ALREADY_CHECKED_IN && stampCardEnabled && scannedUserId && stampRestaurantId && (
-            <div className="mx-auto w-full max-w-sm">
-              <ScanPageStampBox
-                restaurantId={stampRestaurantId}
-                userId={scannedUserId}
-                scanResult={stampResult}
-                onRewardRedeemed={() => {}}
-                onlyWhenBenefitReady
-              />
-            </div>
-          )}
-          {state === STATE.ERROR && (
-            <button
-              onClick={reset}
-              className="w-full py-3 bg-orange-500 text-white font-semibold rounded-2xl text-sm hover:bg-orange-600 transition-colors"
-            >
-              다시 시도하기
-            </button>
-          )}
-
-          <button
-            onClick={() => navigate('/member')}
-            className="w-full py-3 bg-gray-100 text-gray-600 font-medium rounded-2xl text-sm hover:bg-gray-200 transition-colors"
-          >
-            홈으로 돌아가기
           </button>
         </div>
       )}
