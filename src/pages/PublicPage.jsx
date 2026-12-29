@@ -12,7 +12,7 @@ import { useDevInteractionLock } from '../lib/devInteractionLock'
 import { placeInLanguage } from '../domain/englishTexts'
 import { t, useLanguage } from '../lib/language'
 import { tNodes } from '../lib/translateNodes'
-import LanguageButton from '../components/LanguageButton'
+import GlassSettings from '../components/GlassSettings'
 
 const MapView = lazy(() => import('../components/MapView'))
 
@@ -161,7 +161,7 @@ export default function PublicPage() {
 
       <div className="flex-1 overflow-hidden relative">
         <div className="h-full" style={{ display: activeTab === 'membership' ? 'block' : 'none' }}>
-          {activeTab === 'membership' && <><LanguageButton /><MembershipCarousel /></>}
+          {activeTab === 'membership' && <><GlassSettings /><MembershipCarousel /></>}
         </div>
         {hasOpenedMap && activeTab === 'map' && (
           <div className="absolute inset-0">
