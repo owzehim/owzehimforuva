@@ -603,7 +603,7 @@ export default function RegistrationPage() {
         captchaToken: token,
         ageConfirmationError: language === 'ko'
           ? '만 16세 이상만 가입할 수 있습니다.'
-          : 'You must confirm that you are at least 16 years old.',
+          : 'You must be at least 16 to sign up.',
         legalDocumentsVersion: LEGAL_DOCUMENT_VERSION,
       });
     } finally {

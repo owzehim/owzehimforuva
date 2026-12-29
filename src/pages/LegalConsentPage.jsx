@@ -54,9 +54,9 @@ export default function LegalConsentPage({ onAccepted, onRetry, requiredVersion 
         acknowledgePrivacy: 'I have read the Privacy Policy',
         submit: 'Accept and continue',
         retry: 'Check again',
-        loadError: 'We could not check your consent status. Please try again.',
-        saveError: 'We could not save your consent. Please try again.',
-        updateFailed: "We couldn't load the policy information. Please check your internet connection.",
+        loadError: "Couldn't check your consent. Try again.",
+        saveError: "Couldn't save your consent. Try again.",
+        updateFailed: "Couldn't load the policies. Check your internet connection.",
         working: 'Saving',
       }, [language])
   const allChecked = DOCUMENT_KEYS.every((key) => checked[key])
