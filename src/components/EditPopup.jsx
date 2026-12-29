@@ -6,7 +6,7 @@ import { t } from '../lib/language'
 let openPopups = 0
 
 /**
- * Admin edit forms open in this popup instead of expanding inside the list.
+ * Admin add and edit forms open in this popup instead of expanding the page.
  * A centred block on every screen size; the content scrolls inside it and the
  * page behind stays still. Closes with the X button, the
  * form's own 취소, or Esc (not by tapping outside, so edits are not lost).
