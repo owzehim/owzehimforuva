@@ -39,6 +39,7 @@ export default function UsernameDialog({ value, onChange, error, saving, onSave,
             onSave()
           }}
         >
+          <div className="relative">
           <input
             ref={inputRef}
             type="text"
@@ -55,7 +56,9 @@ export default function UsernameDialog({ value, onChange, error, saving, onSave,
             className={`mt-4 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-base text-gray-900 outline-none dark:border-gray-700 dark:text-white ${error ? invalidFieldClass : ''}`}
           />
           <FieldError id="username-dialog-error">{error}</FieldError>
-          <div className="mt-5 flex gap-2.5">
+          </div>
+          {/* Room for the longest error: two lines, then a clear gap. */}
+          <div className="mt-14 flex gap-2.5">
             <button type="button" onClick={close} disabled={saving} className={`${buttonClass} bg-gray-100 text-gray-900 active:bg-gray-200 dark:bg-[#2c2c2e] dark:text-white`}>
               취소
             </button>

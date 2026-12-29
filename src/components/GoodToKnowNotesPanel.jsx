@@ -8,6 +8,7 @@ import AdminBadge from './AdminBadge'
 import InfoTip from './InfoTip'
 import { useModalFocus } from '../hooks/useModalFocus'
 import { useFeedback } from './feedback/feedbackContext.js'
+import { useErrorToast } from '../hooks/useErrorToast'
 import { InlineAlert } from './feedback/FieldError.jsx'
 
 const MAX_NOTE_LENGTH = 200
@@ -91,7 +92,13 @@ export function GoodToKnowNotesPanel({
   const [anonymous, setAnonymous] = useState(false)
   const [editingNote, setEditingNote] = useState(null)
   const [saving, setSaving] = useState(false)
-  const [error, setError] = useState('')
+  // Notes that did not load say so in their place; a failed action is a toast.
+  const [loadError, setLoadError] = useState('')
+  const setError = useErrorToast()
+
+  // With a list already on screen the box would push it down, so it is a toast.
+  const loadErrorToast = notes.length > 0 ? loadError : ''
+  useEffect(() => { setError(loadErrorToast) }, [loadErrorToast, setError])
   const [reportTarget, setReportTarget] = useState(null)
   const [reportReason, setReportReason] = useState('community_guidelines')
   const [reportExplanation, setReportExplanation] = useState('')
@@ -126,10 +133,11 @@ export function GoodToKnowNotesPanel({
       .limit(10)
 
     if (loadError) {
-      setError('한마디를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.')
+      setLoadError('한마디를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.')
     } else {
       // SEC-56: author photo links come from the server; the view no longer
       // exposes storage paths. Without a photo the colour avatar is shown.
+      setLoadError('')
       const loadedNotes = data || []
       const photos = await loadNoteAuthorPhotos(loadedNotes)
       setNotes(loadedNotes.map((note) => ({
@@ -158,6 +166,7 @@ export function GoodToKnowNotesPanel({
     setEditingNote(null)
     setBody('')
     setError('')
+    setLoadError('')
     loadNotes()
 
     if (!restaurantId) return undefined
@@ -463,6 +472,8 @@ export function GoodToKnowNotesPanel({
               회원으로 로그인하면 한마디를 읽고 남길 수 있습니다.
             </p>
           </div>
+        ) : loadError && notes.length === 0 ? (
+          <InlineAlert title={loadError} />
         ) : notes.length === 0 ? (
           <div className="flex h-full min-h-[120px] items-center justify-center text-gray-300" style={mutedAccentStyle}>
             <ChatDots size={34} weight="regular" />
@@ -521,7 +532,6 @@ export function GoodToKnowNotesPanel({
         })}
       </div>
 
-      {error && <div className="mt-2"><InlineAlert title={error} /></div>}
       {!canComment && userId && (
         <p className="mt-2 text-center text-[11px] text-gray-400">활성 회원만 한마디를 남길 수 있습니다.</p>
       )}

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { bugReportAreaLabel } from '../../domain/bugReport'
 import LoadingIndicator from '../LoadingIndicator'
+import { InlineAlert } from '../feedback/FieldError.jsx'
+import { useErrorToast } from '../../hooks/useErrorToast'
 import { ARCHIVE_ERROR, useArchiveReport } from './useArchiveReport.js'
 
 function formatDateTime(value) {
@@ -15,15 +17,21 @@ export default function BugReportsTab() {
   const archiveReport = useArchiveReport()
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  // A list that did not load says so in its place; a failed action is a toast.
+  const [loadError, setLoadError] = useState('')
+  const setError = useErrorToast()
+
+  // With a list already on screen the box would push it down, so it is a toast.
+  const loadErrorToast = rows.length > 0 ? loadError : ''
+  useEffect(() => { setError(loadErrorToast) }, [loadErrorToast, setError])
   const [view, setView] = useState('open')
   const [savingId, setSavingId] = useState(null)
 
   const load = useCallback(async () => {
-    setError('')
+    setLoadError('')
     const { data, error: loadError } = await supabase.rpc('admin_list_bug_reports')
     if (loadError || !Array.isArray(data)) {
-      setError('신고 목록을 불러오지 못했습니다.')
+      setLoadError('신고 목록을 불러오지 못했습니다.')
     } else {
       setRows(data)
     }
@@ -91,9 +99,8 @@ export default function BugReportsTab() {
           </button>
         ))}
       </div>
-      {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       {visibleRows.length === 0 ? (
-        !error && (
+        loadError && rows.length === 0 ? <InlineAlert title={loadError} /> : (
           <p className="rounded-xl bg-white p-5 text-sm text-gray-500">
             {view === 'open' ? '검토가 필요한 신고가 없습니다.' : '완료된 신고가 없습니다.'}
           </p>

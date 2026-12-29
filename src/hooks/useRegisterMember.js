@@ -27,7 +27,12 @@ const INITIAL_FORM = {
   educationLevel: '',
 };
 
-/** `setError` shows an error (in English) to the user, and '' takes it away. */
+const SIGNUP_FAILED = 'Registration failed. Please try again.';
+
+/**
+ * `setError` shows an error (in English) to the user, and '' takes it away.
+ * A server error comes with the text to show when it is not written for users.
+ */
 export function useRegisterMember(setError) {
   // 'about' | 'personal' | 'academic' | 'account' | 'email'
   const [step, setStep] = useState('about');
@@ -164,9 +169,7 @@ export function useRegisterMember(setError) {
       setConfirmationReturnToken(returnToken);
       setStep('email');
     } catch (err) {
-      setError(
-        err.message || 'Registration failed. Please try again.'
-      );
+      setError(err.message || SIGNUP_FAILED, SIGNUP_FAILED);
     } finally {
       setLoading(false);
     }

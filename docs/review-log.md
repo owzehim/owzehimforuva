@@ -17,6 +17,42 @@
 
 ---
 
+## 2026-12-29 — 불러오기 오류도 다른 내용을 밀지 않도록 수정
+
+- **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **바꾼 파일**: `src/components/CaptchaChallenge.jsx`, `src/components/GoodToKnowNotesPanel.jsx`, `src/components/admin/BugReportsTab.jsx`, `src/components/admin/CheckinReviewTab.jsx`, `src/pages/AdminPage.jsx`, `tests/errorMessages.test.js`
+- **무엇을**: 목록이 이미 보이는 상태에서 새로고침에 실패하면 토스트로 표시하고, 목록이 비어 있으면 "없습니다" 문구 자리에 오류 상자를 표시. 회원탈퇴 창과 가입 이메일 확인 화면의 자동 확인 불러오기 오류도 토스트로 변경.
+- **왜**: 오류가 뜰 때 목록이나 버튼이 아래로 밀릴 수 있었음.
+- **확인 방법**: 관리자 신고 목록을 연 뒤 인터넷 연결을 끄고 새로고침을 눌러 목록이 움직이지 않는지 확인. `npm test` 실행.
+- **배포·설정 필요 사항**: 없음(화면만 바뀜, Edge Function 배포 불필요).
+- **영향 범위 / 위험**: 오류 표시에만 영향. 되돌리려면 커밋을 revert.
+
+---
+
+## 2026-12-29 — 닉네임 변경 창의 오류와 버튼 간격 확대
+
+- **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **바꾼 파일**: `src/components/UsernameDialog.jsx`
+- **무엇을**: 닉네임 칸과 취소·저장 버튼 사이 간격을 20px에서 56px로 늘림. 가장 긴 오류(두 줄)가 떠도 버튼과 22px 떨어짐.
+- **왜**: 오류 메시지가 버튼에 너무 가까웠고, 두 줄 오류는 버튼과 겹칠 수 있었음.
+- **확인 방법**: 설정 → 닉네임 편집에서 한 글자만 입력하고 저장해 오류와 버튼 간격을 확인. `npm test` 실행.
+- **배포·설정 필요 사항**: 없음(화면만 바뀜, Edge Function 배포 불필요).
+- **영향 범위 / 위험**: 닉네임 변경 창에만 적용. 되돌리려면 커밋을 revert.
+
+---
+
+## 2026-12-29 — 서버 오류 원문 숨김, 나머지 오류 디자인 통일
+
+- **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **바꾼 파일**: `src/domain/auth/authRules.js`, `src/hooks/`의 `useLogin`·`useRegisterMember`·`useErrorToast`·`useStoreReviewSummary`, `src/lib/redemption.js`, `src/pages/`의 `RegistrationPage`·`SettingsPage`·`AdminPage`, `src/components/`의 `ReviewModal`·`UsernameDialog`·`BugReportDialog`·`GoodToKnowNotesPanel`·`feedback/FieldError`·`admin/BugReportsTab`·`admin/CheckinReviewTab`, `tests/errorMessages.test.js`
+- **무엇을**: 로그인, 회원가입(영어 화면 포함), QR 체크인, 내 정보 다운로드, 관리자 회원 수정에서 서버의 오류 코드나 영어 원문 대신 기존 안내 문구를 표시. 리뷰·한마디·버그 신고·관리자 화면의 작업 실패는 토스트로, 입력 칸 오류는 작은 빨간 글씨로 통일. 목록을 불러오지 못했을 때만 그 자리에 상자로 표시하고 "없습니다" 문구는 숨김.
+- **왜**: 드물게 `EMAIL_NOT_CONFIRMED` 같은 코드가 그대로 보일 수 있었고, 화면마다 오류 디자인이 달랐음.
+- **확인 방법**: 인터넷 연결을 끄고 버그 신고를 보내 토스트가 뜨는지 확인. 닉네임 오류가 떠도 버튼이 움직이지 않는지 확인. `npm test` 실행.
+- **배포·설정 필요 사항**: 없음(화면만 바뀜, Edge Function 배포 불필요).
+- **영향 범위 / 위험**: 오류 표시에만 영향. 되돌리려면 커밋을 revert.
+
+---
+
 ## 2026-12-29 — 오류 메시지 디자인 통일 (토스트)
 
 - **브랜치 / PR**: `dev` → `main` (PR 예정)

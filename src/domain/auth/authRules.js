@@ -54,6 +54,7 @@ export function validateOtpInput(otp) {
   return ''
 }
 
+const TOO_MANY_ATTEMPTS = '시도 횟수가 많습니다. 잠시 후 다시 시도해 주세요.'
 const GENERIC_AUTH_ERROR = '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.'
 
 /** True when a message is already written for the user. */
@@ -80,7 +81,7 @@ export function mapAuthError(supabaseMessage) {
   if (['token has expired', 'otp expired', 'invalid otp', 'token is invalid'].some((part) => msg.includes(part)))
     return '인증 코드가 맞지 않거나 만료되었습니다. 다시 확인하거나 새 코드를 받아 주세요.'
   if (['too many requests', 'too many attempts', 'rate limit', 'for security purposes'].some((part) => msg.includes(part)))
-    return '시도 횟수가 많습니다. 잠시 후 다시 시도해 주세요.'
+    return TOO_MANY_ATTEMPTS
   if (['failed to fetch', 'load failed', 'networkerror', 'network request failed', 'failed to send a request'].some((part) => msg.includes(part)))
     return '인터넷 연결을 확인한 뒤 다시 시도해 주세요.'
 
@@ -92,6 +93,16 @@ export function mapAuthError(supabaseMessage) {
 export function koreanAuthError(message) {
   const mapped = mapAuthError(message)
   return mapped === 'EMAIL_NOT_CONFIRMED' ? GENERIC_AUTH_ERROR : mapped
+}
+
+/**
+ * The same for the English sign-up form: only sentences written for the user
+ * pass; raw server text becomes the form's own fallback.
+ */
+export function englishAuthError(message, fallback) {
+  const text = String(message || '')
+  if (/^(Too many attempts|Email changes are temporarily unavailable|Unable to change the email address)/.test(text)) return text
+  return mapAuthError(text) === TOO_MANY_ATTEMPTS ? 'Too many attempts. Please wait before trying again.' : fallback
 }
 
 /** Supabase Auth refuses a new password equal to the current one (error_code same_password). */

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useState, useRef } from 'react'
+import { useCallback, useEffect, useState, useRef } from 'react'
 import { supabase } from '../lib/supabase'
 import { hasAdminRole } from '../lib/adminRoles'
 import { sanitizeRichText } from '../lib/sanitizeHtml'
@@ -11,6 +11,7 @@ import StampCardMemberPanel from '../features/stampCard/components/StampCardMemb
 import { fetchConfigBySpot } from '../features/stampCard/api/config'
 import { preparePublicImage } from '../lib/preparePublicImage'
 import { useModalFocus } from '../hooks/useModalFocus'
+import { useErrorToast } from '../hooks/useErrorToast'
 import {
   getRestaurantCommercialLabel,
   getRestaurantCommercialLabelType,
@@ -18,7 +19,7 @@ import {
 } from '../lib/restaurantCommercialLabel'
 import { useFeedback } from '../components/feedback/feedbackContext.js'
 import { hasKorean } from '../domain/auth/authRules'
-import { FieldError, invalidFieldClass } from '../components/feedback/FieldError.jsx'
+import { InlineAlert, invalidFieldClass } from '../components/feedback/FieldError.jsx'
 import EditPopup from '../components/EditPopup.jsx'
 import ReviewCriteriaEditor from '../components/admin/ReviewCriteriaEditor.jsx'
 import PartnerSheetLinkWarning from '../components/admin/PartnerSheetLinkWarning.jsx'
@@ -154,7 +155,7 @@ function koreanSort(arr, key) {
 // ─── Time Input ───────────────────────────────────────────────────────────────
 
 function TimeInput({ id, value, onChange, className = '' }) {
-  const errorId = useId()
+  const showErrorToast = useErrorToast()
   const [draft, setDraft] = useState(value || '')
   const [error, setError] = useState(false)
 
@@ -165,6 +166,7 @@ function TimeInput({ id, value, onChange, className = '' }) {
   const handleChange = (e) => {
     setDraft(e.target.value)
     setError(false)
+    showErrorToast('')
   }
 
   const handleBlur = () => {
@@ -180,6 +182,7 @@ function TimeInput({ id, value, onChange, className = '' }) {
       onChange(normalised)
     } else {
       setError(true)
+      showErrorToast('올바른 시간 형식을 입력해 주세요 (예: 14:30)')
     }
   }
 
@@ -190,7 +193,6 @@ function TimeInput({ id, value, onChange, className = '' }) {
         type="text"
         inputMode="numeric"
         aria-invalid={error}
-        aria-describedby={error ? errorId : undefined}
         placeholder="HH:MM"
         value={draft}
         onChange={handleChange}
@@ -199,11 +201,6 @@ function TimeInput({ id, value, onChange, className = '' }) {
           error ? 'border-red-400 bg-red-50' : ''
         }`}
       />
-      {error && (
-        <p id={errorId} role="alert" className="text-xs text-red-600 dark:text-red-400 mt-1">
-          올바른 시간 형식을 입력해 주세요 (예: 14:30)
-        </p>
-      )}
     </div>
   )
 }
@@ -342,7 +339,13 @@ function ReportsTab() {
   const archiveReport = useArchiveReport()
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  // A list that did not load says so in its place; a failed action is a toast.
+  const [loadError, setLoadError] = useState('')
+  const setError = useErrorToast()
+
+  // With a list already on screen the box would push it down, so it is a toast.
+  const loadErrorToast = items.length > 0 ? loadError : ''
+  useEffect(() => { setError(loadErrorToast) }, [loadErrorToast, setError])
   const [noticeStatus, setNoticeStatus] = useState({})
   const [sendingNotice, setSendingNotice] = useState({})
   const [noticeDraft, setNoticeDraft] = useState(null)
@@ -352,7 +355,6 @@ function ReportsTab() {
     () => setNoticeDraft(null),
     { enabled: Boolean(noticeDraft) },
   )
-  const [noticeSendError, setNoticeSendError] = useState('')
   const [savingReportId, setSavingReportId] = useState(null)
   const [decisionSelections, setDecisionSelections] = useState({})
   const [reportView, setReportView] = useState('open')
@@ -360,7 +362,7 @@ function ReportsTab() {
 
   const loadReports = useCallback(async () => {
     setLoading(true)
-    setError('')
+    setLoadError('')
     // The old comment feature and its reports were removed (SEC-66); only
     // 한마디 (restaurant_notes) reports remain.
     const noteResult = await supabase
@@ -371,7 +373,7 @@ function ReportsTab() {
       .order('created_at', { ascending: false })
 
     if (noteResult.error) {
-      setError('신고 목록을 불러오지 못했습니다.')
+      setLoadError('신고 목록을 불러오지 못했습니다.')
       setLoading(false)
       return
     }
@@ -386,7 +388,7 @@ function ReportsTab() {
       : { data: [], error: null }
 
     if (notesResult.error) {
-      setError('신고된 내용을 불러오지 못했습니다.')
+      setLoadError('신고된 내용을 불러오지 못했습니다.')
       setLoading(false)
       return
     }
@@ -565,7 +567,7 @@ function ReportsTab() {
       reason: item.reason,
     })
 
-    setNoticeSendError('')
+    setError('')
     setNoticeDraft({
       reportId: item.id,
       recipientKind,
@@ -584,19 +586,19 @@ function ReportsTab() {
     if (!noticeDraft) return
     const { reportId, recipientKind, subject, intro, outcome, contact } = noticeDraft
     if (noticeNeedsFacts(outcome)) {
-      setNoticeSendError('처리 결과의 [[ ]] 부분에 판단한 사실을 적어 주세요.')
+      setError('처리 결과의 [[ ]] 부분에 판단한 사실을 적어 주세요.')
       return
     }
     const key = `${reportId}:${recipientKind}`
     if (sendingNotice[key]) return
     setSendingNotice((current) => ({ ...current, [key]: true }))
-    setNoticeSendError('')
+    setError('')
     const { data, error: sendError } = await supabase.functions.invoke('send-content-report-notice', {
       body: { reportId, recipientKind, subject, intro, outcome, contact },
     })
     setSendingNotice((current) => ({ ...current, [key]: false }))
     if (sendError || !data?.success) {
-      setNoticeSendError(data?.message || '이메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요.')
+      setError(data?.message || '이메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요.')
       return
     }
     setNoticeStatus((current) => ({ ...current, [key]: 'sent' }))
@@ -645,11 +647,12 @@ function ReportsTab() {
           </button>
         ))}
       </div>
-      {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       {visibleItems.length === 0 ? (
-        <p className="rounded-xl bg-white p-5 text-sm text-gray-500">
-          {reportView === 'open' ? '검토가 필요한 신고가 없습니다.' : '완료된 신고가 없습니다.'}
-        </p>
+        loadError && items.length === 0 ? <InlineAlert title={loadError} /> : (
+          <p className="rounded-xl bg-white p-5 text-sm text-gray-500">
+            {reportView === 'open' ? '검토가 필요한 신고가 없습니다.' : '완료된 신고가 없습니다.'}
+          </p>
+        )
       ) : visibleItems.map((item) => {
         const expanded = isExpanded(item)
         const preview = (item.target?.body || item.note_snapshot || '').replace(/\s+/g, ' ').trim()
@@ -816,7 +819,6 @@ function ReportsTab() {
                   문의 이메일
                   <input type="email" value={noticeDraft.contact} maxLength={320} onChange={(event) => setNoticeDraft((draft) => ({ ...draft, contact: event.target.value }))} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-normal text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" />
                 </label>
-                {noticeSendError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{noticeSendError}</p>}
               </div>
               <div className="min-w-0 rounded-xl border border-gray-200 bg-gray-100 p-3 sm:p-5">
                 <p className="mb-3 text-xs font-medium text-gray-500">이메일 미리보기</p>
@@ -1268,7 +1270,7 @@ async function getFunctionErrorMessage(error) {
   const response = error?.context
   if (response && typeof response.clone === 'function') {
     const body = await response.clone().json().catch(() => null)
-    if (typeof body?.message === 'string' && body.message.trim()) return body.message
+    if (hasKorean(body?.message)) return body.message
   }
   return hasKorean(error?.message) ? error.message : '회원 정보를 수정하지 못했습니다.'
 }
@@ -1278,7 +1280,7 @@ function MembersTab() {
   const [members, setMembers] = useState([])
   const [loading, setLoading] = useState(true)
   const [adminUserIds, setAdminUserIds] = useState(() => new Set())
-  const [adminListError, setAdminListError] = useState(false)
+  const showErrorToast = useErrorToast()
   const [memberView, setMemberView] = useState('admin')
   const [showForm, setShowForm] = useState(false)
   const [editTarget, setEditTarget] = useState(null)
@@ -1316,7 +1318,7 @@ function MembersTab() {
 
     const { data: adminIds, error: adminIdsError } = await supabase.rpc('admin_list_admin_user_ids')
     if (adminIdsError) console.error('admin list error:', adminIdsError)
-    setAdminListError(Boolean(adminIdsError))
+    showErrorToast(adminIdsError ? '관리자 목록을 불러오지 못했습니다.' : '')
     setAdminUserIds(new Set((adminIds || []).map((row) => (typeof row === 'string' ? row : row?.admin_list_admin_user_ids)).filter(Boolean)))
 
     setMembers(data || [])
@@ -1430,9 +1432,6 @@ function MembersTab() {
           </button>
         ))}
       </div>
-      {adminListError && (
-        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">관리자 목록을 불러오지 못했습니다.</p>
-      )}
 
       {loading ? (
         <div className="flex min-h-[40vh] items-center justify-center"><LoadingIndicator /></div>
@@ -1754,10 +1753,8 @@ function EventForm({
             if (fieldError) clearFieldError()
           }}
           aria-invalid={Boolean(fieldError)}
-          aria-describedby={fieldError ? 'event-title-error' : undefined}
           className={`w-full border border-gray-200 rounded-lg px-3 py-2 text-sm ${fieldError ? invalidFieldClass : ''}`}
         />
-        <FieldError id="event-title-error">{fieldError}</FieldError>
       </div>
       <div>
         <span className="text-sm text-gray-500 block mb-1">내용</span>
@@ -2006,6 +2003,8 @@ function EventForm({
 function EventsTab() {
   const { toast, confirm } = useFeedback()
   const [fieldError, setFieldError] = useState('')
+  const showErrorToast = useErrorToast()
+  const showFieldError = (text) => { setFieldError(text); showErrorToast(text) }
   const [events, setEvents] = useState([])
   const [archivedEvents, setArchivedEvents] = useState([])
   const [showForm, setShowForm] = useState(false)
@@ -2132,10 +2131,10 @@ function EventsTab() {
   const handleSave = async () => {
     toast.clearActions()
     if (!form.title?.trim()) {
-      setFieldError('이벤트 제목을 입력해 주세요')
+      showFieldError('이벤트 제목을 입력해 주세요')
       return
     }
-    setFieldError('')
+    showFieldError('')
     setUploading(true)
     const eventDates = Array.from(new Set((form.eventDates || [form.eventDate]).filter(Boolean))).sort()
     const primaryDate = eventDates[0] || form.eventDate
@@ -2313,7 +2312,7 @@ function EventsTab() {
     form,
     setForm,
     fieldError,
-    clearFieldError: () => setFieldError(''),
+    clearFieldError: () => showFieldError(''),
     richEditorKey,
     editTarget,
     uploading,
@@ -2607,10 +2606,8 @@ function RestaurantForm({
             if (fieldError) clearFieldError()
           }}
           aria-invalid={Boolean(fieldError)}
-          aria-describedby={fieldError ? 'place-name-error' : undefined}
           className={`w-full border border-gray-200 rounded-lg px-3 py-2 text-sm ${fieldError ? invalidFieldClass : ''}`}
         />
-        <FieldError id="place-name-error">{fieldError}</FieldError>
       </div>
       <input
         aria-label="지도 표시 이름"
@@ -2991,6 +2988,8 @@ function RestaurantForm({
 function RestaurantsTab() {
   const { toast, confirm } = useFeedback()
   const [fieldError, setFieldError] = useState('')
+  const showErrorToast = useErrorToast()
+  const showFieldError = (text) => { setFieldError(text); showErrorToast(text) }
   const [restaurants, setRestaurants] = useState([])
   const [showForm, setShowForm] = useState(false)
   const [editTarget, setEditTarget] = useState(null)
@@ -3172,7 +3171,7 @@ function RestaurantsTab() {
   const handleSave = async () => {
     toast.clearActions()
     if (!form.name?.trim()) {
-      setFieldError('장소 이름을 입력해 주세요')
+      showFieldError('장소 이름을 입력해 주세요')
       return
     }
     if (Array.isArray(form.review_criteria) && form.review_criteria.some((entry) => !entry.label?.trim())) {
@@ -3189,7 +3188,7 @@ function RestaurantsTab() {
       })
       if (!ok) return
     }
-    setFieldError('')
+    showFieldError('')
     setUploading(true)
     let image_urls = [...(editTarget?.image_urls || [])]
 
@@ -3410,7 +3409,7 @@ function RestaurantsTab() {
     form,
     setForm,
     fieldError,
-    clearFieldError: () => setFieldError(''),
+    clearFieldError: () => showFieldError(''),
     richEditorKey,
     editTarget,
     uploading,

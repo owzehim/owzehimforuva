@@ -11,9 +11,9 @@ export function useErrorToast() {
   const { toast } = useFeedback()
   const shownId = useRef(null)
 
-  const setError = useCallback((text) => {
+  const setError = useCallback((text, options) => {
     if (shownId.current) toast.dismiss(shownId.current)
-    shownId.current = text ? toast.error(text) : null
+    shownId.current = text ? toast.error(text, options) : null
   }, [toast])
 
   useEffect(() => () => {
