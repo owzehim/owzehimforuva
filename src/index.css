@@ -1911,7 +1911,8 @@ html:not(.dark) .text-gray-400 {
     column-gap: 0 !important;
     align-items: start !important;
     overflow-y: auto !important;
-    padding-bottom: 4px !important;
+    /* Scroll room for the message under 비밀번호 확인. */
+    padding-bottom: 24px !important;
     box-sizing: border-box !important;
   }
 
@@ -1965,7 +1966,8 @@ html:not(.dark) .text-gray-400 {
   }
 
   .registration-account-step .registration-account-fields {
-    position: static !important;
+    position: relative !important;
+    top: 0 !important;
     width: 100% !important;
     gap: 6px !important;
     margin: 0 !important;
@@ -2321,7 +2323,8 @@ html:not(.dark) .text-gray-400 {
   }
 
   .registration-account-step .registration-account-grid {
-    row-gap: 10px !important;
+    /* Room for "비밀번호가 일치하지 않습니다" under 비밀번호 확인. */
+    row-gap: 16px !important;
     scroll-padding-top: 44px;
   }
 
@@ -2405,11 +2408,6 @@ html:not(.dark) .text-gray-400 {
 
   .registration-account-step .registration-account-consents {
     margin-top: calc(204px + 54px + 6px + 54px + 6px + 54px + 16px - 30px) !important;
-  }
-
-  /* Room for "비밀번호가 일치하지 않습니다" under 비밀번호 확인 while it shows. */
-  .registration-account-step.registration-password-mismatch .registration-account-consents {
-    margin-top: calc(204px + 54px + 6px + 54px + 6px + 54px + 16px + 20px - 30px) !important;
   }
 }
 
@@ -3208,12 +3206,16 @@ select {
   box-shadow: 0 0 0 2px #ef4444 !important;
 }
 
-.field-error-text {
-  margin-top: 6px;
+/* The one design for an error about a box; any other error is a toast (useErrorToast). */
+.form-error-text {
   font-size: 12px;
   line-height: 16px;
-  color: #ef4444;
+  color: #dc2626;
   word-break: keep-all;
+}
+
+:root.dark .form-error-text {
+  color: #f87171;
 }
 
 /* A message just above a button (same top margin as the button, so the two margins
@@ -3243,6 +3245,28 @@ select {
   word-break: keep-all;
 }
 
+/* 만 16세 미만: a row of its own under 다음. */
+.registration-next-action {
+  flex-wrap: wrap;
+}
+
+.registration-age-message {
+  flex: 0 0 100%;
+}
+
+/* 비밀번호 확인: fits the 16px between the box and the agreements. */
+.registration-mismatch-message {
+  position: absolute;
+  top: calc(100% + 2px);
+  right: 0;
+  left: 0;
+}
+
+/* A scrolled form keeps the message in view with the box being typed in. */
+.registration-account-fields input {
+  scroll-margin-bottom: 36px;
+}
+
 /* A box whose request went through (재설정 링크 sent): green outline, same
    thickness as the blue focus outline, selected or not. src/lib/fieldShake.js */
 #root :is(label, div).field-valid.field-valid,
@@ -3263,6 +3287,7 @@ select {
 .login-forgot-message {
   position: absolute;
   top: 100%;
+  margin-top: 6px;
   left: 0;
   right: 0;
 }

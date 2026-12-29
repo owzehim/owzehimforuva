@@ -4,6 +4,7 @@ import { Check, CircleNotch, X } from '@phosphor-icons/react'
 import { supabase } from '../lib/supabase'
 import { LEGAL_DOCUMENT_VERSION, legalDocuments } from '../content/legalDocuments'
 import { useModalFocus } from '../hooks/useModalFocus'
+import { useErrorToast } from '../hooks/useErrorToast'
 import { useDocumentLanguage } from '../hooks/useDocumentLanguage'
 import LoadingIndicator from '../components/LoadingIndicator'
 import { loadNewestVersion, onUpdateReady } from '../lib/appUpdate'
@@ -19,7 +20,7 @@ export default function LegalConsentPage({ onAccepted, onRetry, requiredVersion 
   const [activeDocumentKey, setActiveDocumentKey] = useState(null)
   const [checked, setChecked] = useState({ terms: false, privacy: false, community: false })
   const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState('')
+  const setError = useErrorToast()
   // This app version still has the old texts. The checkboxes are never shown
   // then: the reload into the new version would clear them again.
   const outdated = !statusError && Boolean(requiredVersion) && requiredVersion !== LEGAL_DOCUMENT_VERSION
@@ -76,7 +77,7 @@ export default function LegalConsentPage({ onAccepted, onRetry, requiredVersion 
     // The page normally reloads now. If it does not, never stay on the loading screen.
     if (result === 'applied') await new Promise((resolve) => setTimeout(resolve, RELOAD_WAIT_MS))
     setVersionUpdate('failed')
-  }, [])
+  }, [setError])
 
   // Like the app's offline screen: once the connection is back, or a slow
   // download finishes after all, try again by itself.
@@ -197,8 +198,6 @@ export default function LegalConsentPage({ onAccepted, onRetry, requiredVersion 
         )}
 
         <div className="pt-8">
-          {error && versionUpdate === 'idle' && <p className="mb-3 text-sm text-red-600 dark:text-red-400" role="alert">{error}</p>}
-
           <button
             type="button"
             disabled={!allChecked || submitting || statusError || versionUpdate !== 'idle'}

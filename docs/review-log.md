@@ -17,6 +17,18 @@
 
 ---
 
+## 2026-12-29 — 오류 메시지 디자인 통일 (토스트)
+
+- **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **바꾼 파일**: `src/hooks/useErrorToast.js`(신규), `src/hooks/useLogin.js`, `src/hooks/useRegisterMember.js`, `src/components/feedback/FeedbackProvider.jsx`, `src/pages/`의 `LoginPage`·`RegistrationPage`·`ResetPasswordPage`·`ChangePasswordPage`·`EmailConfirmedPage`·`SettingsPage`·`LegalConsentPage`, `src/index.css`, `tests/errorMessages.test.js`, `tests/forgotPasswordLayout.test.js`, `tests/ops04Rendered.test.js`
+- **무엇을**: 시도 횟수 초과, 인터넷 연결, 서버 오류 같은 일반 오류를 앱의 기존 토스트로 표시. 특정 입력 칸에 대한 오류(비밀번호 불일치, 인증 코드, 만 16세 미만, 회원탈퇴 비밀번호 등)는 해당 칸 근처나 버튼 아래에 같은 글자 크기와 색으로 표시. 문구는 그대로임.
+- **왜**: 화면마다 오류 디자인이 달랐고, 회원가입·회원탈퇴·설정에서는 오류가 뜰 때 다른 요소가 밀렸음.
+- **확인 방법**: 인터넷 연결을 끄고 로그인하면 위쪽에 토스트가 뜨고, 눌러서 닫히는지 확인. 회원가입에서 비밀번호를 다르게 입력해 아무것도 움직이지 않는지 확인. `npm test` 실행.
+- **배포·설정 필요 사항**: 없음(화면만 바뀜, Edge Function 배포 불필요).
+- **영향 범위 / 위험**: 로그인, 비밀번호, 회원가입, 설정, 약관 동의 화면의 오류 표시. 되돌리려면 커밋을 revert.
+
+---
+
 ## 2026-12-29 — 가로 화면 로그인 오류가 다른 요소를 밀지 않도록 수정
 
 - **브랜치 / PR**: `dev` → `main` (PR 예정)

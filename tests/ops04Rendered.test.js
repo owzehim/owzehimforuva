@@ -22,7 +22,8 @@ export default () => renderToStaticMarkup(<MemoryRouter><PublicPage /></MemoryRo
 test('비밀번호 바꾸기: the message area comes after the 변경 완료 button and is out of the layout flow', async () => {
   const html = await render(`
 import ChangePasswordPage from 'src/pages/ChangePasswordPage.jsx'
-export default () => renderToStaticMarkup(<MemoryRouter><ChangePasswordPage /></MemoryRouter>)
+import FeedbackProvider from 'src/components/feedback/FeedbackProvider.jsx'
+export default () => renderToStaticMarkup(<FeedbackProvider><MemoryRouter><ChangePasswordPage /></MemoryRouter></FeedbackProvider>)
 `)
   const button = html.indexOf('settings-password-submit')
   const message = html.indexOf('settings-password-message')
