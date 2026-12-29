@@ -18,6 +18,8 @@ import CaptchaChallenge from '../components/CaptchaChallenge'
 import BugReportDialog from '../components/BugReportDialog'
 import ProfilePhotoSheet from '../components/ProfilePhotoSheet'
 import UsernameDialog from '../components/UsernameDialog'
+import { useFieldError } from '../hooks/useFieldError'
+import { INVALID_FIELD_CLASS } from '../lib/fieldShake'
 import { isCaptchaEnabled } from '../lib/captcha'
 import { hasKorean } from '../domain/auth/authRules'
 
@@ -118,9 +120,9 @@ export default function SettingsPage() {
   const [deleteCaptchaResetKey, setDeleteCaptchaResetKey] = useState(0)
   const [deleteAccountLoading, setDeleteAccountLoading] = useState(false)
   // An error about the password shows in the window; every other one is a toast.
-  const [deletePasswordError, setDeletePasswordError] = useState('')
+  const [deletePasswordError, setDeletePasswordError, deletePasswordRef] = useFieldError()
   const setDeleteAccountError = (text) => {
-    const aboutPassword = /^(확인을 위해 비밀번호|비밀번호 확인)/.test(text)
+    const aboutPassword = /^(확인을 위해 비밀번호|비밀번호 확인|비밀번호가 올바르지)/.test(text)
     setDeletePasswordError(aboutPassword ? text : '')
     setError(aboutPassword ? '' : text)
   }
@@ -761,6 +763,8 @@ export default function SettingsPage() {
               <label className="mt-4 block text-xs font-medium text-gray-700 dark:text-gray-300">
                 확인을 위해 비밀번호를 입력해 주세요.
                 <input
+                  ref={deletePasswordRef}
+                  aria-invalid={Boolean(deletePasswordError)}
                   type="password"
                   name="current-password"
                   value={deleteAccountPassword}
@@ -768,7 +772,7 @@ export default function SettingsPage() {
                   autoComplete="current-password"
                   required
                   disabled={deleteAccountLoading}
-                  className={`mt-2 w-full rounded-lg border bg-transparent px-3 py-2 text-sm text-gray-900 outline-none focus:border-red-500 dark:text-white ${deletePasswordError ? 'border-red-500 ring-2 ring-red-500' : 'border-gray-300 dark:border-gray-700'}`}
+                  className={`mt-2 w-full rounded-lg border bg-transparent px-3 py-2 text-sm text-gray-900 outline-none border-gray-300 dark:border-gray-700 dark:text-white ${deletePasswordError ? INVALID_FIELD_CLASS : ''}`}
                 />
               </label>
               <CaptchaChallenge onVerify={setDeleteCaptchaToken} resetKey={deleteCaptchaResetKey} reserveSpace={false} />

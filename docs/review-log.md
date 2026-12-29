@@ -17,6 +17,18 @@
 
 ---
 
+## 2026-12-29 — 입력 오류 칸 디자인 통일 (빨간 테두리와 흔들림)
+
+- **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **바꾼 파일**: `src/index.css`, `src/lib/fieldShake.js`, `src/hooks/useFieldError.js`(신규), `src/hooks/useLogin.js`, `src/main.jsx`, `src/pages/`의 `AdminPage`·`LoginPage`·`RegistrationPage`·`SettingsPage`, `src/components/`의 `UsernameDialog`·`feedback/FieldError`·`admin/ReviewCriteriaEditor`, `tests/errorMessages.test.js`
+- **무엇을**: 잘못 입력한 칸은 어디서나 빨간 테두리(선택했을 때의 파란 테두리와 같은 두께)만 표시하고 좌우로 흔들림. 분홍 배경과 파란 테두리 겹침 제거. 관리자 이벤트 제목·시간, 장소 이름, 회원 유효기간, 신고 결과 이메일의 오류는 토스트 대신 칸 아래 작은 빨간 글씨로 표시. 멤버 평가 항목은 이름이 빈 항목을 빨간 테두리로 표시. 비밀번호 재설정의 빈 이메일은 브라우저 말풍선 대신 앱 문구로 표시. 회원탈퇴에서 비밀번호가 틀리면 토스트 대신 비밀번호 칸에 표시.
+- **왜**: 화면마다 오류 칸 모양이 달랐고, 닉네임 칸은 분홍 배경에 빨간색과 파란색 테두리가 함께 보였음.
+- **확인 방법**: 설정 → 닉네임 편집에서 한 글자만 저장. 관리자 → 이벤트 추가에서 제목 없이 추가. 빨간 테두리만 보이고 칸이 흔들리며 다른 내용이 움직이지 않는지 확인. `npm test` 실행.
+- **배포·설정 필요 사항**: 없음(화면만 바뀜, Edge Function 배포 불필요).
+- **영향 범위 / 위험**: 오류 표시에만 영향. 기기에서 동작 줄이기를 켜면 흔들림은 생략. 되돌리려면 커밋을 revert.
+
+---
+
 ## 2026-12-29 — 불러오기 오류도 다른 내용을 밀지 않도록 수정
 
 - **브랜치 / PR**: `dev` → `main` (PR 예정)

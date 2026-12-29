@@ -1,6 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useModalFocus } from '../hooks/useModalFocus'
-import { FieldError, invalidFieldClass } from './feedback/FieldError.jsx'
+import { useFieldShake } from '../hooks/useFieldError'
+import { INVALID_FIELD_CLASS } from '../lib/fieldShake'
+import { FieldError } from './feedback/FieldError.jsx'
 
 /**
  * Username popup in Settings. Sits in the upper part of the screen so the
@@ -9,7 +11,8 @@ import { FieldError, invalidFieldClass } from './feedback/FieldError.jsx'
  */
 export default function UsernameDialog({ value, onChange, error, saving, onSave, onClose }) {
   const dialogRef = useRef(null)
-  const inputRef = useRef(null)
+  const [attempt, setAttempt] = useState(0)
+  const inputRef = useFieldShake(error, attempt)
   const close = () => { if (!saving) onClose() }
   const handleKeyDown = useModalFocus(dialogRef, close, { closeOnEscape: !saving })
 
@@ -17,7 +20,7 @@ export default function UsernameDialog({ value, onChange, error, saving, onSave,
   // to. Again after a failed save: disabled fields lose the focus.
   useEffect(() => {
     if (!saving) inputRef.current?.focus()
-  }, [saving])
+  }, [saving, inputRef])
 
   const buttonClass = 'h-11 flex-1 rounded-full text-sm font-semibold disabled:opacity-50'
   return (
@@ -36,6 +39,7 @@ export default function UsernameDialog({ value, onChange, error, saving, onSave,
           noValidate
           onSubmit={(event) => {
             event.preventDefault()
+            setAttempt((count) => count + 1)
             onSave()
           }}
         >
@@ -53,7 +57,7 @@ export default function UsernameDialog({ value, onChange, error, saving, onSave,
             aria-labelledby="username-dialog-title"
             aria-invalid={Boolean(error)}
             aria-describedby={error ? 'username-dialog-error' : undefined}
-            className={`mt-4 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-base text-gray-900 outline-none dark:border-gray-700 dark:text-white ${error ? invalidFieldClass : ''}`}
+            className={`mt-4 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-base text-gray-900 outline-none dark:border-gray-700 dark:text-white ${error ? INVALID_FIELD_CLASS : ''}`}
           />
           <FieldError id="username-dialog-error">{error}</FieldError>
           </div>

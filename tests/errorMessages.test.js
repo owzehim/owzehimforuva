@@ -36,6 +36,27 @@ test('failed actions are toasts and box errors share one text design', () => {
   assert.doesNotMatch(read('src/pages/AdminPage.jsx'), /role="alert" className="rounded-lg bg-red-50/)
 })
 
+test('a box with an error is only a red outline with a shake, everywhere', () => {
+  const css = read('src/index.css')
+  const rule = css.match(/:is\(\.field-invalid\.field-invalid, \[data-field-invalid\]\[data-field-invalid\]\):is\(:focus, :focus-within\) \{([^}]*)\}/)?.[1] || ''
+  assert.match(rule, /border-color: #ef4444 !important/)
+  assert.match(rule, /box-shadow: 0 0 0 2px #ef4444 !important/)
+  assert.match(rule, /outline: none !important/)
+  assert.doesNotMatch(rule, /background/)
+  for (const file of ['src/pages/AdminPage.jsx', 'src/components/UsernameDialog.jsx', 'src/pages/SettingsPage.jsx']) {
+    assert.match(read(file), /INVALID_FIELD_CLASS/, file)
+    assert.match(read(file), /useField(Error|Shake)\(/, file)
+    assert.doesNotMatch(read(file), /invalidFieldClass|border-red-\d+ (bg-red-50|ring-2)/, file)
+  }
+  assert.match(read('src/main.jsx'), /markBrowserInvalidFields\(\)/)
+})
+
+test('a wrong password marks the box in the delete-account window', () => {
+  const pattern = new RegExp(read('src/pages/SettingsPage.jsx').match(/const aboutPassword = \/(.+)\/\.test/)[1])
+  assert.match('비밀번호가 올바르지 않습니다.', pattern)
+  assert.doesNotMatch('비밀번호를 확인하지 못했습니다. 자동 확인을 완료한 뒤 다시 시도해 주세요.', pattern)
+})
+
 test('a load error never pushes a list, a card or the buttons under the captcha', () => {
   for (const file of ['src/components/admin/BugReportsTab.jsx', 'src/components/admin/CheckinReviewTab.jsx', 'src/pages/AdminPage.jsx', 'src/components/GoodToKnowNotesPanel.jsx']) {
     assert.match(read(file), /const loadErrorToast = \w+\.length > 0 \? loadError : ''/, file)

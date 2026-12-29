@@ -8,10 +8,12 @@ import App from './App.jsx'
 import AppErrorBoundary from './components/AppErrorBoundary.jsx'
 import FeedbackProvider from './components/feedback/FeedbackProvider.jsx'
 import { initErrorMonitoring } from './lib/errorMonitoring.js'
+import { markBrowserInvalidFields } from './lib/fieldShake.js'
 import { markUpdateReady, registerUpdateCheck } from './lib/appUpdate.js'
 import { createStartupUpdateWindow, switchToWaitingVersionOnStart } from './lib/startupUpdate.js'
 
 function renderApp() {
+  markBrowserInvalidFields()
   createRoot(document.getElementById('root')).render(
     <StrictMode>
       <AppErrorBoundary>

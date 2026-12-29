@@ -12,6 +12,8 @@ import { fetchConfigBySpot } from '../features/stampCard/api/config'
 import { preparePublicImage } from '../lib/preparePublicImage'
 import { useModalFocus } from '../hooks/useModalFocus'
 import { useErrorToast } from '../hooks/useErrorToast'
+import { useFieldError } from '../hooks/useFieldError'
+import { INVALID_FIELD_CLASS } from '../lib/fieldShake'
 import {
   getRestaurantCommercialLabel,
   getRestaurantCommercialLabelType,
@@ -19,7 +21,7 @@ import {
 } from '../lib/restaurantCommercialLabel'
 import { useFeedback } from '../components/feedback/feedbackContext.js'
 import { hasKorean } from '../domain/auth/authRules'
-import { InlineAlert, invalidFieldClass } from '../components/feedback/FieldError.jsx'
+import { FieldError, InlineAlert } from '../components/feedback/FieldError.jsx'
 import EditPopup from '../components/EditPopup.jsx'
 import ReviewCriteriaEditor from '../components/admin/ReviewCriteriaEditor.jsx'
 import PartnerSheetLinkWarning from '../components/admin/PartnerSheetLinkWarning.jsx'
@@ -155,9 +157,8 @@ function koreanSort(arr, key) {
 // ─── Time Input ───────────────────────────────────────────────────────────────
 
 function TimeInput({ id, value, onChange, className = '' }) {
-  const showErrorToast = useErrorToast()
   const [draft, setDraft] = useState(value || '')
-  const [error, setError] = useState(false)
+  const [error, setError, inputRef] = useFieldError()
 
   useEffect(() => {
     setDraft(value || '')
@@ -165,42 +166,43 @@ function TimeInput({ id, value, onChange, className = '' }) {
 
   const handleChange = (e) => {
     setDraft(e.target.value)
-    setError(false)
-    showErrorToast('')
+    setError('')
   }
 
   const handleBlur = () => {
     if (draft === '') {
       onChange('')
-      setError(false)
+      setError('')
       return
     }
     const normalised = normaliseTime(draft)
     if (normalised) {
       setDraft(normalised)
-      setError(false)
+      setError('')
       onChange(normalised)
     } else {
-      setError(true)
-      showErrorToast('올바른 시간 형식을 입력해 주세요 (예: 14:30)')
+      setError('올바른 시간 형식을 입력해 주세요 (예: 14:30)')
     }
   }
 
   return (
-    <div>
+    <div className="relative">
       <input
+        ref={inputRef}
         id={id}
         type="text"
         inputMode="numeric"
-        aria-invalid={error}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
         placeholder="HH:MM"
         value={draft}
         onChange={handleChange}
         onBlur={handleBlur}
         className={`${className} ${
-          error ? 'border-red-400 bg-red-50' : ''
+          error ? INVALID_FIELD_CLASS : ''
         }`}
       />
+      <FieldError id={`${id}-error`}>{error}</FieldError>
     </div>
   )
 }
@@ -349,6 +351,7 @@ function ReportsTab() {
   const [noticeStatus, setNoticeStatus] = useState({})
   const [sendingNotice, setSendingNotice] = useState({})
   const [noticeDraft, setNoticeDraft] = useState(null)
+  const [outcomeError, setOutcomeError, outcomeRef] = useFieldError({ focus: true })
   const noticeDialogRef = useRef(null)
   const handleNoticeDialogKeyDown = useModalFocus(
     noticeDialogRef,
@@ -568,6 +571,7 @@ function ReportsTab() {
     })
 
     setError('')
+    setOutcomeError('')
     setNoticeDraft({
       reportId: item.id,
       recipientKind,
@@ -586,7 +590,7 @@ function ReportsTab() {
     if (!noticeDraft) return
     const { reportId, recipientKind, subject, intro, outcome, contact } = noticeDraft
     if (noticeNeedsFacts(outcome)) {
-      setError('처리 결과의 [[ ]] 부분에 판단한 사실을 적어 주세요.')
+      setOutcomeError('처리 결과의 [[ ]] 부분에 판단한 사실을 적어 주세요.')
       return
     }
     const key = `${reportId}:${recipientKind}`
@@ -811,10 +815,13 @@ function ReportsTab() {
                   안내 문구
                   <textarea value={noticeDraft.intro} maxLength={4000} rows={5} onChange={(event) => setNoticeDraft((draft) => ({ ...draft, intro: event.target.value }))} className="mt-1 w-full resize-y rounded-lg border border-gray-300 px-3 py-2 text-sm font-normal leading-6 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" />
                 </label>
+                <div className="relative mb-5">
                 <label className="block text-sm font-medium text-gray-700">
                   처리 결과
-                  <textarea value={noticeDraft.outcome} maxLength={3000} rows={12} onChange={(event) => setNoticeDraft((draft) => ({ ...draft, outcome: event.target.value }))} className="mt-1 w-full resize-y rounded-lg border border-gray-300 px-3 py-2 text-sm font-normal leading-6 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" />
+                  <textarea ref={outcomeRef} aria-invalid={Boolean(outcomeError)} aria-describedby={outcomeError ? 'report-outcome-error' : undefined} value={noticeDraft.outcome} maxLength={3000} rows={12} onChange={(event) => { setNoticeDraft((draft) => ({ ...draft, outcome: event.target.value })); setOutcomeError('') }} className={`mt-1 block w-full resize-y rounded-lg border border-gray-300 px-3 py-2 text-sm font-normal leading-6 text-gray-900 scroll-mb-8 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 ${outcomeError ? INVALID_FIELD_CLASS : ''}`} />
                 </label>
+                <FieldError id="report-outcome-error">{outcomeError}</FieldError>
+                </div>
                 <label className="block text-sm font-medium text-gray-700">
                   문의 이메일
                   <input type="email" value={noticeDraft.contact} maxLength={320} onChange={(event) => setNoticeDraft((draft) => ({ ...draft, contact: event.target.value }))} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-normal text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" />
@@ -1281,6 +1288,7 @@ function MembersTab() {
   const [loading, setLoading] = useState(true)
   const [adminUserIds, setAdminUserIds] = useState(() => new Set())
   const showErrorToast = useErrorToast()
+  const [expiryError, setExpiryError, expiryRef] = useFieldError({ focus: true })
   const [memberView, setMemberView] = useState('admin')
   const [showForm, setShowForm] = useState(false)
   const [editTarget, setEditTarget] = useState(null)
@@ -1353,7 +1361,7 @@ function MembersTab() {
     const membershipValidUntil = normalizeMemberEditValue('membership_valid_until', form.membership_valid_until)
     if (touchesMembership && form.is_member &&
         (!membershipValidUntil || (todayAmsterdam && membershipValidUntil < todayAmsterdam))) {
-      toast.warning('유효기간을 먼저 설정해 주세요', { message: '멤버십을 활성화하려면 오늘 이후의 유효기간이 필요합니다.' })
+      setExpiryError('멤버십을 활성화하려면 오늘 이후의 유효기간이 필요합니다.')
       return
     }
 
@@ -1380,6 +1388,7 @@ function MembersTab() {
   }, [])
 
   const openEdit = (member) => {
+    setExpiryError('')
     setEditTarget(member)
     setForm({
       email: '',
@@ -1659,12 +1668,13 @@ function MembersTab() {
                       type="checkbox"
                       id={`ism_${member.id}`}
                       checked={form.is_member}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        setExpiryError('')
                         setForm((currentForm) => ({
                           ...currentForm,
                           is_member: e.target.checked,
                         }))
-                      }
+                      }}
                     />
                     <label
                       htmlFor={`ism_${member.id}`}
@@ -1674,7 +1684,8 @@ function MembersTab() {
                     </label>
                   </div>
 
-                  <div>
+                  {/* Room for a two-line message; scroll-mb keeps it above the sticky buttons. */}
+                  <div className="relative mb-10">
                     <label htmlFor="member-membership-valid-until" className="text-sm text-gray-500 block mb-1">
                       유효기간
                     </label>
@@ -1682,14 +1693,19 @@ function MembersTab() {
                       id="member-membership-valid-until"
                       type="date"
                       value={form.membership_valid_until}
-                      onChange={(e) =>
+                      ref={expiryRef}
+                      aria-invalid={Boolean(expiryError)}
+                      aria-describedby={expiryError ? 'member-expiry-error' : undefined}
+                      onChange={(e) => {
+                        setExpiryError('')
                         setForm({
                           ...form,
                           membership_valid_until: e.target.value,
                         })
-                      }
-                      className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm"
+                      }}
+                      className={`block w-full scroll-mb-32 border border-gray-200 rounded-lg px-3 py-2 text-sm ${expiryError ? INVALID_FIELD_CLASS : ''}`}
                     />
+                    <FieldError id="member-expiry-error">{expiryError}</FieldError>
                   </div>
 
                   <div className="admin-edit-actions flex gap-2">
@@ -1723,6 +1739,7 @@ function EventForm({
   form,
   setForm,
   fieldError,
+  fieldErrorRef,
   clearFieldError,
   richEditorKey,
   editTarget,
@@ -1743,7 +1760,9 @@ function EventForm({
       <h3 className="font-medium text-gray-900">
         {editTarget ? '이벤트 수정' : '새 이벤트'}
       </h3>
-      <div>
+      {/* 16px here + the 12px gap: room for the message. */}
+      <div className="pb-4">
+        <div className="relative">
         <input
           aria-label="이벤트 제목"
           placeholder="이벤트 제목"
@@ -1752,9 +1771,13 @@ function EventForm({
             setForm((f) => ({ ...f, title: e.target.value }))
             if (fieldError) clearFieldError()
           }}
+          ref={fieldErrorRef}
           aria-invalid={Boolean(fieldError)}
-          className={`w-full border border-gray-200 rounded-lg px-3 py-2 text-sm ${fieldError ? invalidFieldClass : ''}`}
+          aria-describedby={fieldError ? 'event-title-error' : undefined}
+          className={`w-full scroll-mt-32 border border-gray-200 rounded-lg px-3 py-2 text-sm ${fieldError ? INVALID_FIELD_CLASS : ''}`}
         />
+        <FieldError id="event-title-error">{fieldError}</FieldError>
+        </div>
       </div>
       <div>
         <span className="text-sm text-gray-500 block mb-1">내용</span>
@@ -1838,7 +1861,7 @@ function EventForm({
           </button>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <div>
+        <div className="pb-5">
           <label htmlFor="event-eventtime" className="text-sm text-gray-500 block mb-1">
             시작 시간 (HH:MM)
           </label>
@@ -1849,7 +1872,7 @@ function EventForm({
             className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm"
           />
         </div>
-        <div>
+        <div className="pb-5">
           <label htmlFor="event-eventendtime" className="text-sm text-gray-500 block mb-1">
             종료 시간 (HH:MM)
           </label>
@@ -2002,9 +2025,7 @@ function EventForm({
 
 function EventsTab() {
   const { toast, confirm } = useFeedback()
-  const [fieldError, setFieldError] = useState('')
-  const showErrorToast = useErrorToast()
-  const showFieldError = (text) => { setFieldError(text); showErrorToast(text) }
+  const [fieldError, showFieldError, fieldErrorRef] = useFieldError({ focus: true })
   const [events, setEvents] = useState([])
   const [archivedEvents, setArchivedEvents] = useState([])
   const [showForm, setShowForm] = useState(false)
@@ -2105,6 +2126,7 @@ function EventsTab() {
 
   const resetForm = () => {
     toast.clearActions()
+    showFieldError('')
     setShowForm(false)
     setEditTarget(null)
     setForm({
@@ -2239,6 +2261,7 @@ function EventsTab() {
   }
 
   const openEdit = (event) => {
+    showFieldError('')
     setEditTarget(event)
     setForm({
       title: event.title,
@@ -2312,6 +2335,7 @@ function EventsTab() {
     form,
     setForm,
     fieldError,
+    fieldErrorRef,
     clearFieldError: () => showFieldError(''),
     richEditorKey,
     editTarget,
@@ -2573,6 +2597,7 @@ function RestaurantForm({
   form,
   setForm,
   fieldError,
+  fieldErrorRef,
   clearFieldError,
   richEditorKey,
   editTarget,
@@ -2590,13 +2615,16 @@ function RestaurantForm({
   setStampCardEditOpen,
   setStampCardMemberOpen,
   onOpenScrapEditor,
+  criteriaAttempt,
 }) {
   return (
     <div className="bg-white rounded-2xl border border-gray-100 p-5 space-y-3 mt-2">
       <h3 className="font-medium text-gray-900">
         {editTarget ? '장소 수정' : '새 장소 추가'}
       </h3>
-      <div>
+      {/* 16px here + the 12px gap: room for the message. */}
+      <div className="pb-4">
+        <div className="relative">
         <input
           aria-label="장소 이름"
           placeholder="장소 이름"
@@ -2605,9 +2633,13 @@ function RestaurantForm({
             setForm((f) => ({ ...f, name: e.target.value }))
             if (fieldError) clearFieldError()
           }}
+          ref={fieldErrorRef}
           aria-invalid={Boolean(fieldError)}
-          className={`w-full border border-gray-200 rounded-lg px-3 py-2 text-sm ${fieldError ? invalidFieldClass : ''}`}
+          aria-describedby={fieldError ? 'place-name-error' : undefined}
+          className={`w-full scroll-mt-32 border border-gray-200 rounded-lg px-3 py-2 text-sm ${fieldError ? INVALID_FIELD_CLASS : ''}`}
         />
+        <FieldError id="place-name-error">{fieldError}</FieldError>
+        </div>
       </div>
       <input
         aria-label="지도 표시 이름"
@@ -2947,6 +2979,7 @@ function RestaurantForm({
 <ReviewBoxSettings form={form} setForm={setForm} onOpenScrapEditor={onOpenScrapEditor} />
 
 <ReviewCriteriaEditor
+  missingAttempt={criteriaAttempt}
   value={form.review_criteria}
   onChange={(review_criteria) => setForm((f) => ({ ...f, review_criteria }))}
   changed={Boolean(editTarget) && !criteriaEqual(form.review_criteria, editTarget.review_criteria)}
@@ -2987,9 +3020,8 @@ function RestaurantForm({
 
 function RestaurantsTab() {
   const { toast, confirm } = useFeedback()
-  const [fieldError, setFieldError] = useState('')
-  const showErrorToast = useErrorToast()
-  const showFieldError = (text) => { setFieldError(text); showErrorToast(text) }
+  const [fieldError, showFieldError, fieldErrorRef] = useFieldError({ focus: true })
+  const [criteriaAttempt, setCriteriaAttempt] = useState(0)
   const [restaurants, setRestaurants] = useState([])
   const [showForm, setShowForm] = useState(false)
   const [editTarget, setEditTarget] = useState(null)
@@ -3108,6 +3140,8 @@ function RestaurantsTab() {
 
   const resetForm = () => {
     toast.clearActions()
+    setCriteriaAttempt(0)
+    showFieldError('')
     setShowForm(false)
     setEditTarget(null)
     setForm({
@@ -3175,6 +3209,7 @@ function RestaurantsTab() {
       return
     }
     if (Array.isArray(form.review_criteria) && form.review_criteria.some((entry) => !entry.label?.trim())) {
+      setCriteriaAttempt((count) => count + 1)
       toast.warning('멤버 평가 항목 이름을 채워 주세요', { message: '4개 항목 모두 이름이 필요합니다.' })
       return
     }
@@ -3322,6 +3357,8 @@ function RestaurantsTab() {
   }
 
   const openEdit = (r) => {
+    showFieldError('')
+    setCriteriaAttempt(0)
     setEditTarget(r)
     setForm({
       name: r.name,
@@ -3409,6 +3446,7 @@ function RestaurantsTab() {
     form,
     setForm,
     fieldError,
+    fieldErrorRef,
     clearFieldError: () => showFieldError(''),
     richEditorKey,
     editTarget,
@@ -3426,6 +3464,7 @@ function RestaurantsTab() {
     setStampCardEditOpen,
     setStampCardMemberOpen,
     onOpenScrapEditor: () => setScrapEditorOpen(true),
+    criteriaAttempt,
   }
 
   return (

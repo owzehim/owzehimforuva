@@ -16,9 +16,9 @@ test('the same-password error from Supabase Auth gets the approved Korean text',
 
 test('the red box outline wins over the blue focus outline', () => {
   const css = read('src/index.css')
-  assert.match(css, /#root :is\(label, div\)\.field-invalid\.field-invalid:focus-within \{\s*border-color: #ef4444 !important;/)
+  assert.match(css, /:is\(#root, body\) :is\(label, div, input, textarea, select\):is\(\.field-invalid\.field-invalid, [^)]*\):is\(:focus, :focus-within\) \{\s*border-color: #ef4444 !important;/)
   // Same thickness as the blue focus outline (2px ring), also when not selected.
-  assert.match(css, /#root :is\(label, div\)\.field-invalid\.field-invalid \{\s*border-color: #ef4444 !important;\s*box-shadow: 0 0 0 2px #ef4444 !important;/)
+  assert.match(css, /:is\(#root, body\) :is\(label, div, input, textarea, select\):is\(\.field-invalid\.field-invalid, [^)]*\),\s*:is\(#root, body\) [^{]*:focus-within\) \{\s*border-color: #ef4444 !important;\s*box-shadow: 0 0 0 2px #ef4444 !important;/)
 })
 
 test('login: a wrong password goes under the 비밀번호 box', () => {

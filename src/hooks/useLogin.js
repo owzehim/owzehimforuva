@@ -7,6 +7,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
+import { useFieldError } from './useFieldError'
 import { useErrorToast } from './useErrorToast'
 import {
   isOtpExempt,
@@ -107,13 +108,13 @@ export function useLogin() {
   const [otp, setOtp] = useState('')
   const [loading, setLoading] = useState(false)
   // An error about the 이메일 or 인증 코드 box shows next to it; every other one is a toast.
-  const [fieldError, setFieldError] = useState('')
+  const [fieldError, setFieldError, fieldErrorRef] = useFieldError()
   const showErrorToast = useErrorToast()
   const setError = useCallback((text) => {
     const aboutBox = /^(이메일을 입력|인증 코드)/.test(text)
     setFieldError(aboutBox ? text : '')
     showErrorToast(aboutBox ? '' : text)
-  }, [showErrorToast])
+  }, [showErrorToast, setFieldError])
   // A wrong password turns the 비밀번호 box red and shakes it; the text is above 로그인.
   const [passwordErrorState, setPasswordErrorState] = useState({ text: '', key: 0 })
   const setPasswordError = useCallback((text) => setPasswordErrorState((current) => ({ text, key: current.key + 1 })), [])
@@ -308,7 +309,8 @@ export function useLogin() {
     setError('')
     setResetSuccess(false)
 
-    if (!email.trim()) {
+    // The form is noValidate: this message replaces the browser's own.
+    if (!email.trim() || !e.currentTarget.matches(':valid')) {
       setError('이메일을 입력해 주세요.')
       return
     }
@@ -354,6 +356,8 @@ export function useLogin() {
     setOtp,
     loading,
     fieldError,
+    fieldErrorRef,
+    clearFieldError: () => setFieldError(''),
     passwordError: passwordErrorState.text,
     passwordErrorKey: passwordErrorState.key,
     clearPasswordError: () => { if (passwordErrorState.text) setPasswordError('') },
