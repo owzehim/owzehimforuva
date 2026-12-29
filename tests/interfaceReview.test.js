@@ -56,5 +56,5 @@ test('로그인 has the same text size and browser position on the public page a
 })
 
 test('the captcha widget adds no text-line gap, so 로그인 stays put when it appears', () => {
-  assert.match(read('src/components/CaptchaChallenge.jsx'), /ref=\{containerRef\} className=\{`w-\[300px\] max-w-full shrink-0 leading-\[0\]/)
+  assert.match(read('src/components/CaptchaChallenge.jsx'), /ref=\{containerRef\} className=\{`captcha-widget w-\[300px\] max-w-full shrink-0 leading-\[0\]/)
 })

@@ -220,9 +220,10 @@ export default function ScanPage() {
           backgroundColor: isLoading ? loadingBg : undefined,
         }}
       >
+        {/* This page stays white in dark mode; only its loading screen turns dark. */}
         <button
           onClick={() => navigate('/member')}
-          className="fixed left-[14px] z-10 flex h-11 w-11 items-center justify-center text-[#374151] dark:text-[#c7c7cc]"
+          className={`fixed left-[14px] z-10 flex h-11 w-11 items-center justify-center ${isLoading && darkMode ? 'text-[#c7c7cc]' : 'text-[#374151]'}`}
           style={{ top: 'calc(env(safe-area-inset-top) + 6px)' }}
           aria-label="뒤로"
         >
