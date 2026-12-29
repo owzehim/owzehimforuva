@@ -7,7 +7,7 @@ name: Encrypted production database backup
 # This repository is public: only the age-ENCRYPTED archive leaves the runner,
 # nothing from the database is printed to the log, and plaintext dumps are
 # shredded before upload. Decrypting needs the private key, which is kept by
-# the association outside GitHub (see README "Backups").
+# the association outside GitHub (see docs/OPERATIONS.md "Backups and restore").
 #
 # Required secret: SUPABASE_PROD_DB_URL — the Session pooler connection string
 # (Supabase dashboard > Connect > Session pooler, port 5432) for the read-only
