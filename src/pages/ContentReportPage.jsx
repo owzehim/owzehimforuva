@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { CaretLeft } from '@phosphor-icons/react'
 
 const REPORT_EMAIL = 'uvaksa16@gmail.com'
 const browserLanguage = typeof navigator === 'undefined' ? '' : navigator.language.toLowerCase()
@@ -53,45 +54,61 @@ export default function ContentReportPage() {
   }
 
   return (
-    <main className="min-h-[100dvh] bg-gray-50 px-4 py-8 dark:bg-[#121212]">
-      <form onSubmit={submit} className="mx-auto max-w-md space-y-4 rounded-2xl bg-white p-5 shadow-sm dark:bg-[#1e1e1e]">
-        <div className="flex items-center justify-between">
-          <h1 className="text-lg font-semibold text-gray-900 dark:text-white">{copy.title}</h1>
-          <button type="button" onClick={() => navigate('/public')} className="text-sm text-gray-500">{copy.close}</button>
-        </div>
-        <p className="text-sm leading-relaxed text-gray-600 dark:text-gray-300">
-          {copy.intro}
-        </p>
-        <label className="block text-sm text-gray-700 dark:text-gray-200">
-          {copy.name}
-          <input required maxLength={100} autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} className="mt-1.5 w-full rounded-lg border border-gray-200 bg-transparent p-2.5" />
-        </label>
-        <label className="block text-sm text-gray-700 dark:text-gray-200">
-          {copy.email}
-          <input required type="email" autoComplete="email" maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1.5 w-full rounded-lg border border-gray-200 bg-transparent p-2.5" />
-        </label>
-        <label className="block text-sm text-gray-700 dark:text-gray-200">
-          {copy.location}
-          <input required maxLength={300} value={location} onChange={(event) => setLocation(event.target.value)} placeholder={copy.locationPlaceholder} className="mt-1.5 w-full rounded-lg border border-gray-200 bg-transparent p-2.5" />
-        </label>
-        <label className="block text-sm text-gray-700 dark:text-gray-200">
-          {copy.reason}
-          <select value={reason} onChange={(event) => setReason(event.target.value)} className="mt-1.5 w-full rounded-lg border border-gray-200 bg-white p-2.5 text-gray-900 dark:bg-[#1e1e1e] dark:text-white">
+    <main className="relative min-h-[100dvh] bg-white px-4 pb-8 text-gray-900 dark:bg-[#121212] dark:text-white">
+      <button
+        type="button"
+        onClick={() => navigate('/public')}
+        className="absolute left-[14px] z-20 flex h-11 w-11 items-center justify-center text-[#374151] dark:text-[#c7c7cc]"
+        style={{ top: 'calc(env(safe-area-inset-top) + 6px)' }}
+        aria-label={copy.close}
+      >
+        <CaretLeft size={24} weight="bold" />
+      </button>
+      <form
+        onSubmit={submit}
+        className="mx-auto max-w-md space-y-3 px-2"
+        style={{ paddingTop: 'calc(env(safe-area-inset-top) + 68px)' }}
+      >
+        <h1 className="text-2xl font-semibold">{copy.title}</h1>
+        <p className="pb-3 text-sm leading-relaxed text-gray-500 dark:text-gray-400">{copy.intro}</p>
+        <ReportField label={copy.name}>
+          <input required maxLength={100} autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} className={inputClass} />
+        </ReportField>
+        <ReportField label={copy.email}>
+          <input required type="email" autoComplete="email" maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} className={inputClass} />
+        </ReportField>
+        <ReportField label={copy.location}>
+          <input required maxLength={300} value={location} onChange={(event) => setLocation(event.target.value)} placeholder={copy.locationPlaceholder} className={inputClass} />
+        </ReportField>
+        <ReportField label={copy.reason}>
+          <select value={reason} onChange={(event) => setReason(event.target.value)} className={`${inputClass} -ml-1`}>
             {reasonCodes.map((code, index) => <option key={code} value={code}>{copy.reasons[index]}</option>)}
           </select>
-        </label>
-        <label className="block text-sm text-gray-700 dark:text-gray-200">
-          {copy.explanation}
-          <textarea required minLength={10} maxLength={2000} rows={4} value={explanation} onChange={(event) => setExplanation(event.target.value)} className="mt-1.5 w-full resize-y rounded-lg border border-gray-200 bg-transparent p-2.5" />
-        </label>
-        <label className="flex items-start gap-2 text-xs leading-relaxed text-gray-600 dark:text-gray-300">
+        </ReportField>
+        <ReportField label={copy.explanation} tall>
+          <textarea required minLength={10} maxLength={2000} rows={4} value={explanation} onChange={(event) => setExplanation(event.target.value)} className={`${inputClass} resize-y`} />
+        </ReportField>
+        <label className="flex items-start gap-2 pt-1 text-xs leading-relaxed text-gray-600 dark:text-gray-300">
           <input required type="checkbox" checked={goodFaith} onChange={(event) => setGoodFaith(event.target.checked)} className="mt-0.5" />
           {copy.goodFaith}
         </label>
-        <button type="submit" disabled={!goodFaith} className="w-full rounded-full bg-orange-500 py-3 text-sm font-semibold text-white disabled:opacity-50">
+        <button type="submit" disabled={!goodFaith} className="mt-5 w-full rounded-full bg-orange-500 py-3 font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-50">
           {copy.submit}
         </button>
       </form>
     </main>
+  )
+}
+
+const inputClass =
+  'w-full border-none bg-white p-0 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:outline-none dark:bg-[#111111] dark:text-white'
+
+/** The same box as on the login screen: the label sits inside it. */
+function ReportField({ label, children, tall = false }) {
+  return (
+    <label className={`${tall ? 'pt-3 ' : 'h-[54px] justify-center '}flex cursor-text flex-col gap-1 rounded-lg border border-gray-300 bg-white px-3 py-2 focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600 dark:border-[#2c2c2e] dark:bg-[#111111]`}>
+      <span className="text-xs font-normal leading-none text-gray-500 dark:text-gray-400">{label}</span>
+      {children}
+    </label>
   )
 }

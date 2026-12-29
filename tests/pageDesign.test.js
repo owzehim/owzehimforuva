@@ -1,0 +1,32 @@
+// Pages that open outside the main app share its design: one loading indicator,
+// one back arrow, and result screens laid out like the expired-link screen.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+
+const page = (name) => readFileSync(`src/pages/${name}.jsx`, 'utf8')
+
+test('full-screen loading uses the shared indicator', () => {
+  for (const name of ['EmailConfirmedPage', 'ResetPasswordPage']) {
+    assert.match(page(name), /<LoadingIndicator fullScreen \/>/)
+    assert.doesNotMatch(page(name), /SpinnerGap/)
+  }
+})
+
+test('the QR check-in keeps its own loading screen', () => {
+  assert.match(page('ScanPage'), /멤버십 확인 중…/)
+})
+
+test('back buttons use the same arrow', () => {
+  for (const name of ['ContentReportPage', 'ThirdPartyLicensesPage', 'ScanPage', 'LegalPage', 'LoginPage']) {
+    assert.match(page(name), /<CaretLeft size=\{24\} weight="bold" \/>/)
+  }
+})
+
+test('email result screens share one layout, with dark mode', () => {
+  for (const name of ['EmailConfirmedPage', 'RegistrationPage']) {
+    assert.match(page(name), /result-page /)
+    assert.match(page(name), /result-primary/)
+  }
+  assert.match(page('EmailConfirmedPage'), /dark:bg-\[#121212\]/)
+})

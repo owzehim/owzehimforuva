@@ -297,56 +297,6 @@ html:not(.dark) .text-gray-400 {
   white-space: nowrap;
 }
 
-.email-confirmed-info {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 14px;
-}
-
-.email-confirmed-left-fields {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-
-.email-confirmed-email-field {
-  width: 100%;
-  min-width: 0;
-  height: 54px;
-  min-height: 54px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 5px;
-  padding: 8px 12px 7px;
-  box-sizing: border-box;
-  border: 1px solid var(--reg-border, #d8dde5);
-  border-radius: 8px;
-  background: var(--reg-field-bg, #fff);
-}
-
-.registration-email-result-info {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 14px;
-}
-
-.registration-email-result-fields {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-
 .registration-email-result-field {
   width: 100%;
   min-width: 0;
@@ -369,33 +319,6 @@ html:not(.dark) .text-gray-400 {
   font-weight: 400;
   text-align: left;
   color: var(--reg-muted, #6b7280);
-}
-
-.registration-email-result-actions {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  margin-top: 8px;
-}
-
-.registration-email-result-actions > p {
-  width: 100%;
-  margin: 0;
-  text-align: center;
-}
-
-.registration-email-result-actions > button,
-.registration-email-result-success > .registration-email-result-home-button {
-  width: 100%;
-  border-radius: 9999px;
-}
-
-.registration-email-result-actions > .registration-email-result-home-button {
-  border: 0;
-  background: #f3f4f6;
-  color: #6b7280;
 }
 
 .login-forgot-info > * + * {
@@ -554,7 +477,7 @@ html:not(.dark) .text-gray-400 {
   }
 
   .registration-email-result-actions > button,
-  .registration-email-result-success > .registration-email-result-home-button {
+  .result-page .result-actions > button {
     width: 180px !important;
     max-width: none !important;
     height: 36px !important;
@@ -3438,6 +3361,115 @@ select {
   }
 }
 
+/* Result screens (이메일 인증, 회원가입 인증 결과): the same type, margins and button
+   place as the 재설정 링크 만료 screen. */
+.result-page {
+  --result-button-top: calc(50dvh + (env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / 2 + var(--login-button-offset, 120px));
+}
+
+.result-info {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.result-info > h1 {
+  margin: 16px 0 0;
+}
+
+.result-info > p {
+  margin: 12px 0 0;
+}
+
+.result-fields {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.result-spacer {
+  display: none;
+}
+
+.result-actions {
+  position: relative;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 56px;
+}
+
+.result-actions > button {
+  width: 100%;
+  border: 0;
+  border-radius: 9999px;
+  font-weight: 600;
+}
+
+.result-primary {
+  height: 48px;
+  background: #f97316;
+  color: #fff;
+  font-size: 16px;
+}
+
+.result-primary:disabled {
+  opacity: 0.5;
+}
+
+.result-secondary {
+  height: 45px;
+  background: #f3f4f6;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.dark .result-secondary {
+  background: #2c2c2e;
+  color: #c7c7cc;
+}
+
+.result-actions > .form-message-slot {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+}
+
+.result-actions > .form-message-slot > p {
+  bottom: 24px;
+  text-align: center;
+}
+
+/* Tall enough for both buttons below that place; shorter screens keep the normal flow. */
+:where(:root.vp-portrait:not(.vp-h660)) {
+  .result-spacer {
+    display: block;
+    height: 112px;
+  }
+
+  .result-page .result-actions {
+    position: fixed;
+    top: var(--result-button-top);
+    right: 0;
+    left: 0;
+    width: min(calc(100vw - 48px), 368px);
+    margin: 0 auto;
+  }
+
+  /* With a form, the text and fields are centred in the space above the button. */
+  .result-page.result-page-form {
+    padding-bottom: calc(100dvh - var(--result-button-top)) !important;
+  }
+}
+
 /* Phone browser tab, portrait: 로그인 sits at the same place on the public page and
    the login screen. The public button starts --login-button-lift above the space
    under the tabs (62px tabs + the gap in PublicPage + 48px button). That space grows to lift the button and the
@@ -3477,6 +3509,10 @@ select {
 
     .reset-expired-action {
       top: var(--login-button-top);
+    }
+
+    .result-page {
+      --result-button-top: var(--login-button-top);
     }
   }
 

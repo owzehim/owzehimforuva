@@ -789,17 +789,17 @@ export default function RegistrationPage() {
         : (language === 'ko' ? '이메일 주소를 확인하고 인증 링크를 다시 받아보세요.' : 'Check your email address and request a new confirmation link.');
 
       return (
-        <div className="phone-app-shell viewport-height-shell registration-page-enter registration-email-result-page" style={{ ...s.page, height: '100svh', overflowY: 'auto', boxSizing: 'border-box', padding: '24px 16px', fontFamily: 'var(--font-app)' }}>
+        <div className={`phone-app-shell viewport-height-shell registration-page-enter registration-email-result-page result-page ${isConfirmationSuccess ? '' : 'result-page-form '}login-button-anchor`} style={{ ...s.page, height: '100svh', overflowY: 'auto', boxSizing: 'border-box', padding: '0 16px', fontFamily: 'var(--font-app)', '--login-button-offset': isCaptchaEnabled ? '205px' : '120px' }}>
           <style>{registrationMotionCss}</style>
-          <div className={`registration-email-result-card ${isConfirmationSuccess ? 'registration-email-result-success' : 'registration-email-result-failure'}`} style={{ ...s.emailCard, position: 'relative', top: 'auto', transform: 'none', margin: 'auto', width: '100%', maxWidth: '360px', padding: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '14px' }}>
-            <div className="registration-email-result-info">
+          <div className={`registration-email-result-card ${isConfirmationSuccess ? 'registration-email-result-success' : 'registration-email-result-failure'}`} style={{ ...s.emailCard, position: 'relative', top: 'auto', transform: 'none', margin: 'auto', width: '100%', maxWidth: '384px', padding: '0 8px' }}>
+            <div className="registration-email-result-info result-info">
               {isConfirmationSuccess
-                ? <CheckCircle size={64} weight="fill" color="#f97316" />
-                : <XCircle size={64} weight="fill" color="#ef4444" />}
-              <h1 style={{ ...s.title, fontSize: '24px', lineHeight: 1.25, margin: '8px 0 0' }}>{resultTitle}</h1>
-              <p style={{ ...s.emailText, lineHeight: 1.65 }}>{resultMessage}</p>
+                ? <CheckCircle size={56} weight="fill" color="#f97316" />
+                : <XCircle size={56} weight="fill" color="#ef4444" />}
+              <h1 className="break-keep text-2xl font-semibold" style={{ color: 'var(--reg-text)' }}>{resultTitle}</h1>
+              <p className="break-keep text-sm leading-relaxed" style={{ color: 'var(--reg-muted)' }}>{resultMessage}</p>
               {!isConfirmationSuccess && (
-                <div className="registration-email-result-fields">
+                <div className="result-fields">
                   <div className="registration-field registration-email-result-field">
                     <label htmlFor="retry-confirmation-email">
                       {language === 'ko' ? '이메일 *' : 'Email *'}
@@ -821,19 +821,25 @@ export default function RegistrationPage() {
               )}
             </div>
             {isConfirmationSuccess ? (
-              <button type="button" onClick={() => navigate('/public')} className="registration-email-result-home-button" style={s.submitBtn}>
-                {language === 'ko' ? '홈 화면으로 이동' : 'Return to homepage'}
-              </button>
+              <>
+                <div className="result-spacer" aria-hidden="true" />
+                <div className="result-actions">
+                  <button type="button" onClick={() => navigate('/public')} className="result-primary">
+                    {language === 'ko' ? '홈 화면으로 이동' : 'Return to homepage'}
+                  </button>
+                </div>
+              </>
             ) : (
-              <div className="registration-email-result-actions">
-                {resendConfirmationMessage && <p style={{ ...s.emailText, color: '#15803d' }}>{resendConfirmationMessage}</p>}
-                {resendConfirmationError && <p style={{ ...s.emailText, color: '#dc2626' }}>{resendConfirmationError}</p>}
+              <div className="registration-email-result-actions result-actions">
+                <div className="form-message-slot">
+                  {resendConfirmationError && <p role="alert" className="text-red-600 dark:text-red-400">{resendConfirmationError}</p>}
+                  {!resendConfirmationError && resendConfirmationMessage && <p role="status" className="text-green-700 dark:text-green-500">{resendConfirmationMessage}</p>}
+                </div>
                 <button
                   type="button"
                   onClick={handleResendConfirmation}
                   disabled={resendingConfirmation || !retryEmail.trim() || (isCaptchaEnabled && !retryCaptchaToken)}
-                  className="registration-email-result-resend-button"
-                  style={{ ...s.submitBtn, opacity: resendingConfirmation || !retryEmail.trim() || (isCaptchaEnabled && !retryCaptchaToken) ? 0.55 : 1 }}
+                  className="result-primary"
                 >
                   {resendingConfirmation
                     ? (language === 'ko' ? '전송 중…' : 'Sending…')
@@ -842,8 +848,7 @@ export default function RegistrationPage() {
                 <button
                   type="button"
                   onClick={() => navigate('/public')}
-                  className="registration-email-result-home-button"
-                  style={s.ghostBtn}
+                  className="result-secondary"
                 >
                   {language === 'ko' ? '홈 화면으로 이동' : 'Return to homepage'}
                 </button>

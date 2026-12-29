@@ -137,17 +137,17 @@ export default function LegalConsentPage({ onAccepted, onRetry, requiredVersion 
   const names = { terms: labels.terms, privacy: labels.privacy, community: labels.community }
 
   return (
-    <main data-legal-consent-screen className="flex min-h-dvh flex-col bg-gray-50 px-4 py-8 text-gray-900 dark:bg-[#121212] dark:text-white">
+    <main data-legal-consent-screen className="flex min-h-dvh flex-col bg-white px-4 pb-8 pt-[calc(env(safe-area-inset-top)+64px)] text-gray-900 dark:bg-[#121212] dark:text-white">
       <button
         type="button"
         onClick={() => setLanguage((current) => current === 'ko' ? 'en' : 'ko')}
-        className="fixed right-8 top-[calc(env(safe-area-inset-top)+10px)] z-20 flex h-9 min-w-[72px] items-center justify-center rounded-md border border-gray-200 bg-white px-3 text-[13px] font-semibold text-gray-700 dark:border-gray-700 dark:bg-[#1c1c1e] dark:text-gray-200"
+        className="fixed right-8 top-[calc(env(safe-area-inset-top)+10px)] z-20 flex h-9 min-w-[72px] items-center justify-center rounded-full border border-gray-200 bg-white px-3 text-[13px] font-semibold text-[#374151] dark:border-[#2c2c2e] dark:bg-[#121212] dark:text-[#c7c7cc]"
       >
         {language === 'ko' ? 'English' : '한국어'}
       </button>
-      <section className="mx-auto my-auto max-w-xl rounded-2xl bg-white p-5 pt-[30px] shadow-sm dark:bg-[#1c1c1e] sm:p-7 sm:pt-[30px]">
+      <section className="mx-auto my-auto w-full max-w-xl px-2">
         <div>
-          <h1 className="text-xl font-bold">{labels.title}</h1>
+          <h1 className="break-keep text-2xl font-semibold">{labels.title}</h1>
           <p className="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">{labels.subtitle}</p>
         </div>
 
@@ -203,7 +203,7 @@ export default function LegalConsentPage({ onAccepted, onRetry, requiredVersion 
             type="button"
             disabled={!allChecked || submitting || statusError || versionUpdate !== 'idle'}
             onClick={accept}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:bg-gray-300 dark:disabled:bg-gray-700"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-orange-500 px-4 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting ? <><CircleNotch size={18} className="animate-spin" />{labels.working}</> : <><Check size={18} weight="bold" />{labels.submit}</>}
           </button>

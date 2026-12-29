@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CheckCircle, EnvelopeSimple, Eye, EyeSlash, SpinnerGap, XCircle } from '@phosphor-icons/react'
+import LoadingIndicator from '../components/LoadingIndicator'
+import { CheckCircle, EnvelopeSimple, Eye, EyeSlash, XCircle } from '@phosphor-icons/react'
 import { sendPasswordResetReturnSignal, updatePasswordFromRecovery } from '../api/authRepository'
 import { supabase } from '../lib/supabase'
 import { passwordRecoverySupabase } from '../lib/passwordRecoverySupabase'
@@ -295,8 +296,8 @@ export default function ResetPasswordPage() {
 
   if (checkingLink) {
     return (
-      <main className="phone-app-shell flex min-h-[100dvh] items-center justify-center bg-white px-4 dark:bg-[#121212]" aria-busy="true">
-        <SpinnerGap size={54} weight="bold" color="#f97316" style={{ animation: 'spin 0.8s linear infinite' }} />
+      <main aria-busy="true">
+        <LoadingIndicator fullScreen />
       </main>
     )
   }

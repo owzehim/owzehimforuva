@@ -17,6 +17,18 @@
 
 ---
 
+## 2026-12-29 — 화면 디자인과 로딩 화면 통일
+
+- **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **바꾼 파일**: `src/index.css`, `src/pages/` 아래 `EmailConfirmedPage.jsx`, `RegistrationPage.jsx`, `ResetPasswordPage.jsx`, `ContentReportPage.jsx`, `LegalConsentPage.jsx`, `ThirdPartyLicensesPage.jsx`, `ScanPage.jsx`, `src/features/stampCard/components/StampCardMemberPanel.jsx`, `tests/pageDesign.test.js`
+- **무엇을**: 이메일 인증, 재설정 링크 확인, 스탬프 회원 목록의 로딩을 앱 공통 로딩 표시로 통일. 이메일 인증·회원가입 인증 결과·콘텐츠 신고·약관 재동의·오픈소스 라이선스·QR 스캔 화면의 제목, 여백, 입력칸, 버튼, 뒤로 가기 화살표를 로그인·비밀번호 화면과 같게 변경. 이메일 인증 화면에 다크 모드 적용.
+- **왜**: 화면마다 디자인이 달랐고, 이메일 인증 화면은 다크 모드에서도 흰 화면이었음.
+- **확인 방법**: `/email-confirmed`, `/report-content`, `/licenses`를 라이트·다크 모드에서 열어 확인. `npm test` 실행.
+- **배포·설정 필요 사항**: 없음(화면만 바뀜, Edge Function 배포 불필요).
+- **영향 범위 / 위험**: 화면 모양만 바뀜. 인증, 동의 저장, 신고 메일 작성 동작은 그대로임. QR 체크인 로딩은 바꾸지 않음. 되돌리려면 커밋을 revert.
+
+---
+
 ## 2026-12-29 — 오류 메시지 한국어 통일, 오류가 떠도 화면이 밀리지 않도록 수정
 
 - **브랜치 / PR**: `dev` → `main` (PR 예정)
