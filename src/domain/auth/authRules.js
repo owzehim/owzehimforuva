@@ -101,8 +101,8 @@ export function koreanAuthError(message) {
  */
 export function englishAuthError(message, fallback) {
   const text = String(message || '')
-  if (/^(Too many attempts|Email changes are temporarily unavailable|Unable to change the email address)/.test(text)) return text
-  return mapAuthError(text) === TOO_MANY_ATTEMPTS ? 'Too many attempts. Please wait before trying again.' : fallback
+  if (/^(Email changes are temporarily unavailable|Unable to change the email address)/.test(text)) return text
+  return mapAuthError(text) === TOO_MANY_ATTEMPTS ? 'Too many attempts. Try again later.' : fallback
 }
 
 /** Supabase Auth refuses a new password equal to the current one (error_code same_password). */

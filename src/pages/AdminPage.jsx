@@ -2483,7 +2483,7 @@ function EventsTab() {
               보관된 이벤트
             </button>
           )}
-          {!showForm && !showArchivedList && (
+          {!showArchivedList && (
             <button
               onClick={openAdd}
               className="bg-blue-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-blue-700 flex items-center gap-1 whitespace-nowrap"
@@ -2516,7 +2516,11 @@ function EventsTab() {
         </div>
       ) : (
         <>
-          {showForm && !editTarget && <EventForm {...formProps} />}
+          {showForm && !editTarget && (
+            <EditPopup label="새 이벤트" onClose={resetForm}>
+              <EventForm {...formProps} />
+            </EditPopup>
+          )}
           {events.length === 0 ? (
             <p className="text-gray-500 text-sm">이벤트가 없습니다.</p>
           ) : (
@@ -3549,7 +3553,7 @@ function RestaurantsTab() {
           >
             보관됨
           </button>
-        {!showForm && !showArchived && (
+        {!showArchived && (
           <button
             onClick={openAdd}
             className="bg-blue-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-blue-700 flex items-center gap-1 whitespace-nowrap"
@@ -3561,7 +3565,11 @@ function RestaurantsTab() {
         </div>
       </div>
 
-      {showForm && !editTarget && <RestaurantForm {...formProps} />}
+      {showForm && !editTarget && (
+        <EditPopup label="새 장소 추가" onClose={resetForm}>
+          <RestaurantForm {...formProps} />
+        </EditPopup>
+      )}
 
       {visibleRestaurants.length === 0 ? (
         <p className="text-gray-500 text-sm">{showArchived ? '보관된 장소가 없습니다.' : '등록된 장소가 없습니다.'}</p>

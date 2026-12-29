@@ -124,11 +124,11 @@ test('Commercial label: card size is larger than the marker badge', async () => 
   assert.equal(card.background, marker.background)
 })
 
-test('Admin: sticky header and tabs; 수정 opens in a popup', async () => {
+test('Admin: sticky header and tabs; 추가 and 수정 open in a popup', async () => {
   const source = await readFile('src/pages/AdminPage.jsx', 'utf8')
   assert.match(source, /admin-sticky-header sticky top-0/)
   assert.match(source, /overflow-x-clip/)
-  for (const label of ['멤버 수정', '이벤트 수정', '장소 수정']) assert.match(source, new RegExp(`<EditPopup label="${label}"`))
+  for (const label of ['멤버 수정', '이벤트 수정', '장소 수정', '새 이벤트', '새 장소 추가']) assert.match(source, new RegExp(`<EditPopup label="${label}"`))
   const popup = await readFile('src/components/EditPopup.jsx', 'utf8')
   assert.match(popup, /onCloseRef\.current\(\)/, 'Esc closes without re-running the effect on each render')
   assert.match(popup, /transform: shown \? undefined/, 'no transform at rest (keeps fixed children on screen)')
