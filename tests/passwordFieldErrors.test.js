@@ -26,7 +26,7 @@ test('login: a wrong password goes under the 비밀번호 box', () => {
   const page = read('src/pages/LoginPage.jsx')
   assert.match(hook, /else if \(mapped === WRONG_CREDENTIALS_MESSAGE\) \{\s*setPasswordError\(mapped\)/)
   assert.match(page, /if \(passwordError\) shakeElement\(passwordFieldRef\.current\)/)
-  assert.match(page, /<LoginField label="비밀번호" invalid=\{Boolean\(passwordError\)\}>/)
+  assert.match(page, /<LoginField label=\{t\('비밀번호'\)\} invalid=\{Boolean\(passwordError\)\}>/)
 })
 
 test('login: an empty box shows our message, not the browser bubble', () => {

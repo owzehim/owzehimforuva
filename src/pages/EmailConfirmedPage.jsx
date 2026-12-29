@@ -9,12 +9,11 @@ import CaptchaChallenge from '../components/CaptchaChallenge'
 import { isCaptchaEnabled } from '../lib/captcha'
 import { useErrorToast } from '../hooks/useErrorToast'
 import { hasAppAccessClaim, koreanAuthError } from '../domain/auth/authRules'
+import { t } from '../lib/language'
 
 const copy = {
   successTitle: '인증이 완료되었습니다',
   successMessage: '앱에서 로그인을 진행해 주세요',
-  successTitleEn: 'Email verification is complete',
-  successMessageEn: 'Please log in in the app',
   errorTitle: '\uC774\uBA54\uC77C \uC778\uC99D\uC774 \uC2E4\uD328\uD558\uC600\uC2B5\uB2C8\uB2E4.',
   errorMessage: '\uC778\uC99D \uB9C1\uD06C\uAC00 \uB9CC\uB8CC\uB418\uC5C8\uAC70\uB098 \uC774\uBBF8 \uC0AC\uC6A9\uB418\uC5C8\uC2B5\uB2C8\uB2E4.\n\uC0C8 \uC778\uC99D \uB9C1\uD06C\uB97C \uC694\uCCAD\uD55C \uB4A4 \uB2E4\uC2DC \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694.',
 }
@@ -139,27 +138,26 @@ export default function EmailConfirmedPage() {
   const isError = !isVerifying && !isSuccess
   const isRegistrationError = visibleStatus === 'registration_error'
   const isEmailChangeError = visibleStatus === 'email_change_error'
-  const isEnglish = navigator.language?.toLowerCase().startsWith('en')
   const title = isSuccess
-      ? (isEnglish ? copy.successTitleEn : copy.successTitle)
+      ? t(copy.successTitle)
       : visibleStatus === 'registration_error'
-        ? '이메일 인증은 완료되었으나, 회원 정보 등록에 실패했습니다'
+        ? t('이메일 인증은 완료되었으나, 회원 정보 등록에 실패했습니다')
         : visibleStatus === 'email_change_error'
-          ? '이메일 인증은 완료되었지만, 이메일 주소를 변경하지 못했습니다.'
-        : copy.errorTitle
+          ? t('이메일 인증은 완료되었지만, 이메일 주소를 변경하지 못했습니다.')
+        : t(copy.errorTitle)
   const message = isSuccess
-      ? (isEnglish ? copy.successMessageEn : copy.successMessage)
+      ? t(copy.successMessage)
       : visibleStatus === 'registration_error'
-        ? '로그인해 주시면 가입 절차를 다시 시도합니다. 문제가 지속되면 운영진에게 문의해 주세요.'
+        ? t('로그인해 주시면 가입 절차를 다시 시도합니다. 문제가 지속되면 운영진에게 문의해 주세요.')
         : visibleStatus === 'email_change_error'
-          ? '페이지를 새로고침해 다시 시도해 주세요. 문제가 계속되면 운영진에게 문의해 주세요.'
-        : copy.errorMessage
+          ? t('페이지를 새로고침해 다시 시도해 주세요. 문제가 계속되면 운영진에게 문의해 주세요.')
+        : t(copy.errorMessage)
 
   if (isVerifying) return <main><LoadingIndicator fullScreen /></main>
 
   const goHome = () => navigate('/public', { replace: true })
   const resendDisabled = resending || !email.trim() || (isCaptchaEnabled && !captchaToken)
-  const homeLabel = isEnglish ? 'Return to homepage' : '홈 화면으로 이동'
+  const homeLabel = t('홈 화면으로 이동')
   const isLinkError = isError && !isRegistrationError && !isEmailChangeError
 
   return (
@@ -178,7 +176,7 @@ export default function EmailConfirmedPage() {
             <div className="result-fields">
               <label className="email-confirmed-email-field flex h-[54px] w-full cursor-text flex-col justify-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-left focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600 dark:border-[#2c2c2e] dark:bg-[#111111]">
                 <span className="text-xs font-normal leading-none text-gray-500 dark:text-gray-400">
-                  {isEnglish ? 'Email *' : '이메일 *'}
+                  {t('이메일 *')}
                 </span>
                 <input
                   id="confirmation-email"
@@ -205,12 +203,12 @@ export default function EmailConfirmedPage() {
           )}
           {isRegistrationError && (
             <button type="button" onClick={() => navigate('/login', { replace: true })} className="result-primary">
-              로그인하기
+              {t('로그인하기')}
             </button>
           )}
           {isEmailChangeError && (
             <button type="button" onClick={() => window.location.reload()} className="result-primary">
-              다시 시도
+              {t('다시 시도')}
             </button>
           )}
           {isLinkError && (
@@ -227,7 +225,7 @@ export default function EmailConfirmedPage() {
                   setResendError('')
                   try {
                     await resendConfirmationEmail(email, captchaToken, returnToken)
-                    setResendMessage('인증 이메일을 다시 보냈습니다.')
+                    setResendMessage(t('인증 이메일을 다시 보냈습니다.'))
                   } catch (error) {
                     setResendError(koreanAuthError(error.message))
                   } finally {
@@ -240,12 +238,12 @@ export default function EmailConfirmedPage() {
                 }}
                 className="result-primary"
               >
-                {resending ? '전송 중…' : '인증 이메일 다시 보내기'}
+                {resending ? t('전송 중…') : t('인증 이메일 다시 보내기')}
               </button>
             </>
           )}
           {isError && (
-            <button type="button" onClick={goHome} className="result-secondary">홈 화면으로 이동</button>
+            <button type="button" onClick={goHome} className="result-secondary">{t('홈 화면으로 이동')}</button>
           )}
         </div>
       </div>

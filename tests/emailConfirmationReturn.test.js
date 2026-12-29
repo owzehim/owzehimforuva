@@ -94,7 +94,7 @@ test('signup, correction and resend all include the attempt token without puttin
     },
     functions: { invoke: async (_, body) => { correction = body.body; return { data: { success: true }, error: null } } },
   }
-  const context = { supabase, getCaptchaOptions: () => ({}), confirmationRedirectUrl, env: {}, URL }
+  const context = { supabase, getCaptchaOptions: () => ({}), confirmationRedirectUrl, getLanguage: () => 'en', env: {}, URL }
   for (const file of ['memberRepository.js', 'authRepository.js']) {
     const source = (await readFile(new URL('../src/api/' + file, import.meta.url), 'utf8'))
       .replace(/^import .*\r?\n/gm, '').replace(/\bexport /g, '').replaceAll('import.meta.env', 'env')
@@ -106,6 +106,7 @@ test('signup, correction and resend all include the attempt token without puttin
   assert.equal(correction.returnToken, token)
   for (const url of [signup.options.emailRedirectTo, resend.options.emailRedirectTo]) {
     assert.equal(new URL(url).searchParams.get('returnToken'), token)
+    assert.equal(new URL(url).searchParams.get('lang'), 'en')
     assert.equal(url.includes('synthetic'), false)
     assert.equal(url.includes('password'), false)
   }

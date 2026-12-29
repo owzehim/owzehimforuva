@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase'
 import { LEGAL_DOCUMENT_VERSION, legalDocuments } from '../content/legalDocuments'
 import { useModalFocus } from '../hooks/useModalFocus'
 import { useErrorToast } from '../hooks/useErrorToast'
-import { useDocumentLanguage } from '../hooks/useDocumentLanguage'
+import { setLanguage, useLanguage } from '../lib/language'
 import LoadingIndicator from '../components/LoadingIndicator'
 import { loadNewestVersion, onUpdateReady } from '../lib/appUpdate'
 import { shouldAutoLoadNewestVersion, rememberAutoLoadAttempt } from '../domain/legalVersionUpdate'
@@ -15,8 +15,7 @@ const RELOAD_WAIT_MS = 10_000
 
 export default function LegalConsentPage({ onAccepted, onRetry, requiredVersion = null, statusError = false }) {
   const navigate = useNavigate()
-  const [language, setLanguage] = useState('ko')
-  useDocumentLanguage(language)
+  const language = useLanguage()
   const [activeDocumentKey, setActiveDocumentKey] = useState(null)
   const [checked, setChecked] = useState({ terms: false, privacy: false, community: false })
   const [submitting, setSubmitting] = useState(false)
@@ -141,7 +140,7 @@ export default function LegalConsentPage({ onAccepted, onRetry, requiredVersion 
     <main data-legal-consent-screen className="flex min-h-dvh flex-col bg-white px-4 pb-8 pt-[calc(env(safe-area-inset-top)+64px)] text-gray-900 dark:bg-[#121212] dark:text-white">
       <button
         type="button"
-        onClick={() => setLanguage((current) => current === 'ko' ? 'en' : 'ko')}
+        onClick={() => setLanguage(language === 'ko' ? 'en' : 'ko')}
         className="fixed right-8 top-[calc(env(safe-area-inset-top)+10px)] z-20 flex h-9 min-w-[72px] items-center justify-center rounded-full border border-gray-200 bg-white px-3 text-[13px] font-semibold text-[#374151] dark:border-[#2c2c2e] dark:bg-[#121212] dark:text-[#c7c7cc]"
       >
         {language === 'ko' ? 'English' : '한국어'}

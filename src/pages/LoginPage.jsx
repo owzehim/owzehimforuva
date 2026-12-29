@@ -5,6 +5,9 @@ import { useLogin } from '../hooks/useLogin'
 import CaptchaChallenge from '../components/CaptchaChallenge'
 import { isCaptchaEnabled } from '../lib/captcha'
 import { shakeElement, INVALID_FIELD_CLASS, VALID_FIELD_CLASS } from '../lib/fieldShake'
+import { getLanguage, t } from '../lib/language'
+import { tNodes } from '../lib/translateNodes'
+import LanguageButton from '../components/LanguageButton'
 
 const KEYBOARD_CLOSE_DELAY_MS = 360
 
@@ -140,10 +143,11 @@ export default function LoginPage() {
         onClick={isStandaloneStep ? handleBack : closeLogin}
         className="fixed left-[14px] z-10 flex h-11 w-11 items-center justify-center text-[#374151] dark:text-[#c7c7cc]"
         style={{ top: 'calc(env(safe-area-inset-top) + 6px)' }}
-        aria-label={isStandaloneStep ? '로그인으로 돌아가기' : '로그인 닫기'}
+        aria-label={isStandaloneStep ? t('로그인으로 돌아가기') : t('로그인 닫기')}
       >
         <CaretLeft size={24} weight="bold" />
       </button>
+      {step === 'credentials' && <LanguageButton />}
 
       <div
         className="login-content-shell mx-auto flex min-h-[100dvh] w-full max-w-sm items-center px-2 pt-8 pb-16"
@@ -168,7 +172,7 @@ export default function LoginPage() {
               <div className="login-brand-copy mb-8 text-center">
                 <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">UvA-IN</h1>
                 <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                  네덜란드 유학생을 위한 커뮤니티
+                  {t('네덜란드 유학생을 위한 커뮤니티')}
                 </p>
               </div>
             </div>
@@ -177,7 +181,7 @@ export default function LoginPage() {
           {step === 'credentials' && (
             <form noValidate onSubmit={submitCredentials} className="login-credentials-form space-y-3">
               <div className="login-credential-fields space-y-3">
-                <LoginField boxRef={fieldErrorRef} label="이메일" invalid={Boolean(fieldError)}>
+                <LoginField boxRef={fieldErrorRef} label={t('이메일')} invalid={Boolean(fieldError)}>
                   <input
                     type="email"
                     value={email}
@@ -191,7 +195,7 @@ export default function LoginPage() {
                 </LoginField>
 
                 <div ref={passwordFieldRef} className="relative">
-                  <LoginField label="비밀번호" invalid={Boolean(passwordError)}>
+                  <LoginField label={t('비밀번호')} invalid={Boolean(passwordError)}>
                     <input
                       type={showPassword ? 'text' : 'password'}
                       value={password}
@@ -208,7 +212,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((visible) => !visible)}
-                    aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 표시'}
+                    aria-label={showPassword ? t('비밀번호 숨기기') : t('비밀번호 표시')}
                     className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-gray-500 dark:text-gray-400"
                   >
                     {showPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
@@ -223,7 +227,7 @@ export default function LoginPage() {
                     onClick={handleForgotPassword}
                     className="text-xs font-medium text-gray-400 hover:text-orange-500 dark:text-gray-500 dark:hover:text-orange-400"
                   >
-                    비밀번호를 잊으셨나요?
+                    {t('비밀번호를 잊으셨나요?')}
                   </button>
                 </div>
 
@@ -231,7 +235,7 @@ export default function LoginPage() {
 
                 {/* Just above the button and out of the layout flow, so a message moves nothing. */}
                 <div className="form-message-slot mt-5">
-                  {(fieldError || passwordError) && <p role="alert" className="form-error-text">{fieldError || passwordError}</p>}
+                  {(fieldError || passwordError) && <p role="alert" className="form-error-text">{t(fieldError || passwordError)}</p>}
                 </div>
 
                 <button
@@ -239,17 +243,17 @@ export default function LoginPage() {
                   disabled={loading || (isCaptchaEnabled && !captchaToken)}
                   className="login-credentials-submit mt-5 w-full rounded-full bg-orange-500 py-3 font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-50"
                 >
-                  {loading ? '확인 중…' : '로그인'}
+                  {loading ? t('확인 중…') : t('로그인')}
                 </button>
 
                 <p className="login-signup-prompt pt-2 text-center text-xs text-gray-400 dark:text-gray-500">
-                  계정이 없으신가요?{' '}
+                  {t('계정이 없으신가요?')}{'\u00a0'}
                   <button
                     type="button"
                     onClick={() => navigate('/register')}
                     className="font-medium text-orange-500 hover:underline"
                   >
-                    회원가입
+                    {t('회원가입')}
                   </button>
                 </p>
               </div>
@@ -263,14 +267,14 @@ export default function LoginPage() {
             <form noValidate onSubmit={submitPasswordReset} className="login-forgot-form relative -translate-y-[56px] space-y-4">
               <div className="login-forgot-info">
                 <div className="login-forgot-heading mb-8 min-h-[176px] pt-[54px] text-left">
-                  <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">비밀번호 재설정</h2>
+                  <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">{t('비밀번호 재설정')}</h2>
                   <p className="mt-3 break-keep text-sm leading-relaxed text-gray-500 dark:text-gray-400">
-                    가입하신 이메일을 입력하시면 새 비밀번호를 설정할 수 있는 링크를 보내드립니다.
+                    {t('가입하신 이메일을 입력하시면 새 비밀번호를 설정할 수 있는 링크를 보내드립니다.')}
                   </p>
                 </div>
 
                 <div className="login-forgot-email relative">
-                  <LoginField boxRef={fieldErrorRef} label="이메일" invalid={Boolean(fieldError)} valid={!fieldError && resetSuccess}>
+                  <LoginField boxRef={fieldErrorRef} label={t('이메일')} invalid={Boolean(fieldError)} valid={!fieldError && resetSuccess}>
                     <input
                       type="email"
                       value={email}
@@ -282,10 +286,10 @@ export default function LoginPage() {
                     />
                   </LoginField>
                   {fieldError ? (
-                    <p role="alert" className="form-error-text login-forgot-message">{fieldError}</p>
+                    <p role="alert" className="form-error-text login-forgot-message">{t(fieldError)}</p>
                   ) : resetSuccess ? (
                     <p role="status" className="field-success-text login-forgot-message">
-                      비밀번호 재설정 링크를 이메일로 보냈습니다.
+                      {t('비밀번호 재설정 링크를 이메일로 보냈습니다.')}
                     </p>
                   ) : null}
                 </div>
@@ -303,7 +307,7 @@ export default function LoginPage() {
                   disabled={loading || (isCaptchaEnabled && !captchaToken)}
                   className="login-forgot-submit mt-5 w-full rounded-full bg-orange-500 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-50"
                 >
-                  {loading ? '전송 중…' : '재설정 링크 보내기'}
+                  {loading ? t('전송 중…') : t('재설정 링크 보내기')}
                 </button>
 
                 <button
@@ -311,7 +315,7 @@ export default function LoginPage() {
                   onClick={handleBack}
                   className="login-forgot-back block w-full pt-2 text-center text-xs text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
                 >
-                  로그인으로 돌아가기
+                  {t('로그인으로 돌아가기')}
                 </button>
               </div>
             </form>
@@ -320,14 +324,16 @@ export default function LoginPage() {
           {step === 'otp' && (
             <form onSubmit={handleOtpSubmit} className="space-y-4">
               <div className="mb-8 min-h-[176px] pt-[54px] text-left">
-                <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">이메일 인증 코드</h2>
+                <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">{t('이메일 인증 코드')}</h2>
                 <p className="mt-3 text-sm leading-relaxed text-gray-500 dark:text-gray-400">
-                  <span className="font-medium text-gray-900 dark:text-white">{email}</span>로<br />
-                  6자리 인증 코드를 보냈습니다.
+                  {tNodes('{email}로{br}6자리 인증 코드를 보냈습니다.', {
+                    email: <span className="font-medium text-gray-900 dark:text-white">{email}</span>,
+                    br: <br />,
+                  })}
                 </p>
               </div>
 
-              <LoginField boxRef={fieldErrorRef} label="인증 코드" invalid={Boolean(fieldError)}>
+              <LoginField boxRef={fieldErrorRef} label={t('인증 코드')} invalid={Boolean(fieldError)}>
                 <input
                   ref={otpInputRef}
                   type="text"
@@ -347,8 +353,8 @@ export default function LoginPage() {
 
               {/* Just above the button and out of the layout flow, so a message moves nothing. */}
               <div className="form-message-slot mt-9 text-center">
-                {fieldError && <p role="alert" className="form-error-text">{fieldError}</p>}
-                {!fieldError && resendSuccess && <p role="status" className="text-green-700 dark:text-green-500">인증 코드를 다시 보냈습니다.</p>}
+                {fieldError && <p role="alert" className="form-error-text">{t(fieldError)}</p>}
+                {!fieldError && resendSuccess && <p role="status" className="text-green-700 dark:text-green-500">{t('인증 코드를 다시 보냈습니다.')}</p>}
               </div>
 
               <button
@@ -356,7 +362,7 @@ export default function LoginPage() {
                 disabled={loading || !otpSent || otp.length !== 6}
                 className="mt-9 w-full rounded-full bg-orange-500 py-3 font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-50"
               >
-                인증 완료하기
+                {t('인증 완료하기')}
               </button>
 
               <button
@@ -367,24 +373,26 @@ export default function LoginPage() {
                 tabIndex={otpSent ? 0 : -1}
                 className={`w-full pt-1 text-center text-xs font-medium text-orange-500 hover:underline transition-opacity duration-300 ease-in-out ${otpSent ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'}`}
               >
-                코드 다시 보내기
+                {t('코드 다시 보내기')}
               </button>
             </form>
           )}
 
           {step === 'unconfirmed' && (
             <div className="space-y-4 text-center">
-              <h2 className="text-xl font-semibold text-gray-900 dark:text-white">이메일 확인이 필요합니다</h2>
+              <h2 className="text-xl font-semibold text-gray-900 dark:text-white">{t('이메일 확인이 필요합니다')}</h2>
               <p className="text-sm leading-relaxed text-gray-500 dark:text-gray-400">
-                <span className="font-medium text-gray-900 dark:text-white">{email}</span>로 보낸<br />
-                인증 링크를 열고 다시 로그인해 주세요.
+                {tNodes('{email}로 보낸{br}인증 링크를 열고 다시 로그인해 주세요.', {
+                  email: <span className="font-medium text-gray-900 dark:text-white">{email}</span>,
+                  br: <br />,
+                })}
               </p>
 
               <CaptchaChallenge onVerify={setCaptchaToken} resetKey={captchaResetKey} />
 
               {/* Just above the button and out of the layout flow, so a message moves nothing. */}
               <div className="form-message-slot mt-9">
-                {resendSuccess && <p role="status" className="text-green-700 dark:text-green-500">인증 이메일을 다시 보냈습니다.</p>}
+                {resendSuccess && <p role="status" className="text-green-700 dark:text-green-500">{t('인증 이메일을 다시 보냈습니다.')}</p>}
               </div>
 
               <button
@@ -393,7 +401,7 @@ export default function LoginPage() {
                 disabled={loading || (isCaptchaEnabled && !captchaToken)}
                 className="mt-9 w-full rounded-full bg-orange-500 py-3 font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-50"
               >
-                {loading ? '전송 중…' : '인증 이메일 다시 보내기'}
+                {loading ? t('전송 중…') : t('인증 이메일 다시 보내기')}
               </button>
 
               <button
@@ -401,7 +409,7 @@ export default function LoginPage() {
                 onClick={handleBack}
                 className="w-full pt-1 text-xs text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
               >
-                뒤로
+                {t('뒤로')}
               </button>
             </div>
           )}
@@ -410,11 +418,11 @@ export default function LoginPage() {
       {step === 'credentials' && (
         <button
           type="button"
-          onClick={() => navigate('/legal?lang=ko')}
+          onClick={() => navigate(`/legal?lang=${getLanguage()}`)}
           className="login-legal-link fixed inset-x-4 z-20 mx-auto max-w-sm text-center text-[11px] font-medium text-gray-400 underline underline-offset-2 dark:text-gray-500"
           style={{ bottom: 'calc(env(safe-area-inset-bottom) + 24px)' }}
         >
-          이용약관 · 개인정보 처리방침 · 커뮤니티 가이드라인
+          {t('이용약관 · 개인정보 처리방침 · 커뮤니티 가이드라인')}
         </button>
       )}
     </main>

@@ -17,6 +17,19 @@
 
 ---
 
+## 2026-12-29 — 영어 선택 기능 추가
+
+- **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **바꾼 파일**: `src/lib/language.js`, `src/lib/translateNodes.js`, `src/i18n/en.js`, `src/components/LanguageToggle.jsx`, `src/components/LanguageButton.jsx`, `tests/language.test.js`(이상 신규), 회원용 화면과 공용 컴포넌트, `src/api/authRepository.js`, `src/api/memberRepository.js`, `src/domain/auth/emailConfirmationReturn.js`, 관련 테스트
+- **무엇을**: 설정의 화면 모드 아래에 언어(한국어 / English) 선택 추가. 소개 화면과 로그인 화면에도 회원가입 화면과 같은 언어 버튼 추가. 선택은 기기에 저장되고 새로고침 없이 바로 적용됨. 처음 방문한 사람은 영어, 기존에 쓰던 회원은 한국어로 시작. 이메일 인증·비밀번호 재설정 링크에 `lang` 값을 넣어 브라우저에서도 앱과 같은 언어로 열림. 회원가입 영어 화면의 마지막 단계 이름은 "Final step"으로 변경. 관리자 패널과 관리자가 입력한 글은 그대로임.
+- **왜**: 한국어를 읽지 못하는 회원도 앱을 쓸 수 있게 하기 위함.
+- **구조**: 코드의 한국어 문구를 `t('…')`로 감싸고, `en.js`에서 같은 문구의 영어를 찾음(번역 API 없음, 직접 번역). `api/`, `domain/`, Edge Function의 메시지는 코드에서 비교에도 쓰이므로 한국어로 두고 화면에 표시할 때만 번역함.
+- **확인 방법**: 설정에서 English를 누르면 바로 영어로 바뀌고, 앱을 다시 열어도 유지되는지 확인. 새 시크릿 창에서는 영어로 시작하는지 확인. `npm test` 실행(영어가 없는 문구가 있으면 실패).
+- **배포·설정 필요 사항**: 없음(DB 변경과 Edge Function 배포 불필요).
+- **영향 범위 / 위험**: 회원용 화면 전체의 문구 표시. 한국어 문구는 그대로임. 되돌리려면 커밋을 revert.
+
+---
+
 ## 2026-12-29 — 앱 안내 화면의 글이 잘리지 않게 수정
 
 - **브랜치 / PR**: `dev` → `main` (PR 예정)

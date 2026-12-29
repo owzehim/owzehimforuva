@@ -9,6 +9,9 @@ import { primeStoreReviewSummaries } from '../hooks/useStoreReviewSummary'
 import { PLACE_LIST_COLUMNS } from '../domain/placeColumns'
 import { isCaptchaEnabled } from '../lib/captcha'
 import { useDevInteractionLock } from '../lib/devInteractionLock'
+import { t } from '../lib/language'
+import { tNodes } from '../lib/translateNodes'
+import LanguageButton from '../components/LanguageButton'
 
 const MapView = lazy(() => import('../components/MapView'))
 
@@ -149,13 +152,13 @@ export default function PublicPage() {
             zIndex: 10,
           }}
         >
-          로그인
+          {t('로그인')}
         </button>
       </div>
 
       <div className="flex-1 overflow-hidden relative">
         <div className="h-full" style={{ display: activeTab === 'membership' ? 'block' : 'none' }}>
-          {activeTab === 'membership' && <MembershipCarousel />}
+          {activeTab === 'membership' && <><LanguageButton /><MembershipCarousel /></>}
         </div>
         {hasOpenedMap && activeTab === 'map' && (
           <div className="absolute inset-0">
@@ -299,7 +302,7 @@ function PublicMapTab({ restaurants, active }) {
           }}
           dangerouslySetInnerHTML={{ __html: CATEGORY_ICONS[cat] }}
         />
-        {cat}
+        {t(cat)}
       </button>
     )
   })}
@@ -313,7 +316,7 @@ function PublicMapTab({ restaurants, active }) {
               style={{ width: 32, height: 32, margin: '0 auto 8px' }}
               dangerouslySetInnerHTML={{ __html: CATEGORY_ICONS[selectedCategory] }}
             />
-            <p className="text-gray-500 text-sm">등록된 장소가 없습니다.</p>
+            <p className="text-gray-500 text-sm">{t('등록된 장소가 없습니다.')}</p>
           </div>
         </div>
       ) : (
@@ -347,13 +350,7 @@ function membershipImage(filename) {
 const MEMBERSHIP_SLIDES = [
   {
     key: 'intro',
-    title: (
-      <>
-        완벽한 UvA 캠퍼스 라이프,
-        <br />
-        UvA-IN
-      </>
-    ),
+    title: () => tNodes('완벽한 UvA 캠퍼스 라이프,{br}UvA-IN', { br: <br /> }),
     description: '',
     images: [
       membershipImage('uva-campus-roeterseiland.webp'),
@@ -361,10 +358,10 @@ const MEMBERSHIP_SLIDES = [
   },
   {
     key: 'discounts',
-    title: (
+    title: () => (
       <span className="inline-flex items-center gap-2">
         <ForkKnife size={30} weight="fill" color="#f97316" />
-        <span>로컬 맛집 & 카페 제휴 할인</span>
+        <span>{t('로컬 맛집 & 카페 제휴 할인')}</span>
       </span>
     ),
     description: '암스테르담 곳곳의 제휴 매장 혜택',
@@ -375,10 +372,10 @@ const MEMBERSHIP_SLIDES = [
   },
   {
     key: 'events',
-    title: (
+    title: () => (
       <span className="inline-flex items-center gap-2">
         <CalendarDots size={30} weight="fill" color="#3b82f6" />
-        <span>UvA-IN 이벤트 참여 혜택</span>
+        <span>{t('UvA-IN 이벤트 참여 혜택')}</span>
       </span>
     ),
     description: 'UvA-IN 독점 이벤트 지원 혜택 및 참가비 할인',
@@ -387,10 +384,10 @@ const MEMBERSHIP_SLIDES = [
   },
   {
     key: 'network',
-    title: (
+    title: () => (
       <span className="inline-flex items-center gap-2">
         <Users size={30} weight="fill" color="#22c55e" />
-        <span>글로벌 캠퍼스 네트워크</span>
+        <span>{t('글로벌 캠퍼스 네트워크')}</span>
       </span>
     ),
     description: '네덜란드 유학생 커뮤니티 연결',
@@ -586,11 +583,11 @@ function MembershipCarousel() {
       >
         <div className="membership-slide-copy-inner">
           <h2 className="max-w-sm text-[clamp(18px,6vw,26px)] font-bold leading-tight text-gray-950 dark:text-white">
-            {slides[realActiveSlide].title}
+            {slides[realActiveSlide].title()}
           </h2>
           {slides[realActiveSlide].description && (
             <p className="membership-slide-description mt-2 max-w-sm text-sm font-medium leading-relaxed text-gray-600 dark:text-gray-300">
-              {slides[realActiveSlide].description}
+              {t(slides[realActiveSlide].description)}
             </p>
           )}
         </div>
@@ -607,7 +604,7 @@ function MembershipCarousel() {
           <button
             key={slide.key}
             type="button"
-            aria-label={`${index + 1}번째 소개 화면`}
+            aria-label={t('{n}번째 소개 화면', { n: index + 1 })}
             aria-current={index === realActiveSlide ? 'true' : undefined}
             onClick={() => goToSlide(index)}
             className="pointer-events-auto -my-2 flex h-6 w-6 items-center justify-center"
@@ -639,11 +636,11 @@ function MembershipCarousel() {
           onClick={() => navigate('/login')}
           className="mx-auto block w-full max-w-[368px] rounded-full bg-orange-500 py-3 text-base font-semibold text-white transition-colors hover:bg-orange-600"
         >
-          로그인
+          {t('로그인')}
         </button>
         {/* LEG-02: the same statement as the Terms, visible on the public page. */}
         <p className="membership-not-affiliated pointer-events-none absolute left-0 right-0 mx-auto max-w-sm break-keep px-5 text-center text-[11px] leading-[13px] text-gray-500 dark:text-gray-400" style={{ top: 'calc(100% + 6px)' }}>
-          UvA-IN은 암스테르담 대학교(UvA)와 제휴를 맺지 않은 비공식 단체입니다
+          {t('UvA-IN은 암스테르담 대학교(UvA)와 제휴를 맺지 않은 비공식 단체입니다')}
         </p>
       </div>
     </div>

@@ -5,6 +5,7 @@ import { BUG_REPORT_AREAS, BUG_REPORT_MAX_LENGTH } from '../domain/bugReport'
 import { useModalFocus } from '../hooks/useModalFocus'
 import { useFeedback } from './feedback/feedbackContext.js'
 import { useErrorToast } from '../hooks/useErrorToast'
+import { t } from '../lib/language'
 
 /**
  * '버그 신고' form in Settings. Stays mounted while closed, so text typed
@@ -58,15 +59,15 @@ export default function BugReportDialog({ open, onClose }) {
         className="max-h-[85dvh] w-full max-w-sm overflow-y-auto overscroll-contain rounded-2xl bg-white p-5 shadow-xl outline-none dark:bg-[#161616]"
       >
         <div className="flex items-center justify-between gap-4">
-          <h2 id="bug-report-title" className="text-base font-bold text-gray-900 dark:text-white">버그 신고</h2>
-          <button type="button" onClick={close} disabled={sending} aria-label="닫기" className="-m-2 p-2 text-gray-500 disabled:opacity-50 dark:text-gray-400">
+          <h2 id="bug-report-title" className="text-base font-bold text-gray-900 dark:text-white">{t('버그 신고')}</h2>
+          <button type="button" onClick={close} disabled={sending} aria-label={t('닫기')} className="-m-2 p-2 text-gray-500 disabled:opacity-50 dark:text-gray-400">
             <X size={18} weight="bold" aria-hidden="true" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} noValidate>
           <fieldset className="mt-4" disabled={sending}>
-            <legend className="text-xs font-medium text-gray-700 dark:text-gray-300">문제가 생긴 화면</legend>
+            <legend className="text-xs font-medium text-gray-700 dark:text-gray-300">{t('문제가 생긴 화면')}</legend>
             <div className="mt-2 flex flex-wrap gap-2">
               {BUG_REPORT_AREAS.map((option) => (
                 <label
@@ -85,14 +86,14 @@ export default function BugReportDialog({ open, onClose }) {
                     onChange={() => setArea(option.key)}
                     className="sr-only"
                   />
-                  {option.label}
+                  {t(option.label)}
                 </label>
               ))}
             </div>
           </fieldset>
 
           <label htmlFor="bug-report-description" className="mt-4 block text-xs font-medium text-gray-700 dark:text-gray-300">
-            문제 내용
+            {t('문제 내용')}
           </label>
           <textarea
             id="bug-report-description"
@@ -105,7 +106,7 @@ export default function BugReportDialog({ open, onClose }) {
             className="mt-2 w-full resize-none rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-base text-gray-900 outline-none focus:border-orange-500 dark:border-gray-700 dark:text-white"
           />
           <p id="bug-report-note" className="mt-1.5 break-keep text-xs text-gray-500 dark:text-gray-400">
-            앱 버전과 기기·브라우저 종류 함께 전송
+            {t('앱 버전과 기기·브라우저 종류 함께 전송')}
           </p>
 
           <button
@@ -113,7 +114,7 @@ export default function BugReportDialog({ open, onClose }) {
             disabled={sending || !ready}
             className="mt-4 w-full rounded-full bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
           >
-            {sending ? '전송 중…' : '보내기'}
+            {sending ? t('전송 중…') : t('보내기')}
           </button>
         </form>
       </section>

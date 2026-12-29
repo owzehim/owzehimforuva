@@ -7,6 +7,7 @@ import { isCaptchaEnabled } from '../lib/captcha'
 import { shakeElement, INVALID_FIELD_CLASS } from '../lib/fieldShake'
 import { useErrorToast } from '../hooks/useErrorToast'
 import { hasKorean, isSamePasswordError, SAME_PASSWORD_MESSAGE } from '../domain/auth/authRules'
+import { t } from '../lib/language'
 
 // updatePassword (authRepository) throws this when the current password is wrong.
 const WRONG_CURRENT_PASSWORD = '현재 비밀번호가 올바르지 않습니다.'
@@ -96,7 +97,7 @@ export default function ChangePasswordPage() {
         onClick={() => navigate('/settings')}
         className="settings-password-back fixed left-[14px] z-10 flex h-11 w-11 items-center justify-center text-[#374151] dark:text-[#c7c7cc]"
         style={{ top: 'calc(env(safe-area-inset-top) + 6px)' }}
-        aria-label={copy.back}
+        aria-label={t(copy.back)}
       >
         <CaretLeft size={24} weight="bold" />
       </button>
@@ -104,13 +105,13 @@ export default function ChangePasswordPage() {
       <div className="settings-password-content mx-auto flex min-h-[100dvh] w-full max-w-sm items-center px-2 py-8">
         <form onSubmit={handleSubmit} className="settings-password-form w-full -translate-y-[56px] space-y-4">
           <div className="settings-password-heading mb-8 min-h-[176px] pt-[54px] text-left">
-            <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">{copy.title}</h1>
-            <p className="mt-3 text-sm leading-relaxed text-gray-500 dark:text-gray-400">{copy.description}</p>
+            <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">{t(copy.title)}</h1>
+            <p className="mt-3 text-sm leading-relaxed text-gray-500 dark:text-gray-400">{t(copy.description)}</p>
           </div>
 
           <div className="settings-password-fields relative -translate-y-9 space-y-4">
             <PasswordField
-              label={copy.currentPassword}
+              label={t(copy.currentPassword)}
               value={currentPassword}
               onChange={(value) => { setCurrentPassword(value); clearFieldError('current') }}
               autoComplete="current-password"
@@ -118,14 +119,14 @@ export default function ChangePasswordPage() {
               error={fieldError.field === 'current' ? fieldError.text : ''}
             />
             <PasswordField
-              label={copy.newPassword}
+              label={t(copy.newPassword)}
               value={newPassword}
               onChange={(value) => { setNewPassword(value); clearFieldError('new', 'confirm') }}
               fieldRef={newFieldRef}
               error={fieldError.field === 'new' ? fieldError.text : ''}
             />
             <PasswordField
-              label={copy.confirmPassword}
+              label={t(copy.confirmPassword)}
               value={confirmPassword}
               onChange={(value) => { setConfirmPassword(value); clearFieldError('confirm') }}
               fieldRef={confirmFieldRef}
@@ -141,7 +142,7 @@ export default function ChangePasswordPage() {
               disabled={loading || (isCaptchaEnabled && !captchaToken)}
               className="settings-password-submit mt-5 w-full rounded-full bg-orange-500 py-3 text-sm font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-50"
             >
-              {loading ? copy.changing : copy.submit}
+              {loading ? t(copy.changing) : t(copy.submit)}
             </button>
 
             {/* Below the button and out of the layout flow, so a message never moves the button.
@@ -150,7 +151,7 @@ export default function ChangePasswordPage() {
               aria-live="polite"
               className={`settings-password-message absolute left-0 right-0 top-full !mt-3 break-keep text-center text-xs ${success ? 'text-green-700 dark:text-green-500' : 'form-error-text'}`}
             >
-              {success || fieldError.text}
+              {t(success || fieldError.text)}
             </p>
           </div>
         </form>
@@ -181,7 +182,7 @@ function PasswordField({ label, value, onChange, autoComplete = 'new-password', 
         <button
           type="button"
           onClick={() => setVisible((current) => !current)}
-          aria-label={visible ? '비밀번호 숨기기' : '비밀번호 표시'}
+          aria-label={visible ? t('비밀번호 숨기기') : t('비밀번호 표시')}
           className="ml-2 flex h-8 w-8 flex-shrink-0 items-center justify-center text-gray-500 dark:text-gray-400"
         >
           {visible ? <EyeSlash size={18} /> : <Eye size={18} />}

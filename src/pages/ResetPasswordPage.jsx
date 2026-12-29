@@ -10,6 +10,7 @@ import { shakeElement, INVALID_FIELD_CLASS } from '../lib/fieldShake'
 import { useErrorToast } from '../hooks/useErrorToast'
 import { isCaptchaEnabled } from '../lib/captcha'
 import { hasKorean, isSamePasswordError, SAME_PASSWORD_MESSAGE } from '../domain/auth/authRules'
+import { t } from '../lib/language'
 
 // Let a long address wrap after the @ before breaking inside a word.
 function formatEmailForWrapping(email) {
@@ -286,9 +287,9 @@ export default function ResetPasswordPage() {
       >
         <div className="w-full max-w-sm px-2 text-center">
           <CheckCircle size={56} weight="fill" color="#f97316" className="mx-auto mb-4" />
-          <h1 className="text-2xl font-semibold">비밀번호가 변경되었습니다</h1>
+          <h1 className="text-2xl font-semibold">{t('비밀번호가 변경되었습니다')}</h1>
           <p className="mt-3 text-sm leading-relaxed text-gray-500 dark:text-gray-400">
-            새 비밀번호로 로그인을 진행해 주세요
+            {t('새 비밀번호로 로그인을 진행해 주세요')}
           </p>
         </div>
       </main>
@@ -310,9 +311,9 @@ export default function ResetPasswordPage() {
       <main className="phone-app-shell reset-password-expired flex min-h-[100dvh] items-center justify-center bg-white px-4 text-gray-900 dark:bg-[#121212] dark:text-white">
         <div className="w-full max-w-sm px-2 text-center">
           <XCircle size={56} weight="fill" color="#ef4444" className="mx-auto mb-4" />
-          <h1 className="text-2xl font-semibold">링크가 만료되었습니다</h1>
+          <h1 className="text-2xl font-semibold">{t('링크가 만료되었습니다')}</h1>
           <p className="mt-3 break-keep text-sm leading-relaxed text-gray-500 dark:text-gray-400">
-            재설정 링크가 만료되었거나 이미 사용되었습니다. 새 링크를 요청해 주세요.
+            {t('재설정 링크가 만료되었거나 이미 사용되었습니다. 새 링크를 요청해 주세요.')}
           </p>
           {/* Portrait: the button sits where 로그인 is on the login screen (index.css);
               the spacer keeps the text where it was. */}
@@ -323,7 +324,7 @@ export default function ResetPasswordPage() {
             className="reset-expired-action mt-8 w-full rounded-full bg-orange-500 py-3 font-semibold text-white transition-colors hover:bg-orange-600 login-button-anchor"
             style={{ '--login-button-offset': isCaptchaEnabled ? '205px' : '120px' }}
           >
-            재설정 링크 보내기
+            {t('재설정 링크 보내기')}
           </button>
         </div>
       </main>
@@ -335,9 +336,9 @@ export default function ResetPasswordPage() {
       <div className="reset-password-content w-full max-w-sm px-2">
         <div className="reset-password-info">
           <div className="reset-password-heading mb-8 min-h-[176px] pt-[54px] text-left">
-            <h1 className="text-2xl font-semibold text-gray-900">새 비밀번호 설정</h1>
+            <h1 className="text-2xl font-semibold text-gray-900">{t('새 비밀번호 설정')}</h1>
             <p className="mt-3 text-sm leading-relaxed text-gray-500">
-              새 비밀번호를 입력해 주세요
+              {t('새 비밀번호를 입력해 주세요')}
             </p>
             {recoveryReady && recoveryEmail && (
               <div className="reset-password-account mt-4 rounded-lg bg-gray-50 px-3 py-2.5">
@@ -346,7 +347,7 @@ export default function ResetPasswordPage() {
                   <span className="min-w-0 [overflow-wrap:anywhere]">{formatEmailForWrapping(recoveryEmail)}</span>
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-gray-500">
-                  본인의 이메일이 아닌가요? 비밀번호를 바꾸지 말고 화면을 닫아주세요.
+                  {t('본인의 이메일이 아닌가요? 비밀번호를 바꾸지 말고 화면을 닫아주세요.')}
                 </p>
               </div>
             )}
@@ -355,7 +356,7 @@ export default function ResetPasswordPage() {
           <form onSubmit={handleSubmit} className="reset-password-form space-y-4">
             <div>
             <div ref={newFieldRef} className="relative">
-              <ResetField label="새 비밀번호" invalid={fieldError.field === 'new'}>
+              <ResetField label={t('새 비밀번호')} invalid={fieldError.field === 'new'}>
                 <input
                   type={showPassword ? 'text' : 'password'}
                   value={password}
@@ -371,7 +372,7 @@ export default function ResetPasswordPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword((visible) => !visible)}
-                aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 표시'}
+                aria-label={showPassword ? t('비밀번호 숨기기') : t('비밀번호 표시')}
                 className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-gray-500"
               >
                 {showPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
@@ -381,7 +382,7 @@ export default function ResetPasswordPage() {
 
             <div>
             <div ref={confirmFieldRef} className="relative">
-              <ResetField label="새 비밀번호 확인" invalid={fieldError.field === 'confirm'}>
+              <ResetField label={t('새 비밀번호 확인')} invalid={fieldError.field === 'confirm'}>
                 <input
                   type={showConfirmPassword ? 'text' : 'password'}
                   value={confirmPassword}
@@ -397,7 +398,7 @@ export default function ResetPasswordPage() {
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword((visible) => !visible)}
-                aria-label={showConfirmPassword ? '비밀번호 숨기기' : '비밀번호 표시'}
+                aria-label={showConfirmPassword ? t('비밀번호 숨기기') : t('비밀번호 표시')}
                 className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-gray-500"
               >
                 {showConfirmPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
@@ -410,10 +411,10 @@ export default function ResetPasswordPage() {
               disabled={loading}
               className="reset-password-submit mt-5 w-full rounded-full bg-orange-500 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-50 !mb-0"
             >
-              {loading ? '변경 중…' : '비밀번호 변경'}
+              {loading ? t('변경 중…') : t('비밀번호 변경')}
             </button>
             <div className="form-message-below">
-              {fieldError.text && <p role="alert" className="form-error-text">{fieldError.text}</p>}
+              {fieldError.text && <p role="alert" className="form-error-text">{t(fieldError.text)}</p>}
             </div>
           </form>
         </div>

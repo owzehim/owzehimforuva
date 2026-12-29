@@ -9,6 +9,7 @@
 import { supabase } from '../lib/supabase';
 import { getCaptchaOptions } from '../lib/captcha';
 import { confirmationRedirectUrl } from '../domain/auth/emailConfirmationReturn';
+import { getLanguage } from '../lib/language';
 
 export const ALREADY_REGISTERED_MESSAGE =
   '\uC774\uBBF8 \uAC00\uC785\uB41C \uD68C\uC6D0\uC785\uB2C8\uB2E4. \uB85C\uADF8\uC778\uD558\uAC70\uB098 \uC774\uBA54\uC77C \uC778\uC99D\uC744 \uD655\uC778\uD574\uC8FC\uC138\uC694.';
@@ -101,7 +102,7 @@ export async function registerMember(payload) {
     email: normalizedEmail,
     password,
     options: {
-      emailRedirectTo: confirmationRedirectUrl(payload.returnToken),
+      emailRedirectTo: confirmationRedirectUrl(payload.returnToken, undefined, getLanguage()),
       ...getCaptchaOptions(payload.captchaToken),
       // You can pass extra metadata here if needed
       data: {

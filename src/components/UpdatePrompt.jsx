@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { ArrowsClockwise, CircleNotch } from '@phosphor-icons/react'
 import { applyWaitingUpdate, isScreenBusy, isUpdatePromptAllowedOn, isUpdateReady, onUpdateReady } from '../lib/appUpdate.js'
 import { useModalFocus } from '../hooks/useModalFocus.js'
+import { t } from '../lib/language'
 
 const CHECK_MS = 1000
 const RELOAD_WAIT_MS = 10_000
@@ -94,14 +95,14 @@ function UpdateSheet({ onClose }) {
             : <ArrowsClockwise size={28} aria-hidden="true" />}
         </div>
         <h2 id="update-sheet-title" aria-live="polite" className="break-keep text-lg font-bold leading-snug text-gray-900 dark:text-white">
-          {updating ? '업데이트 중…' : '새로운 업데이트가 있습니다'}
+          {updating ? t('업데이트 중…') : t('새로운 업데이트가 있습니다')}
         </h2>
         <div className="mt-5 flex flex-col gap-2.5">
           <button type="button" disabled={updating} onClick={update} className={`${buttonClass} bg-orange-500 text-white active:bg-orange-600`}>
-            업데이트
+            {t('업데이트')}
           </button>
           <button type="button" disabled={updating} onClick={later} className={`${buttonClass} bg-gray-100 text-gray-900 active:bg-gray-200 dark:bg-[#2c2c2e] dark:text-white`}>
-            나중에
+            {t('나중에')}
           </button>
         </div>
       </div>

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CaretLeft } from '@phosphor-icons/react'
+import { getLanguage } from '../lib/language'
 
 export default function ThirdPartyLicensesPage({ embedded = false, languageOverride }) {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const language = languageOverride || (searchParams.get('lang') === 'en' ? 'en' : 'ko')
+  const language = languageOverride || (['ko', 'en'].includes(searchParams.get('lang')) ? searchParams.get('lang') : getLanguage())
   const copy = language === 'ko'
     ? {
         back: '뒤로',

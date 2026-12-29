@@ -4,6 +4,7 @@ import { useModalFocus } from '../../../hooks/useModalFocus'
 import { useStampCardConfig } from '../hooks/useStampCardConfig'
 import { useUserStampVisits } from '../hooks/useUserStampVisits'
 import StampCard from './StampCard'
+import { t } from '../../../lib/language'
 
 const ORANGE = '#f97316'
 
@@ -97,7 +98,7 @@ export default function StampCardModal({ restaurantId, userId, onClose }) {
           ref={dialogRef}
           role="dialog"
           aria-modal="true"
-          aria-label="스탬프 카드"
+          aria-label={t('스탬프 카드')}
           tabIndex={-1}
           onKeyDown={handleDialogKeyDown}
           onClick={(e) => e.stopPropagation()}
@@ -116,7 +117,7 @@ export default function StampCardModal({ restaurantId, userId, onClose }) {
           <button
             type="button"
             onClick={handleClose}
-            aria-label="스탬프 카드 닫기"
+            aria-label={t('스탬프 카드 닫기')}
             className="mb-2 self-end flex h-11 w-11 items-center justify-center rounded-full bg-black/50 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             <X size={22} weight="bold" aria-hidden="true" />
@@ -143,7 +144,7 @@ export default function StampCardModal({ restaurantId, userId, onClose }) {
               lineHeight: 1.2,
             }}
           >
-            Check-IN 시 포인트 자동 적립
+            {t('Check-IN 시 포인트 자동 적립')}
           </p>
         </div>
       </div>

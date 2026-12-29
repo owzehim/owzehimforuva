@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CaretLeft } from '@phosphor-icons/react'
+import { getLanguage } from '../lib/language'
 
 const REPORT_EMAIL = 'uvaksa16@gmail.com'
 const browserLanguage = typeof navigator === 'undefined' ? '' : navigator.language.toLowerCase()
-const language = browserLanguage.startsWith('nl') ? 'nl' : browserLanguage.startsWith('en') ? 'en' : 'ko'
 
-const copy = {
+const copies = {
   ko: {
     title: '콘텐츠 신고', close: '닫기', intro: '한국어, 영어, 네덜란드어로 신고할 수 있습니다. 신고 내용을 확인하고 이메일 앱에서 보내기를 눌러 접수해 주세요.',
     name: '이름', email: '이메일', location: '콘텐츠 위치 또는 매장', locationPlaceholder: '매장 이름, 작성자, 날짜 등', reason: '신고 사유',
@@ -25,11 +25,12 @@ const copy = {
     reasons: ['Bedreiging of intimidatie', 'Privacy of persoonsgegevens', 'Auteursrecht of intellectueel eigendom', 'Andere illegale inhoud', 'Schending van de communityrichtlijnen'],
     explanation: 'Toelichting', goodFaith: 'Ik meld dit te goeder trouw en bevestig dat de informatie juist en volledig is.', submit: 'Verder in e-mailapp',
   },
-}[language]
+}
 
 const reasonCodes = ['illegal_threat', 'privacy', 'intellectual_property', 'other_illegal', 'community_guidelines']
 
 export default function ContentReportPage() {
+  const copy = copies[browserLanguage.startsWith('nl') ? 'nl' : getLanguage()]
   const navigate = useNavigate()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')

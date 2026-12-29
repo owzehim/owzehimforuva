@@ -25,7 +25,7 @@ test('errors and messages with a button stay until dismissed', () => {
   const provider = read('src/components/feedback/FeedbackProvider.jsx')
   assert.match(provider, /const staysOpen = \(type, action\) => Boolean\(action\) \|\| type === 'error' \|\| type === 'warning'/)
   assert.match(provider, /if \(!staysOpen\(type, options\.action\)\) \{\n\s*timers\.current\.set/)
-  assert.match(provider, /aria-label="알림 닫기"/)
+  assert.match(provider, /aria-label=\{t\('알림 닫기'\)\}/)
 })
 
 test('a kept retry message is cleared before a new save', () => {

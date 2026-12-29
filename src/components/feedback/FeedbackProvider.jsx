@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { CheckCircle, Gift, Info, MapPin, Trash, WarningCircle, XCircle } from '@phosphor-icons/react'
 import { FeedbackContext } from './feedbackContext.js'
+import { t } from '../../lib/language'
 
 // In-app replacements for window.alert / window.confirm. They are ordinary
 // app elements, so they look the same in Safari, Chrome and the installed PWA
@@ -109,8 +110,8 @@ function Toast({ toast, onDismiss, edge = 'top' }) {
     >
       {TOAST_ICONS[type] || TOAST_ICONS.info}
       <div className="min-w-0 flex-1">
-        <p className="break-keep text-sm font-semibold text-gray-900 dark:text-white">{title}</p>
-        {message && <p className="mt-0.5 break-keep text-xs leading-snug text-gray-500 dark:text-gray-400">{message}</p>}
+        <p className="break-keep text-sm font-semibold text-gray-900 dark:text-white">{t(title)}</p>
+        {message && <p className="mt-0.5 break-keep text-xs leading-snug text-gray-500 dark:text-gray-400">{t(message)}</p>}
       </div>
       {action && (
         <button
@@ -122,14 +123,14 @@ function Toast({ toast, onDismiss, edge = 'top' }) {
             action.onClick?.()
           }}
         >
-          {action.label}
+          {t(action.label)}
         </button>
       )}
       {staysOpen(type, action) && (
         <button
           type="button"
           className="uvain-toast-close sr-only"
-          aria-label="알림 닫기"
+          aria-label={t('알림 닫기')}
           onClick={(event) => {
             event.stopPropagation()
             dismiss()
@@ -216,10 +217,10 @@ function Dialog({ dialog, onResolve }) {
   const body = (
     <>
       {iconNode && <div className={iconWrapClass} style={icon === 'location' ? { width: 52, height: 52 } : undefined}>{iconNode}</div>}
-      <h2 id={titleId} className="break-keep text-lg font-bold leading-snug text-gray-900 dark:text-white">{title}</h2>
+      <h2 id={titleId} className="break-keep text-lg font-bold leading-snug text-gray-900 dark:text-white">{t(title)}</h2>
       {message && (
         <p id={messageId} className="mt-2 whitespace-pre-line break-keep text-sm leading-relaxed text-gray-500 dark:text-gray-400">
-          {message}
+          {t(message)}
         </p>
       )}
     </>
@@ -227,17 +228,17 @@ function Dialog({ dialog, onResolve }) {
 
   const buttons = isNotice ? (
     <button type="button" className={`mt-5 h-[50px] w-full rounded-full text-[15px] font-semibold ${primaryClass}`} onClick={() => onResolve(true)}>
-      {confirmLabel}
+      {t(confirmLabel)}
     </button>
   ) : variant === 'dialog' ? (
     <div className="mt-5 flex gap-2.5">
-      <button type="button" className={`h-[50px] flex-1 rounded-full text-[15px] font-semibold ${secondaryClass}`} onClick={cancel}>{cancelLabel}</button>
-      <button type="button" className={`h-[50px] flex-1 rounded-full text-[15px] font-semibold ${primaryClass}`} onClick={() => onResolve(true)}>{confirmLabel}</button>
+      <button type="button" className={`h-[50px] flex-1 rounded-full text-[15px] font-semibold ${secondaryClass}`} onClick={cancel}>{t(cancelLabel)}</button>
+      <button type="button" className={`h-[50px] flex-1 rounded-full text-[15px] font-semibold ${primaryClass}`} onClick={() => onResolve(true)}>{t(confirmLabel)}</button>
     </div>
   ) : (
     <div className="mt-5 flex flex-col gap-2.5">
-      <button type="button" className={`h-[50px] w-full rounded-full text-[15px] font-semibold ${primaryClass}`} onClick={() => onResolve(true)}>{confirmLabel}</button>
-      <button type="button" className={`h-[50px] w-full rounded-full text-[15px] font-semibold ${secondaryClass}`} onClick={cancel}>{cancelLabel}</button>
+      <button type="button" className={`h-[50px] w-full rounded-full text-[15px] font-semibold ${primaryClass}`} onClick={() => onResolve(true)}>{t(confirmLabel)}</button>
+      <button type="button" className={`h-[50px] w-full rounded-full text-[15px] font-semibold ${secondaryClass}`} onClick={cancel}>{t(cancelLabel)}</button>
     </div>
   )
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Question } from '@phosphor-icons/react'
+import { t } from '../lib/language'
 
 const BUBBLE_WIDTH = 232
 const EDGE = 8
@@ -67,7 +68,7 @@ export default function InfoTip({ label, children, placement = 'bottom', ariaLab
       <button
         ref={buttonRef}
         type="button"
-        aria-label={ariaLabel || `${label} 안내`}
+        aria-label={ariaLabel || t('{label} 안내', { label })}
         aria-expanded={open}
         aria-describedby={open ? bubbleId : undefined}
         onClick={(event) => {

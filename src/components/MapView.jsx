@@ -16,6 +16,7 @@ import {
 } from '../lib/restaurantCommercialLabel'
 import { MapPinSimple } from '@phosphor-icons/react'
 import { useFeedback } from './feedback/feedbackContext.js'
+import { t } from '../lib/language'
 
 if (typeof window !== 'undefined' && !document.getElementById('map-view-performance-style')) {
   const style = document.createElement('style')
@@ -232,7 +233,7 @@ export default function MapView({ restaurants, selected, onSelect, active = true
     const isSponsored = r.is_sponsored
     const isHighlighted = isPaidAd || isSponsored
     const commercialLabelType = getRestaurantCommercialLabelType(r)
-    const commercialLabel = getRestaurantCommercialLabel(commercialLabelType)
+    const commercialLabel = t(getRestaurantCommercialLabel(commercialLabelType))
     const markerColor = isPaidAd ? PAID_AD_MARKER_COLOR : '#f97316'
     const size = isHighlighted ? 42 : 34
     const bg = isHighlighted ? markerColor : dark ? '#121212' : 'white'
@@ -266,7 +267,7 @@ export default function MapView({ restaurants, selected, onSelect, active = true
     el.setAttribute('tabindex', '0')
     el.setAttribute(
       'aria-label',
-      `${displayName}${commercialLabel ? `, ${commercialLabel}` : ''} 지도에서 선택`,
+      t('{displayName}{commercialLabel} 지도에서 선택', { displayName, commercialLabel: commercialLabel ? `, ${commercialLabel}` : '' }),
     )
     el.style.cssText = `
       display: flex;
@@ -746,7 +747,7 @@ export default function MapView({ restaurants, selected, onSelect, active = true
         href="https://www.maptiler.com/"
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="MapTiler 웹사이트 열기"
+        aria-label={t('MapTiler 웹사이트 열기')}
         style={{
           position: 'absolute',
           left: '10px',
@@ -795,7 +796,7 @@ export default function MapView({ restaurants, selected, onSelect, active = true
           alignItems: 'center',
           justifyContent: 'center',
         }}
-        title={isTrackingLocation ? '현재 위치 끄기' : '현재 위치 켜기'}
+        title={isTrackingLocation ? t('현재 위치 끄기') : t('현재 위치 켜기')}
       >
         <MapPinSimple
           size={22}

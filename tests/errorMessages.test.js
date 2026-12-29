@@ -76,7 +76,7 @@ test('a load error never pushes a list, a card or the buttons under the captcha'
 test('note errors are in Korean', () => {
   const panel = read('src/components/GoodToKnowNotesPanel.jsx')
   const body = panel.slice(panel.indexOf('function errorMessage'), panel.indexOf('function NoteAuthorPhoto'))
-  const returned = [...body.matchAll(/return '([^']+)'/g)].map((match) => match[1])
+  const returned = [...body.matchAll(/return t\('([^']+)'\)/g)].map((match) => match[1])
   assert.ok(returned.length >= 6)
   for (const text of returned) assert.match(text, /[가-힣]/)
 })
@@ -84,7 +84,7 @@ test('note errors are in Korean', () => {
 test('login and password messages are out of the layout flow', () => {
   assert.equal(read('src/pages/LoginPage.jsx').match(/className="form-message-slot /g).length, 3)
   assert.match(read('src/pages/ResetPasswordPage.jsx'), /className="form-message-below"/)
-  assert.match(read('src/pages/ChangePasswordPage.jsx'), /\{success \|\| fieldError\.text\}/)
+  assert.match(read('src/pages/ChangePasswordPage.jsx'), /\{t\(success \|\| fieldError\.text\)\}/)
   assert.match(css, /\.form-message-slot,\n\.form-message-below \{\n {2}position: relative;\n {2}height: 0;/)
 })
 
@@ -110,5 +110,5 @@ test('sign-up and delete-account errors about a box share one design and move no
   assert.match(signUp, /form-message-below registration-age-message/)
   assert.match(signUp, /form-error-text registration-mismatch-message/)
   assert.match(css, /\.registration-mismatch-message \{\n {2}position: absolute;/)
-  assert.match(read('src/pages/SettingsPage.jsx'), /className="form-error-text">\{deletePasswordError\}/)
+  assert.match(read('src/pages/SettingsPage.jsx'), /className="form-error-text">\{t\(deletePasswordError\)\}/)
 })

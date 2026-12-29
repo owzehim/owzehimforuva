@@ -8,6 +8,7 @@ import { passwordRecoverySupabase } from '../lib/passwordRecoverySupabase'
 import { apiKeyOnlyFetch } from '../lib/apiKeyOnlyFetch'
 import { getCaptchaOptions } from '../lib/captcha'
 import { confirmationRedirectUrl } from '../domain/auth/emailConfirmationReturn'
+import { getLanguage } from '../lib/language'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
@@ -220,7 +221,7 @@ export async function resendConfirmationEmail(email, captchaToken, returnToken) 
     type: 'signup',
     email: email.trim().toLowerCase(),
     options: {
-      emailRedirectTo: confirmationRedirectUrl(returnToken),
+      emailRedirectTo: confirmationRedirectUrl(returnToken, undefined, getLanguage()),
       ...getCaptchaOptions(captchaToken),
     },
   })
@@ -245,6 +246,7 @@ export async function sendPasswordResetEmail(email, captchaToken, returnToken) {
   // SEC-59: the reset email template appends `&token_hash=…&type=recovery` to
   // this address, so it always carries a query string.
   if (redirectTo) redirectTo.searchParams.set('flow', 'recovery')
+  if (redirectTo) redirectTo.searchParams.set('lang', getLanguage())
   if (redirectTo && returnToken) redirectTo.searchParams.set('returnToken', returnToken)
 
   const { error } = await passwordRecoverySupabase.auth.resetPasswordForEmail(email, {
