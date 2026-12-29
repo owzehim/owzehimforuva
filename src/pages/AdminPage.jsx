@@ -23,6 +23,8 @@ import { useFeedback } from '../components/feedback/feedbackContext.js'
 import { hasKorean } from '../domain/auth/authRules'
 import { FieldError, InlineAlert } from '../components/feedback/FieldError.jsx'
 import EditPopup from '../components/EditPopup.jsx'
+import EnglishTexts, { EnglishBadge, FormLanguageSwitch } from '../components/admin/EnglishTexts.jsx'
+import { cleanEnglishTexts, englishProgress, EVENT_TEXTS, PLACE_TEXTS, requiredText } from '../domain/englishTexts'
 import ReviewCriteriaEditor from '../components/admin/ReviewCriteriaEditor.jsx'
 import PartnerSheetLinkWarning from '../components/admin/PartnerSheetLinkWarning.jsx'
 import CheckinReviewTab from '../components/admin/CheckinReviewTab.jsx'
@@ -1735,7 +1737,16 @@ function MembersTab() {
 
 // ─── EventsTab ────────────────────────────────────────────────────────────────
 
+const EVENT_ENGLISH_FIELDS = [
+  { name: 'title', label: '이벤트 제목', type: 'line' },
+  { name: 'description', label: '내용', type: 'rich' },
+  { name: 'location', label: '장소', type: 'rich' },
+  { name: 'location_description', label: '장소 description', type: 'text' },
+]
+
 function EventForm({
+  formLanguage,
+  setFormLanguage,
   form,
   setForm,
   fieldError,
@@ -1760,6 +1771,12 @@ function EventForm({
       <h3 className="font-medium text-gray-900">
         {editTarget ? '이벤트 수정' : '새 이벤트'}
       </h3>
+      <FormLanguageSwitch language={formLanguage} onChange={setFormLanguage} progress={englishProgress(form, EVENT_TEXTS)} />
+      {formLanguage === 'en' && (
+        <EnglishTexts form={form} setForm={setForm} fields={EVENT_ENGLISH_FIELDS} RichEditor={RichEditor} editorKey={richEditorKey} />
+      )}
+      {/* Hidden, not removed, on the English side: open photo edits stay. */}
+      <div className={formLanguage === 'en' ? 'hidden' : 'space-y-3'}>
       {/* 16px here + the 12px gap: room for the message. */}
       <div className="pb-4">
         <div className="relative">
@@ -2004,6 +2021,7 @@ function EventForm({
           onReorder={handleReorderImages}
         />
       </div>
+      </div>
       <div className="admin-edit-actions flex gap-2 pt-1">
         <button
           onClick={handleSave}
@@ -2054,6 +2072,7 @@ function EventsTab() {
   const [pendingReplacements, setPendingReplacements] = useState([])
   const [uploading, setUploading] = useState(false)
   const [richEditorKey, setRichEditorKey] = useState(0)
+  const [formLanguage, setFormLanguage] = useState('ko')
 
   const fetchEvents = async () => {
     const { data } = await supabase
@@ -2148,11 +2167,13 @@ function EventsTab() {
     setImagePreviews([])
     setPendingReplacements([])
     setRichEditorKey((k) => k + 1)
+    setFormLanguage('ko')
   }
 
   const handleSave = async () => {
     toast.clearActions()
-    if (!form.title?.trim()) {
+    if (!requiredText(form, 'title')) {
+      setFormLanguage('ko')
       showFieldError('이벤트 제목을 입력해 주세요')
       return
     }
@@ -2193,7 +2214,8 @@ function EventsTab() {
     }
 
     const payload = {
-      title: form.title,
+      title: requiredText(form, 'title'),
+      texts_en: cleanEnglishTexts(form.texts_en, EVENT_TEXTS),
       description: form.description,
       event_date: event_date || null,
       event_end_date: event_end_date || null,
@@ -2265,6 +2287,7 @@ function EventsTab() {
     setEditTarget(event)
     setForm({
       title: event.title,
+      texts_en: event.texts_en || {},
       description: event.description || '',
       eventDate: toLocalDateString(event.event_date),
       eventDates: getEventDateInputs(event),
@@ -2283,6 +2306,7 @@ function EventsTab() {
     setImagePreviews([])
     setPendingReplacements([])
     setRichEditorKey((k) => k + 1)
+    setFormLanguage('ko')
     setShowForm(true)
   }
 
@@ -2308,6 +2332,7 @@ function EventsTab() {
     setImagePreviews([])
     setPendingReplacements([])
     setRichEditorKey((k) => k + 1)
+    setFormLanguage('ko')
     setShowForm(true)
   }
 
@@ -2332,6 +2357,8 @@ function EventsTab() {
   }
 
   const formProps = {
+    formLanguage,
+    setFormLanguage,
     form,
     setForm,
     fieldError,
@@ -2359,6 +2386,7 @@ function EventsTab() {
           <div className="flex-1 min-w-0">
             <p className="font-medium text-gray-900 text-sm">
               {event.title}
+              <EnglishBadge item={event} />
             </p>
             {event.location && (
               <p className="text-xs text-gray-500 mt-0.5 flex items-center gap-1">
@@ -2593,7 +2621,18 @@ function ReviewBoxSettings({ form, setForm, onOpenScrapEditor }) {
   )
 }
 
+const PLACE_ENGLISH_FIELDS = [
+  { name: 'name', label: '장소 이름', type: 'line' },
+  { name: 'map_label', label: '지도 표시 이름', type: 'line' },
+  { name: 'description', label: '설명', type: 'text' },
+  { name: 'discount_info', label: '할인 정보', type: 'rich' },
+  { name: 'discount_terms', label: '할인 조건', type: 'rich' },
+  { name: 'one_line_review', label: '한 줄 평가', type: 'rich' },
+]
+
 function RestaurantForm({
+  formLanguage,
+  setFormLanguage,
   form,
   setForm,
   fieldError,
@@ -2622,6 +2661,12 @@ function RestaurantForm({
       <h3 className="font-medium text-gray-900">
         {editTarget ? '장소 수정' : '새 장소 추가'}
       </h3>
+      <FormLanguageSwitch language={formLanguage} onChange={setFormLanguage} progress={englishProgress(form, PLACE_TEXTS)} />
+      {formLanguage === 'en' && (
+        <EnglishTexts form={form} setForm={setForm} fields={PLACE_ENGLISH_FIELDS} RichEditor={RichEditor} editorKey={richEditorKey} />
+      )}
+      {/* Hidden, not removed, on the English side: open photo edits stay. */}
+      <div className={formLanguage === 'en' ? 'hidden' : 'space-y-3'}>
       {/* 16px here + the 12px gap: room for the message. */}
       <div className="pb-4">
         <div className="relative">
@@ -2999,6 +3044,7 @@ function RestaurantForm({
           onReorder={handleReorderImages}
         />
       </div>
+      </div>
       <div className="admin-edit-actions flex gap-2 pt-1">
         <button
           onClick={handleSave}
@@ -3060,6 +3106,7 @@ function RestaurantsTab() {
   const [pendingReplacements, setPendingReplacements] = useState([])
   const [uploading, setUploading] = useState(false)
   const [richEditorKey, setRichEditorKey] = useState(0)
+  const [formLanguage, setFormLanguage] = useState('ko')
   // 낙서장: new photos stay local (blob URL → File) until the place is saved.
   const [scrapFiles, setScrapFiles] = useState({})
   const [scrapEditorOpen, setScrapEditorOpen] = useState(false)
@@ -3175,6 +3222,7 @@ function RestaurantsTab() {
     setImagePreviews([])
     setPendingReplacements([])
     setRichEditorKey((k) => k + 1)
+    setFormLanguage('ko')
     releaseScrapFiles()
   }
 
@@ -3204,11 +3252,13 @@ function RestaurantsTab() {
 
   const handleSave = async () => {
     toast.clearActions()
-    if (!form.name?.trim()) {
+    if (!requiredText(form, 'name')) {
+      setFormLanguage('ko')
       showFieldError('장소 이름을 입력해 주세요')
       return
     }
     if (Array.isArray(form.review_criteria) && form.review_criteria.some((entry) => !entry.label?.trim())) {
+      setFormLanguage('ko')
       setCriteriaAttempt((count) => count + 1)
       toast.warning('멤버 평가 항목 이름을 채워 주세요', { message: '4개 항목 모두 이름이 필요합니다.' })
       return
@@ -3279,7 +3329,8 @@ function RestaurantsTab() {
     }
 
     const payload = {
-      name: form.name,
+      name: requiredText(form, 'name'),
+      texts_en: cleanEnglishTexts(form.texts_en, PLACE_TEXTS, form.review_criteria),
       map_label: form.map_label,
       description: form.description,
       address: form.address,
@@ -3362,6 +3413,7 @@ function RestaurantsTab() {
     setEditTarget(r)
     setForm({
       name: r.name,
+      texts_en: r.texts_en || {},
       map_label: r.map_label || '',
       description: r.description || '',
       address: r.address || '',
@@ -3395,6 +3447,7 @@ function RestaurantsTab() {
     })
 
     setRichEditorKey((k) => k + 1)
+    setFormLanguage('ko')
     setImageFiles([])
     setImagePreviews([])
     setPendingReplacements([])
@@ -3432,6 +3485,7 @@ function RestaurantsTab() {
       review_criteria: null,
     })
     setRichEditorKey((k) => k + 1)
+    setFormLanguage('ko')
     setImageFiles([])
     setImagePreviews([])
     setPendingReplacements([])
@@ -3443,6 +3497,8 @@ function RestaurantsTab() {
   const sorted = koreanSort(visibleRestaurants, 'name')
 
   const formProps = {
+    formLanguage,
+    setFormLanguage,
     form,
     setForm,
     fieldError,
@@ -3530,6 +3586,7 @@ function RestaurantsTab() {
                         <div className="flex items-center gap-1">
                           <p className="font-medium text-gray-900 text-sm">
                             {r.name}
+                            <EnglishBadge item={r} />
                           </p>
                         </div>
                         {getRestaurantCommercialLabel(

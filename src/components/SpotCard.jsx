@@ -1869,7 +1869,7 @@ function SpotCardSheet({
               href={
                 'https://www.google.com/maps/search/?api=1&query=' +
                 encodeURIComponent(
-                  selected.name + ' ' + (selected.address || ''),
+                  (selected.registered_name || selected.name) + ' ' + (selected.address || ''),
                 )
               }
               target="_blank"

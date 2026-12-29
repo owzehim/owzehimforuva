@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { isZoomedIn, viewChanged } from '../lib/zoomIndicator'
 
-const ZOOM_THRESHOLD = 1.04
 const MINIMAP_DISPLAY_DURATION = 1500
 
 function isDevPreview() {
@@ -59,6 +59,8 @@ export default function ZoomViewportMinimap() {
     let settleTimer = 0
     let hideTimer = 0
     let disposed = false
+    // The view at the last check: only a changed view shows the indicator.
+    let lastView = readViewport()
     const update = () => {
       if (frame) return
       frame = requestAnimationFrame(() => {
@@ -93,8 +95,12 @@ export default function ZoomViewportMinimap() {
       })
     }
     const clearHideTimer = () => window.clearTimeout(hideTimer)
-    const showForThreeSeconds = () => {
-      if ((window.visualViewport?.scale ?? 1) <= ZOOM_THRESHOLD) return
+    const showIfViewChanged = () => {
+      const view = readViewport()
+      if (!view) return
+      const changed = viewChanged(lastView, view)
+      lastView = view
+      if (!changed || !isZoomedIn(view)) return
       clearHideTimer()
       setVisible(true)
       hideTimer = window.setTimeout(() => setVisible(false), MINIMAP_DISPLAY_DURATION)
@@ -110,16 +116,13 @@ export default function ZoomViewportMinimap() {
       settleTimer = window.setTimeout(() => {
         if (disposed) return
         update()
-        requestAnimationFrame(showForThreeSeconds)
+        requestAnimationFrame(showIfViewChanged)
       }, 220)
-    }
-    const handleTouchStart = () => {
-      update()
-      showForThreeSeconds()
     }
     const handleTouchMove = () => {
       update()
-      if ((window.visualViewport?.scale ?? 1) > ZOOM_THRESHOLD) handleViewportActivity()
+      const view = readViewport()
+      if (view && isZoomedIn(view)) handleViewportActivity()
     }
     const handleTouchEnd = (event) => {
       update()
@@ -136,7 +139,6 @@ export default function ZoomViewportMinimap() {
     visualViewport.addEventListener('resize', handleViewportActivity)
     visualViewport.addEventListener('scroll', handleViewportActivity)
     window.addEventListener('resize', handleViewportActivity)
-    document.addEventListener('touchstart', handleTouchStart, { capture: true, passive: true })
     document.addEventListener('touchmove', handleTouchMove, { capture: true, passive: true })
     document.addEventListener('touchend', handleTouchEnd, { capture: true, passive: true })
     document.addEventListener('touchcancel', handleTouchEnd, { capture: true, passive: true })
@@ -150,7 +152,6 @@ export default function ZoomViewportMinimap() {
       visualViewport.removeEventListener('resize', handleViewportActivity)
       visualViewport.removeEventListener('scroll', handleViewportActivity)
       window.removeEventListener('resize', handleViewportActivity)
-      document.removeEventListener('touchstart', handleTouchStart, true)
       document.removeEventListener('touchmove', handleTouchMove, true)
       document.removeEventListener('touchend', handleTouchEnd, true)
       document.removeEventListener('touchcancel', handleTouchEnd, true)
