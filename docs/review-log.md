@@ -17,6 +17,16 @@
 
 ---
 
+## 2026-12-30 — CI의 ESLint 경고 한도 초과 수정
+
+- **브랜치 / PR**: `dev` → `main` (PR #161)
+- **바꾼 파일**: `src/domain/checkinQr.js`, `src/components/GoodToKnowNotesPanel.jsx`, `docs/review-log.md`(이 기록)
+- **무엇을**: 쓰이지 않는 초기값(`let url = null`)을 없애고, `useEffect` 의존성 목록에 빠져 있던 `setError`를 추가함. 화면과 동작은 그대로임.
+- **왜**: 경고가 37개로 늘어 한도(35개)를 넘으면서 2026-12-29부터 `build` 검사가 실패함. 한도는 올리지 않음.
+- **확인 방법**: `npm run lint -- --max-warnings=35`, `npm test`, `npm run build` 실행.
+- **배포·설정 필요 사항**: 없음.
+- **영향 범위 / 위험**: `setError`는 참조가 바뀌지 않는 함수라 effect가 더 자주 실행되지 않음. 되돌리려면 커밋을 revert.
+
 ## 2026-12-29 — 버그 신고 안내 문구 수정
 
 - **브랜치 / PR**: `dev` → `main` (PR 예정)
