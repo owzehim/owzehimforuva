@@ -17,6 +17,16 @@
 
 ---
 
+## 2026-12-29 — 출시 전 법적 문서 이전 버전을 앱에서 숨기고 기록용으로 보관
+
+- **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **바꾼 파일**: `src/content/legal-archive/*.json`(9개) → `docs/legal-archive/`로 이동, `docs/legal-archive/README.md`(새 파일), `src/content/legalArchiveIndex.js`, `tests/{sheetMinimisation, bugReports, citsV5Item10, groupedDemographics}.test.js`
+- **무엇을**: 앱이 아직 출시되지 않아 실제로 게시된 약관 버전이 없으므로 법적 문서 페이지의 "이전 버전" 목록을 비움(`LEGAL_ARCHIVE = []`). 목록이 비면 버튼은 자동으로 숨겨짐. 출시 전 초안 9개(2026-11-07 ~ 2026-12-09)는 삭제하지 않고 `docs/legal-archive/`에 기록으로 보관함(앱 번들에는 포함되지 않음). 현재 약관(2026-12-28-01)이 첫 번째 버전이 됨. 출시 후 약관이 실제로 바뀌면 교체된 버전을 `src/content/legal-archive/`에 다시 저장하고 목록에 추가하는 구조는 그대로 둠.
+- **왜**: 운영자 요청. 출시 전이라 아무도 동의한 적 없는 초안을 "게시된 이전 버전"처럼 보여 주는 것은 맞지 않음. 앱은 현재 약관만 보여 주고 이전 초안은 기록용으로만 남김.
+- **확인 방법**: 법적 문서 페이지에 "이전 버전" 버튼이 보이지 않는지 확인. `npm test`(470개 통과), `npm run build` 실행.
+- **배포·설정 필요 사항**: 없음 (DB 변경 없음, Edge Function 변경 없음).
+- **영향 범위 / 위험**: 법적 문서 페이지의 이전 버전 목록에만 영향. 초안은 Git 이력과 `docs/legal-archive/`에 남아 있음. 되돌리려면 커밋을 revert.
+
 ## 2026-12-29 — 작은 화면에서 한 줄 평가가 잘리던 문제 수정
 
 - **브랜치 / PR**: `dev` → `main` (PR 예정)
