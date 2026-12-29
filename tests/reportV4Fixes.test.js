@@ -4,7 +4,8 @@ import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { getConsentReceiptRows } from '../supabase/functions/_shared/legalConsent.js'
 
-const read = (path) => readFileSync(path, 'utf8')
+// Windows checkouts can have CRLF line endings.
+const read = (path) => readFileSync(path, 'utf8').replace(/\r\n/g, '\n')
 
 test('SEC-66 / SEC-67 / FUNC-11: migration closes comment writes, limits review prompts, unblocks the retention queue', () => {
   const sql = read('supabase/migrations/20261111100000_report_v4_sec66_sec67_func11.sql')
