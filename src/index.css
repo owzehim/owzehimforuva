@@ -1266,17 +1266,21 @@ html:not(.dark) .text-gray-400 {
     grid-row: 3;
   }
 
+  /* The message sits 8px under 로그인 in the right half and moves nothing. */
   .login-landscape-credentials .login-credential-actions > .form-message-slot {
-    grid-row: 4;
-    height: auto;
-  }
-
-  .login-landscape-credentials .login-credential-actions > .form-message-slot:empty {
-    display: none;
+    position: fixed;
+    top: calc(100dvh - env(safe-area-inset-bottom, 0px) - 54px - 38px);
+    right: env(safe-area-inset-right, 0px);
+    left: 50%;
+    z-index: 30;
+    width: auto;
+    margin: 0;
+    text-align: center;
   }
 
   .login-landscape-credentials .form-message-slot > p {
-    position: static;
+    top: 8px;
+    bottom: auto;
   }
 
   .login-landscape-credentials > button:first-of-type {
@@ -3480,6 +3484,11 @@ select {
     max-width: none;
   }
 
+  /* 비밀번호 재설정: the message fits the 16px between the email box and the captcha. */
+  .login-forgot-message {
+    margin-top: 0;
+  }
+
   /* Short screens: the page grows and scrolls, and the legal link follows the
      sign-up line. Where everything fits, both stay exactly where they were. */
   .login-landscape-credentials .login-content-shell {
@@ -3515,10 +3524,15 @@ select {
     }
   }
 
-  /* The smallest phones (568px wide): keep the box off the screen edge. */
+  /* The smallest phones (568px wide): keep the box off the screen edge and the message off the box. */
   @media (max-width: 600px) {
     .login-landscape-credentials .captcha-widget {
       margin-left: 32px;
+    }
+
+    .login-landscape-credentials .form-message-slot > p {
+      right: 32px;
+      left: 32px;
     }
   }
 }
