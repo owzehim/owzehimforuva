@@ -17,6 +17,36 @@
 
 ---
 
+## 2026-12-30 — CI의 ESLint 경고 한도 초과 수정
+
+- **브랜치 / PR**: `dev` → `main` (PR #161)
+- **바꾼 파일**: `src/domain/checkinQr.js`, `src/components/GoodToKnowNotesPanel.jsx`, `docs/review-log.md`(이 기록)
+- **무엇을**: 쓰이지 않는 초기값(`let url = null`)을 없애고, `useEffect` 의존성 목록에 빠져 있던 `setError`를 추가함. 화면과 동작은 그대로임.
+- **왜**: 경고가 37개로 늘어 한도(35개)를 넘으면서 2026-12-29부터 `build` 검사가 실패함. 한도는 올리지 않음.
+- **확인 방법**: `npm run lint -- --max-warnings=35`, `npm test`, `npm run build` 실행.
+- **배포·설정 필요 사항**: 없음.
+- **영향 범위 / 위험**: `setError`는 참조가 바뀌지 않는 함수라 effect가 더 자주 실행되지 않음. 되돌리려면 커밋을 revert.
+
+## 2026-12-29 — 버그 신고 안내 문구 수정
+
+- **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **바꾼 파일**: `src/components/BugReportDialog.jsx`, `src/i18n/en.js`
+- **무엇을**: 버그 신고 양식의 안내 문구를 "※ 앱 버전과 기기·브라우저 종류가 함께 전송됩니다."로 바꿈. 영어 문구도 "※ App version, device and browser type are also sent."로 맞춤. 실제로 전송되는 정보는 그대로임.
+- **왜**: 운영자 요청. 함께 전송되는 정보를 더 자연스럽고 분명하게 안내하기 위함.
+- **확인 방법**: 설정 → 버그 신고를 열어 입력 칸 아래 문구를 확인.
+- **배포·설정 필요 사항**: 없음.
+- **영향 범위 / 위험**: 문구만 바뀜. 되돌리려면 커밋을 revert.
+
+## 2026-12-29 — Supabase keep-alive를 주 2회에서 4시간마다로 변경
+
+- **브랜치 / PR**: `dev` → `main` (PR 예정)
+- **바꾼 파일**: `.github/workflows/keep-supabase-alive.yml`, `docs/review-log.md`(이 기록)
+- **무엇을**: 예약 실행을 월·목 12:00 UTC에서 4시간마다(매 4시간 23분, UTC)로 변경함. 호출 내용과 시크릿은 그대로임.
+- **왜**: DEV 호출은 2026-11-30부터 12-11까지 모두 성공했는데도 그 뒤 DEV 프로젝트가 일시 중지되어 12-15부터 12-24까지 실패함. Supabase 문서는 최근 7일 동안 하루에 몇 번의 DB 요청이 있어야 중지를 피할 수 있다고 안내하므로 주 2회로는 부족함.
+- **확인 방법**: GitHub Actions의 "Keep Supabase Alive"에서 `Ping production`, `Ping dev`가 하루 약 6번 성공하는지 확인.
+- **배포·설정 필요 사항**: 예약 실행은 `main`에서만 돌기 때문에 `main`에 병합해야 적용됨. 시크릿 변경 없음.
+- **영향 범위 / 위험**: 공개 데이터 1행을 읽는 요청만 늘어남. 저장소가 비공개이면 Actions를 한 달에 약 360분 사용함. Supabase가 중지하지 않는다고 보장하는 것은 아님. 되돌리려면 커밋을 revert.
+
 ## 2026-12-29 — 출시 전 법적 문서 이전 버전을 앱에서 숨기고 기록용으로 보관
 
 - **브랜치 / PR**: `dev` → `main` (PR 예정)

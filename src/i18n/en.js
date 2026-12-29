@@ -48,7 +48,7 @@ export const ENGLISH = {
   '닫기': 'Close',
   '문제가 생긴 화면': 'Where it happened',
   '문제 내용': 'What went wrong',
-  '앱 버전과 기기·브라우저 종류 함께 전송': 'Include app version, device and browser type',
+  '※ 앱 버전과 기기·브라우저 종류가 함께 전송됩니다.': '※ App version, device and browser type are also sent.',
   '전송 중…': 'Sending…',
   '보내기': 'Send',
   // src/components/CaptchaChallenge.jsx

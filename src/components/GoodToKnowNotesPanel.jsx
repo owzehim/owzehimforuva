@@ -186,7 +186,7 @@ export function GoodToKnowNotesPanel({
       document.removeEventListener('visibilitychange', refreshOnReturn)
     }
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, [restaurantId, loadNotes])
+  }, [restaurantId, loadNotes, setError])
 
   useEffect(() => {
     if (!composerOpen) return undefined

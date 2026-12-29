@@ -21,7 +21,7 @@ export function parseCheckinQr(rawValue) {
     return storeId ? { storeId } : null
   }
 
-  let url = null
+  let url
   try {
     url = new URL(value)
   } catch {
