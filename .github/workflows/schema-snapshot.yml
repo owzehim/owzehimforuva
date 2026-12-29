@@ -59,7 +59,7 @@ jobs:
             echo "-- Use: rebuild a NEW, empty database (for example a fresh DEV or a restore"
             echo "-- test) with this file first, then apply any newer migration from"
             echo "-- supabase/migrations/. NEVER run this against the production project, and"
-            echo "-- never \`supabase db push\` to production (README \"Database changes and deployment\")."
+            echo "-- never \`supabase db push\` to production (docs/OPERATIONS.md \"Database changes\")."
             echo "--"
             cat dump.sql
           } > "$out"
