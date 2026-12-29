@@ -44,3 +44,12 @@ test('failed email screens stay in one column in a desktop window', () => {
   assert.match(rule, /\.registration-email-result-failure,\s+\.email-confirmed-panel\.email-confirmed-error \{/)
   assert.match(rule, /display: block !important/)
 })
+
+test('the captcha keeps its flat 300px shape on phones in landscape', () => {
+  // Under 300px the widget turns into the tall one, which covered 회원가입.
+  assert.match(readFileSync('src/components/CaptchaChallenge.jsx', 'utf8'), /`captcha-widget w-\[300px\]/)
+  assert.match(
+    readFileSync('src/index.css', 'utf8'),
+    /:where\(:root\.vp-landscape\.vp-h600\) \{\s+\.captcha-widget \{\s+max-width: none;/,
+  )
+})

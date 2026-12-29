@@ -3470,6 +3470,46 @@ select {
   }
 }
 
+/* Captcha on a phone on its side: the column can be a little narrower than the
+   300px box. The box then keeps its normal flat shape and sticks out a few pixels
+   on both sides; the tall 150x140 one covers the text below it. */
+:where(:root.vp-landscape.vp-h600) {
+  .captcha-widget {
+    max-width: none;
+  }
+
+  /* Short screens: the page grows and scrolls, and the legal link follows the
+     sign-up line. Where everything fits, both stay exactly where they were. */
+  .login-landscape-credentials .login-content-shell {
+    height: auto;
+    /* 265px: the fields, 비밀번호를 잊으셨나요?, the captcha and the padding. 108px: the sign-up line. */
+    grid-template-rows:
+      max(44px, min((100dvh - 265px) / 2, 100dvh - 265px - 108px - env(safe-area-inset-bottom, 0px)))
+      repeat(4, auto) minmax(min-content, 1fr);
+  }
+
+  .login-landscape-credentials .login-signup-prompt {
+    margin-bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(28px, 100dvh - env(safe-area-inset-bottom, 0px) - 345px, 72px)) !important;
+  }
+
+  .login-landscape-credentials .login-legal-link {
+    position: relative;
+    inset: auto !important;
+    display: block;
+    width: 100%;
+    margin-top: calc(-40px - env(safe-area-inset-bottom, 0px));
+    margin-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    line-height: 16px;
+  }
+
+  /* The smallest phones (568px wide): keep the box off the screen edge. */
+  @media (max-width: 600px) {
+    .login-landscape-credentials .captcha-widget {
+      margin-left: 32px;
+    }
+  }
+}
+
 /* A desktop window has room for the buttons under the email box, so the failed
    screens stay in one column there. Phones on their side keep the two columns. */
 :where(:root.vp-landscape.vp-desktop) {
