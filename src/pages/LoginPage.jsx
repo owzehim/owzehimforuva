@@ -26,6 +26,8 @@ export default function LoginPage() {
     setOtp,
     loading,
     fieldError,
+    fieldErrorRef,
+    clearFieldError,
     passwordError,
     passwordErrorKey,
     clearPasswordError,
@@ -255,7 +257,7 @@ export default function LoginPage() {
             // Portrait: same grid as the login screen (index.css), so the email box
             // sits where the 이메일 + 비밀번호 boxes are centred and the buttons where
             // 로그인 and 회원가입 are. Messages sit under the box without moving anything.
-            <form onSubmit={submitPasswordReset} className="login-forgot-form relative -translate-y-[56px] space-y-4">
+            <form noValidate onSubmit={submitPasswordReset} className="login-forgot-form relative -translate-y-[56px] space-y-4">
               <div className="login-forgot-info">
                 <div className="login-forgot-heading mb-8 min-h-[176px] pt-[54px] text-left">
                   <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">비밀번호 재설정</h2>
@@ -265,11 +267,11 @@ export default function LoginPage() {
                 </div>
 
                 <div className="login-forgot-email relative">
-                  <LoginField label="이메일" invalid={Boolean(fieldError)} valid={!fieldError && resetSuccess}>
+                  <LoginField boxRef={fieldErrorRef} label="이메일" invalid={Boolean(fieldError)} valid={!fieldError && resetSuccess}>
                     <input
                       type="email"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => { setEmail(e.target.value); clearFieldError() }}
                       className={inputClass}
                       placeholder=""
                       autoComplete="email"
@@ -322,14 +324,14 @@ export default function LoginPage() {
                 </p>
               </div>
 
-              <LoginField label="인증 코드" invalid={Boolean(fieldError)}>
+              <LoginField boxRef={fieldErrorRef} label="인증 코드" invalid={Boolean(fieldError)}>
                 <input
                   ref={otpInputRef}
                   type="text"
                   inputMode="numeric"
                   maxLength={6}
                   value={otp}
-                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+                  onChange={(e) => { setOtp(e.target.value.replace(/\D/g, '')); clearFieldError() }}
                   className={`${inputClass} text-center font-mono text-base tracking-[0.35em]`}
                   placeholder=""
                   autoComplete="one-time-code"
@@ -416,10 +418,10 @@ export default function LoginPage() {
   )
 }
 
-function LoginField({ label, children, invalid = false, valid = false }) {
+function LoginField({ boxRef, label, children, invalid = false, valid = false }) {
   const stateClass = invalid ? `${INVALID_FIELD_CLASS} ` : valid ? `${VALID_FIELD_CLASS} ` : ''
   return (
-    <label className={`${stateClass}flex h-[54px] cursor-text flex-col justify-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-2 focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600 dark:border-[#2c2c2e] dark:bg-[#111111]`}>
+    <label ref={boxRef} className={`${stateClass}flex h-[54px] cursor-text flex-col justify-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-2 focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600 dark:border-[#2c2c2e] dark:bg-[#111111]`}>
       <span className="text-xs font-normal leading-none text-gray-500 dark:text-gray-400">{label}</span>
       {children}
     </label>

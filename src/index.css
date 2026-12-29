@@ -3193,17 +3193,20 @@ select {
   min-height: 44px;
 }
 
-/* A form box with an error (wrong or mismatched password): red outline, also
-   while focused, overriding the blue focus outline above. src/lib/fieldShake.js */
-/* Same thickness as the blue focus outline (border + 2px ring), selected or not. */
-#root :is(label, div).field-invalid.field-invalid {
+/* The one design for a form box with an error, everywhere: only a red outline, as
+   thick as the blue focus outline (border + 2px ring) and replacing it while the box
+   is selected. No red background. It comes with a shake. src/lib/fieldShake.js */
+:is(#root, body) :is(label, div, input, textarea, select):is(.field-invalid.field-invalid, [data-field-invalid][data-field-invalid]),
+:is(#root, body) :is(label, div, input, textarea, select):is(.field-invalid.field-invalid, [data-field-invalid][data-field-invalid]):is(:focus, :focus-within) {
   border-color: #ef4444 !important;
   box-shadow: 0 0 0 2px #ef4444 !important;
+  outline: none !important;
 }
 
-#root :is(label, div).field-invalid.field-invalid:focus-within {
-  border-color: #ef4444 !important;
-  box-shadow: 0 0 0 2px #ef4444 !important;
+/* The box inside a red frame shows no outline of its own. */
+:is(.field-invalid, [data-field-invalid]) :is(input, textarea, select):focus {
+  box-shadow: none !important;
+  outline: none !important;
 }
 
 /* The one design for an error about a box; any other error is a toast (useErrorToast). */

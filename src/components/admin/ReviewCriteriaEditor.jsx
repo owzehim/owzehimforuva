@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { MagnifyingGlass, X } from '@phosphor-icons/react'
 import { CRITERIA_LABEL_MAX, DEFAULT_REVIEW_CRITERIA } from '../../domain/reviewCriteria'
+import { INVALID_FIELD_CLASS, shakeElement } from '../../lib/fieldShake'
 import PlaceIcon from '../icons/PlaceIcon'
 import { PHOSPHOR_ICON_NAMES } from '../icons/phosphorIconLoader'
 import { searchIconNames } from '../icons/iconKeywords'
@@ -102,10 +103,19 @@ function IconPicker({ title, current, onPick, onClose }) {
  * 멤버 평가 항목 for one place: the default restaurant set, or 4 custom
  * names with icons. value is null (default) or [{ label, icon }] × 4.
  */
-export default function ReviewCriteriaEditor({ value, onChange, changed }) {
+export default function ReviewCriteriaEditor({ value, onChange, changed, missingAttempt = 0 }) {
   const custom = Array.isArray(value)
   const rows = Array.isArray(value) && value.length === 4 ? value : DEFAULT_REVIEW_CRITERIA
   const [pickerIndex, setPickerIndex] = useState(null)
+  // A save without all 4 names marks and shakes the rows with no name.
+  const rowsRef = useRef(null)
+  const isMissing = (row) => custom && missingAttempt > 0 && !row.label?.trim()
+  useEffect(() => {
+    if (!missingAttempt) return
+    const boxes = [...(rowsRef.current?.querySelectorAll(`.${INVALID_FIELD_CLASS}`) || [])]
+    boxes.forEach(shakeElement)
+    boxes[0]?.querySelector('input')?.focus()
+  }, [missingAttempt])
 
   const update = (index, patch) => {
     onChange(rows.map((row, i) => (i === index ? { ...row, ...patch } : row)))
@@ -134,9 +144,9 @@ export default function ReviewCriteriaEditor({ value, onChange, changed }) {
         ))}
       </div>
 
-      <div className="mt-2 space-y-2">
+      <div ref={rowsRef} className="mt-2 space-y-2">
         {rows.map((row, index) => (
-          <div key={index} className={'flex items-center gap-2 rounded-[17px] border border-gray-100 bg-white p-2 ' + (custom ? '' : 'opacity-60')}>
+          <div key={index} className={'flex items-center gap-2 rounded-[17px] border border-gray-100 bg-white p-2 ' + (custom ? '' : 'opacity-60') + (isMissing(row) ? ` ${INVALID_FIELD_CLASS}` : '')}>
             <button
               type="button"
               disabled={!custom}
@@ -148,6 +158,7 @@ export default function ReviewCriteriaEditor({ value, onChange, changed }) {
             </button>
             <input
               value={row.label}
+              aria-invalid={isMissing(row)}
               disabled={!custom}
               maxLength={CRITERIA_LABEL_MAX}
               onChange={(event) => update(index, { label: event.target.value })}

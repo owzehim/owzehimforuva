@@ -5,6 +5,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { viewportMatches } from '../lib/stableViewport';
+import { useFieldShake } from '../hooks/useFieldError';
 import { shakeElement, INVALID_FIELD_CLASS } from '../lib/fieldShake';
 import { useNavigate } from 'react-router-dom';
 import { Camera, CaretDown, CaretLeft, CheckCircle, EnvelopeSimple, Eye, EyeSlash, UserCircle, XCircle } from '@phosphor-icons/react';
@@ -1217,7 +1218,7 @@ function NameStep({ compactViewport, formData, handleChange, goNext, language, t
 
           <div className="registration-demographic-fields">
             <Row columns="1fr 1fr">
-              <Field label={t.yearOfBirth} id="yearOfBirth" className={underSixteen ? INVALID_FIELD_CLASS : ''} style={{ position: 'relative' }}>
+              <Field label={t.yearOfBirth} id="yearOfBirth" invalid={underSixteen} style={{ position: 'relative' }}>
                 <span className="registration-birth-year-info" style={s.fieldInfoTip}>
                   <InfoTip label={t.yearOfBirth} ariaLabel={t.yearOfBirthInfo} placement="top">
                     {t.yearOfBirthHint}
@@ -1722,8 +1723,8 @@ function Row({ children, columns }) {
   return <div style={{ ...rowStyle, ...(columns ? { gridTemplateColumns: columns } : {}) }}>{children}</div>;
 }
 
-function Field({ label, children, variant = 'input', style, id, className = '' }) {
-  const fieldRef = useRef(null);
+function Field({ label, children, variant = 'input', style, id, className = '', invalid = false }) {
+  const fieldRef = useFieldShake(invalid);
   const labelId = `field-label-${label.replace(/\s+/g, '-')}`;
   const handleFieldClick = (event) => {
     if (variant !== 'input') return;
@@ -1735,7 +1736,7 @@ function Field({ label, children, variant = 'input', style, id, className = '' }
   return (
     <div
       ref={fieldRef}
-      className={[variant === 'input' ? 'registration-field' : '', className].filter(Boolean).join(' ') || undefined}
+      className={[variant === 'input' ? 'registration-field' : '', invalid ? INVALID_FIELD_CLASS : '', className].filter(Boolean).join(' ') || undefined}
       onClick={handleFieldClick}
       style={{
         ...(variant === 'group' ? groupFieldStyle : fieldStyle),
