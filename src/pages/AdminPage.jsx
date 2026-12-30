@@ -3373,6 +3373,28 @@ function RestaurantsTab() {
     fetchRestaurants()
   }
 
+  // Hides the place from members. A database trigger also expires its unused
+  // rewards, which restoring does not bring back.
+  const handleArchive = async (id) => {
+    if (!(await confirm({
+      title: '이 장소를 보관할까요?',
+      message: '앱에서 숨겨지고, 사용하지 않은 리워드는 바로 만료됩니다.\n복원해도 만료된 리워드는 돌아오지 않습니다.',
+      confirmLabel: '보관',
+      cancelLabel: '취소',
+    }))) return
+    const { data, error } = await supabase
+      .from('restaurants')
+      .update({ is_archived: true })
+      .eq('id', id)
+      .select('id')
+      .maybeSingle()
+    if (error || !data) {
+      toast.error('장소 보관 실패', { message: '잠시 후 다시 시도해 주세요.' })
+      return
+    }
+    fetchRestaurants()
+  }
+
   const handleRestore = async (id) => {
     const { data, error } = await supabase
       .from('restaurants')
@@ -3612,6 +3634,14 @@ function RestaurantsTab() {
                         )}
                       </div>
                       <div className="-my-3.5 -mr-2 flex flex-shrink-0 self-start">
+                        {!showArchived && (
+                          <button
+                            onClick={() => handleArchive(r.id)}
+                            className="min-h-11 min-w-11 px-2 text-xs text-green-700 dark:text-green-500 hover:underline whitespace-nowrap"
+                          >
+                            보관
+                          </button>
+                        )}
                         <button
                           onClick={() => openEdit(r)}
                           className="min-h-11 min-w-11 px-2 text-xs text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"

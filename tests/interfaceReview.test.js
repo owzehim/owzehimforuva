@@ -31,7 +31,7 @@ test('controls on Korean screens have Korean names', () => {
 test('admin row actions are at least 44px in both directions', () => {
   const page = read('src/pages/AdminPage.jsx')
   const actions = page.match(/className="[^"]*hover:underline whitespace-nowrap"/g)
-  assert.equal(actions.length, 9)
+  assert.equal(actions.length, 10)
   for (const action of actions) assert.match(action, /min-h-11 min-w-11/)
 })
 

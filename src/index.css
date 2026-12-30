@@ -564,6 +564,12 @@ html:not(.dark) .text-gray-400 {
     right: max(14px, calc(env(safe-area-inset-right, 0px) + 8px)) !important;
   }
 
+  /* 관리자: stays 8px left of the 44px settings button, also beside a notch. */
+  .member-events-top-admin {
+    top: 6px !important;
+    right: calc(max(14px, calc(env(safe-area-inset-right, 0px) + 8px)) + 52px) !important;
+  }
+
   .lightbox-close-button {
     top: 6px !important;
     right: max(14px, calc(env(safe-area-inset-right, 0px) + 8px)) !important;
