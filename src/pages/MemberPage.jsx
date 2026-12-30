@@ -298,7 +298,7 @@ export default function MemberPage({ userId: sessionUserId, userEmail, isAdmin }
           onClick={() => {
             window.location.href = '/admin'
           }}
-          className="app-landscape-top-action fixed flex items-center rounded-lg bg-blue-600 px-3 text-sm font-medium text-white hover:bg-blue-700"
+          className="app-landscape-top-action member-events-top-admin fixed flex items-center rounded-lg bg-blue-600 px-3 text-sm font-medium text-white hover:bg-blue-700"
           style={{
             right: '66px',
             top: 'calc(env(safe-area-inset-top) + 6px)',
